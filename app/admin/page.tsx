@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { LogOut, Send, BarChart3, Settings, Users } from 'lucide-react'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings'
 
 interface Analytics {
   event_type: string
@@ -26,6 +26,7 @@ export default function AdminPage() {
   const [analytics, setAnalytics] = useState<Analytics[]>([])
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
+  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife'>('promo')
   const [loading, setLoading] = useState(false)
   const [notificationForm, setNotificationForm] = useState({
     title: '',
@@ -86,12 +87,13 @@ export default function AdminPage() {
       // Load settings
       const { data: settingsData } = await supabase
         .from('site_settings')
-        .select('redirect_url')
+        .select('redirect_url, active_landing')
         .eq('id', 1)
         .single()
 
       if (settingsData) {
         setRedirectUrl(settingsData.redirect_url)
+        setActiveLanding(settingsData.active_landing || 'promo')
       }
 
       // Load subscription count
@@ -164,7 +166,10 @@ export default function AdminPage() {
     try {
       const { error } = await supabase
         .from('site_settings')
-        .update({ redirect_url: redirectUrl })
+        .update({ 
+          redirect_url: redirectUrl,
+          active_landing: activeLanding
+        })
         .eq('id', 1)
 
       if (error) throw error
@@ -245,6 +250,7 @@ export default function AdminPage() {
               label: 'Подписчики',
               icon: Users,
             },
+            { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
             { id: 'settings' as Tab, label: 'Настройки', icon: Settings },
           ].map(({ id, label, icon: Icon }) => (
             <button
@@ -407,10 +413,64 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Landings Tab */}
+        {activeTab === 'landings' && (
+          <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
+            <h2 className="text-xl font-bold mb-4">Переключение лендингов</h2>
+            <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показывать пользователям:</p>
+            
+            <div className="space-y-3">
+              <div className="p-4 border-2 rounded-lg cursor-pointer transition-all" 
+                   onClick={() => setActiveLanding('promo')}
+                   style={{
+                     borderColor: activeLanding === 'promo' ? '#ff6b35' : '#2a3f5f',
+                     backgroundColor: activeLanding === 'promo' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                   }}>
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded border-2" style={{
+                    borderColor: activeLanding === 'promo' ? '#ff6b35' : '#2a3f5f',
+                    backgroundColor: activeLanding === 'promo' ? '#ff6b35' : 'transparent'
+                  }} />
+                  <div>
+                    <div className="font-bold">Промокоды</div>
+                    <div className="text-sm text-[#8892a0]">Экслюзивные промокоды для Standoff 2</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                   onClick={() => setActiveLanding('knife')}
+                   style={{
+                     borderColor: activeLanding === 'knife' ? '#ff6b35' : '#2a3f5f',
+                     backgroundColor: activeLanding === 'knife' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                   }}>
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded border-2" style={{
+                    borderColor: activeLanding === 'knife' ? '#ff6b35' : '#2a3f5f',
+                    backgroundColor: activeLanding === 'knife' ? '#ff6b35' : 'transparent'
+                  }} />
+                  <div>
+                    <div className="font-bold">Премиум нож 🔪</div>
+                    <div className="text-sm text-[#8892a0]">Получи промокод на боевой нож</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={updateSettings}
+              disabled={loading}
+              className="mt-6 px-6 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50 w-full"
+            >
+              {loading ? 'Сохранение...' : 'Сохранить выбор'}
+            </button>
+          </div>
+        )}
+
         {/* Settings Tab */}
         {activeTab === 'settings' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
-            <h2 className="text-xl font-bold mb-4">Настройки сайта</h2>
+            <h2 className="text-xl font-bold mb-4">Параметры сайта</h2>
             <div>
               <label className="block text-sm font-medium mb-2">
                 URL для перенаправления
@@ -431,7 +491,7 @@ export default function AdminPage() {
               disabled={loading}
               className="px-6 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50"
             >
-              {loading ? 'Сохранение...' : 'Сохранить настройки'}
+              {loading ? 'Сохранение...' : 'Сохранить параметры'}
             </button>
           </div>
         )}
