@@ -94,13 +94,13 @@ export default function Home() {
             <div className="w-10 h-10 bg-gradient-to-br from-[#ff6b35] to-[#e94560] rounded-lg flex items-center justify-center font-bold text-lg">
               S2
             </div>
-            <span className="text-xl font-bold">Standoff 2 Codes</span>
+            <span className="text-xl font-bold">Standoff 2 Коды</span>
           </div>
           <Link
             href="/admin"
             className="text-sm text-[#8892a0] hover:text-[#ff6b35] transition-colors"
           >
-            Admin
+            Админка
           </Link>
         </div>
       </header>
@@ -112,16 +112,16 @@ export default function Home() {
           <div className="inline-block mb-6 px-4 py-2 rounded-full bg-[#16213e] border border-[#ff6b35]/30">
             <span className="text-[#ff6b35] text-sm font-semibold flex items-center gap-2">
               <Zap size={16} />
-              Exclusive Promo Codes
+              Эксклюзивные промокоды
             </span>
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#ff6b35] via-white to-[#ff6b35] leading-tight">
-            Level Up Your Game
+            Прокачай свою игру
           </h1>
 
           <p className="text-xl text-[#8892a0] max-w-2xl mx-auto mb-12">
-            Get exclusive promo codes for Standoff 2. Redeem rewards, unlock items, and dominate the battlefield.
+            Получи эксклюзивные промокоды для Standoff 2. Активируй награды, открывай предметы и доминируй на поле боя.
           </p>
 
           {/* CTA Buttons */}
@@ -132,7 +132,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="group px-8 py-4 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all duration-300 transform hover:scale-105 inline-flex items-center gap-2"
             >
-              Join Telegram
+              Перейти в Telegram
               <ChevronRight
                 size={20}
                 className="group-hover:translate-x-1 transition-transform"
@@ -142,16 +142,16 @@ export default function Home() {
               onClick={() => setIsSubscribed(true)}
               className="px-8 py-4 border-2 border-[#ff6b35] text-[#ff6b35] rounded-lg font-bold hover:bg-[#ff6b35]/10 transition-all duration-300"
             >
-              Subscribe to Updates
+              Подписаться на обновления
             </button>
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
             {[
-              { label: 'Active Users', value: '50K+' },
-              { label: 'Codes Shared', value: '1K+' },
-              { label: 'Rewards Given', value: '100K+' },
+              { label: 'Активных игроков', value: '50K+' },
+              { label: 'Кодов раздано', value: '1K+' },
+              { label: 'Наград получено', value: '100K+' },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -170,18 +170,18 @@ export default function Home() {
         <div className="grid md:grid-cols-3 gap-8 mb-20">
           {[
             {
-              title: 'Fresh Codes Daily',
-              description: 'New promo codes shared every day. Never miss an opportunity to get rewards.',
+              title: 'Свежие коды каждый день',
+              description: 'Новые промокоды публикуются ежедневно. Не упусти возможность получить награды.',
               icon: '⚡',
             },
             {
-              title: 'Easy Redemption',
-              description: 'Simple copy-paste codes. Follow our step-by-step guide to redeem instantly.',
+              title: 'Простая активация',
+              description: 'Просто скопируй код. Следуй нашей инструкции для мгновенной активации.',
               icon: '🎯',
             },
             {
-              title: 'Community Driven',
-              description: 'Join thousands of players sharing codes and discussing strategies.',
+              title: 'Сообщество игроков',
+              description: 'Присоединяйся к тысячам игроков, которые делятся кодами и обсуждают стратегии.',
               icon: '👥',
             },
           ].map((feature, i) => (
@@ -200,12 +200,12 @@ export default function Home() {
 
         {/* Latest Codes Section */}
         <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-8 mb-20">
-          <h2 className="text-2xl font-bold mb-6">Latest Codes</h2>
+          <h2 className="text-2xl font-bold mb-6">Последние коды</h2>
           <div className="grid gap-4">
             {[
-              { code: 'STANDOFF2024', reward: 'Free Weapons', active: true },
-              { code: 'GAMEON2024', reward: 'Premium Pass', active: true },
-              { code: 'LUCKY2024', reward: 'Special Cases', active: true },
+              { code: 'STANDOFF2024', reward: 'Бесплатное оружие', active: true },
+              { code: 'GAMEON2024', reward: 'Премиум пропуск', active: true },
+              { code: 'LUCKY2024', reward: 'Специальные кейсы', active: true },
             ].map((item) => (
               <div
                 key={item.code}
@@ -220,11 +220,11 @@ export default function Home() {
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(item.code)
-                    alert('Code copied!')
+                    alert('Код скопирован!')
                   }}
                   className="px-4 py-2 bg-[#ff6b35] text-white rounded font-semibold hover:bg-[#e94560] transition-colors"
                 >
-                  Copy
+                  Копировать
                 </button>
               </div>
             ))}
@@ -234,10 +234,10 @@ export default function Home() {
         {/* CTA Section */}
         <div className="text-center">
           <h2 className="text-3xl font-bold mb-4">
-            Stay Updated with Latest Codes
+            Будь в курсе новых кодов
           </h2>
           <p className="text-[#8892a0] mb-8 max-w-xl mx-auto">
-            Join our community on Telegram to get instant notifications about new codes and exclusive rewards.
+            Присоединяйся к нашему сообществу в Telegram, чтобы получать мгновенные уведомления о новых кодах и эксклюзивных наградах.
           </p>
           <a
             href="https://t.me/standoff2codes"
@@ -245,7 +245,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all duration-300 transform hover:scale-105"
           >
-            Join Now
+            Присоединиться
             <ChevronRight size={20} />
           </a>
         </div>
@@ -255,8 +255,7 @@ export default function Home() {
       <footer className="relative z-10 border-t border-[#2a3f5f] bg-[#0a0e27]/80 mt-20 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center text-[#8892a0] text-sm">
           <p>
-            © 2024 Standoff 2 Codes. Not affiliated with PvPSoft. All rights
-            reserved.
+            © 2024 Standoff 2 Коды. Не связан с Axlebolt. Все права защищены.
           </p>
         </div>
       </footer>

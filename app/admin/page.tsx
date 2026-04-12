@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, Eye, BarChart3, Settings, Users } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users } from 'lucide-react'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions'
 
@@ -44,7 +44,7 @@ export default function AdminPage() {
       setPassword('')
       loadDashboardData()
     } else {
-      alert('Invalid password')
+      alert('Неверный пароль')
     }
   }
 
@@ -58,7 +58,7 @@ export default function AdminPage() {
 
       if (analyticsData) {
         const grouped = analyticsData.reduce(
-          (acc: any, item: any) => {
+          (acc: Record<string, number>, item: { event_type: string }) => {
             acc[item.event_type] = (acc[item.event_type] || 0) + 1
             return acc
           },
@@ -107,7 +107,7 @@ export default function AdminPage() {
 
   const sendNotification = async () => {
     if (!notificationForm.title || !notificationForm.body) {
-      alert('Please fill in all fields')
+      alert('Пожалуйста, заполните все поля')
       return
     }
 
@@ -119,7 +119,7 @@ export default function AdminPage() {
         .select('*')
 
       if (!subscriptions || subscriptions.length === 0) {
-        alert('No subscriptions found')
+        alert('Подписчики не найдены')
         setLoading(false)
         return
       }
@@ -149,11 +149,11 @@ export default function AdminPage() {
       }
 
       setNotificationForm({ title: '', body: '', icon: '' })
-      alert(`Notification sent to ${subscriptions.length} subscribers!`)
+      alert(`Уведомление отправлено ${subscriptions.length} подписчикам!`)
       loadDashboardData()
     } catch (error) {
       console.error('[v0] Error sending notification:', error)
-      alert('Error sending notification')
+      alert('Ошибка отправки уведомления')
     } finally {
       setLoading(false)
     }
@@ -168,10 +168,10 @@ export default function AdminPage() {
         .eq('id', 1)
 
       if (error) throw error
-      alert('Settings updated!')
+      alert('Настройки сохранены!')
     } catch (error) {
       console.error('[v0] Error updating settings:', error)
-      alert('Error updating settings')
+      alert('Ошибка сохранения настроек')
     } finally {
       setLoading(false)
     }
@@ -183,30 +183,30 @@ export default function AdminPage() {
         <div className="w-full max-w-md">
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-8">
             <h1 className="text-3xl font-bold mb-2 text-center text-[#ff6b35]">
-              Admin Panel
+              Панель администратора
             </h1>
             <p className="text-center text-[#8892a0] mb-6">
-              Enter your password to continue
+              Введите пароль для входа
             </p>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Password
+                  Пароль
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                  placeholder="Enter admin password"
+                  placeholder="Введите пароль администратора"
                 />
               </div>
               <button
                 type="submit"
                 className="w-full px-4 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all"
               >
-                Login
+                Войти
               </button>
             </form>
           </div>
@@ -220,7 +220,7 @@ export default function AdminPage() {
       {/* Header */}
       <header className="border-b border-[#2a3f5f] bg-[#0a0e27]/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+          <h1 className="text-2xl font-bold">Панель управления</h1>
           <button
             onClick={() => {
               setAuthenticated(false)
@@ -229,7 +229,7 @@ export default function AdminPage() {
             className="flex items-center gap-2 px-4 py-2 text-[#8892a0] hover:text-[#ff6b35] transition-colors"
           >
             <LogOut size={20} />
-            Logout
+            Выйти
           </button>
         </div>
       </header>
@@ -238,14 +238,14 @@ export default function AdminPage() {
       <div className="max-w-7xl mx-auto px-4 py-6 border-b border-[#2a3f5f]">
         <div className="flex gap-6 overflow-x-auto">
           {[
-            { id: 'analytics' as Tab, label: 'Analytics', icon: BarChart3 },
-            { id: 'notifications' as Tab, label: 'Notifications', icon: Send },
+            { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
+            { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             {
               id: 'subscriptions' as Tab,
-              label: 'Subscriptions',
+              label: 'Подписчики',
               icon: Users,
             },
-            { id: 'settings' as Tab, label: 'Settings', icon: Settings },
+            { id: 'settings' as Tab, label: 'Настройки', icon: Settings },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -270,20 +270,20 @@ export default function AdminPage() {
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-4">
               <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">Total Visits</div>
+                <div className="text-sm text-[#8892a0] mb-2">Всего визитов</div>
                 <div className="text-3xl font-bold text-[#ff6b35]">
                   {analytics.find((a) => a.event_type === 'visit')?.count || 0}
                 </div>
               </div>
               <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">Total Clicks</div>
+                <div className="text-sm text-[#8892a0] mb-2">Всего кликов</div>
                 <div className="text-3xl font-bold text-[#ff6b35]">
                   {analytics.find((a) => a.event_type === 'click')?.count || 0}
                 </div>
               </div>
               <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
                 <div className="text-sm text-[#8892a0] mb-2">
-                  Active Subscriptions
+                  Активных подписок
                 </div>
                 <div className="text-3xl font-bold text-[#ff6b35]">
                   {subscriptionCount}
@@ -292,7 +292,7 @@ export default function AdminPage() {
             </div>
 
             <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Event Breakdown</h2>
+              <h2 className="text-xl font-bold mb-4">Разбивка по событиям</h2>
               <div className="space-y-3">
                 {analytics.length > 0 ? (
                   analytics.map((item) => (
@@ -301,7 +301,7 @@ export default function AdminPage() {
                       className="flex justify-between items-center"
                     >
                       <span className="capitalize text-[#8892a0]">
-                        {item.event_type}
+                        {item.event_type === 'visit' ? 'Визиты' : item.event_type === 'click' ? 'Клики' : item.event_type}
                       </span>
                       <span className="font-bold text-[#ff6b35]">
                         {item.count}
@@ -309,7 +309,7 @@ export default function AdminPage() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-[#8892a0]">No data yet</p>
+                  <p className="text-[#8892a0]">Данных пока нет</p>
                 )}
               </div>
             </div>
@@ -320,11 +320,11 @@ export default function AdminPage() {
         {activeTab === 'notifications' && (
           <div className="space-y-6">
             <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Send Notification</h2>
+              <h2 className="text-xl font-bold mb-4">Отправить уведомление</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Title
+                    Заголовок
                   </label>
                   <input
                     type="text"
@@ -336,12 +336,12 @@ export default function AdminPage() {
                       })
                     }
                     className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                    placeholder="Notification title"
+                    placeholder="Заголовок уведомления"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Message
+                    Сообщение
                   </label>
                   <textarea
                     value={notificationForm.body}
@@ -353,7 +353,7 @@ export default function AdminPage() {
                     }
                     rows={3}
                     className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                    placeholder="Notification message"
+                    placeholder="Текст уведомления"
                   />
                 </div>
                 <button
@@ -361,13 +361,13 @@ export default function AdminPage() {
                   disabled={loading}
                   className="px-6 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50"
                 >
-                  {loading ? 'Sending...' : 'Send to All'}
+                  {loading ? 'Отправка...' : 'Отправить всем'}
                 </button>
               </div>
             </div>
 
             <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Recent Notifications</h2>
+              <h2 className="text-xl font-bold mb-4">Последние уведомления</h2>
               <div className="space-y-3">
                 {notifications.length > 0 ? (
                   notifications.map((notif) => (
@@ -382,12 +382,12 @@ export default function AdminPage() {
                         {notif.body}
                       </div>
                       <div className="text-xs text-[#8892a0]">
-                        Sent to {notif.recipient_count} recipients
+                        Отправлено {notif.recipient_count} получателям
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-[#8892a0]">No notifications sent yet</p>
+                  <p className="text-[#8892a0]">Уведомления ещё не отправлялись</p>
                 )}
               </div>
             </div>
@@ -397,12 +397,12 @@ export default function AdminPage() {
         {/* Subscriptions Tab */}
         {activeTab === 'subscriptions' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-            <h2 className="text-xl font-bold mb-4">Push Subscriptions</h2>
+            <h2 className="text-xl font-bold mb-4">Push-подписки</h2>
             <div className="p-4 bg-[#0f3460] rounded-lg text-center">
               <div className="text-3xl font-bold text-[#ff6b35] mb-2">
                 {subscriptionCount}
               </div>
-              <p className="text-[#8892a0]">Active push subscriptions</p>
+              <p className="text-[#8892a0]">Активных push-подписок</p>
             </div>
           </div>
         )}
@@ -410,10 +410,10 @@ export default function AdminPage() {
         {/* Settings Tab */}
         {activeTab === 'settings' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
-            <h2 className="text-xl font-bold mb-4">Site Settings</h2>
+            <h2 className="text-xl font-bold mb-4">Настройки сайта</h2>
             <div>
               <label className="block text-sm font-medium mb-2">
-                Redirect URL
+                URL для перенаправления
               </label>
               <input
                 type="text"
@@ -423,7 +423,7 @@ export default function AdminPage() {
                 placeholder="https://t.me/standoff2codes"
               />
               <p className="text-xs text-[#8892a0] mt-2">
-                URL to redirect users to when they click join
+                URL, на который будут перенаправляться пользователи при нажатии кнопки
               </p>
             </div>
             <button
@@ -431,7 +431,7 @@ export default function AdminPage() {
               disabled={loading}
               className="px-6 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50"
             >
-              {loading ? 'Saving...' : 'Save Settings'}
+              {loading ? 'Сохранение...' : 'Сохранить настройки'}
             </button>
           </div>
         )}

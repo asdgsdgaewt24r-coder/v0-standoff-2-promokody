@@ -34,9 +34,9 @@ export default function GoPage() {
     <div className="min-h-screen bg-gradient-to-b from-[#0a0e27] via-[#16213e] to-[#0a0e27] text-white flex items-center justify-center">
       <div className="text-center">
         <div className="inline-block mb-4 w-12 h-12 border-4 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
-        <h1 className="text-2xl font-bold mb-2">Redirecting...</h1>
+        <h1 className="text-2xl font-bold mb-2">Перенаправление...</h1>
         <p className="text-[#8892a0]">
-          You&apos;re being taken to our Telegram channel
+          Вы переходите в наш Telegram канал
         </p>
       </div>
     </div>

@@ -16,11 +16,11 @@ self.addEventListener('push', (event) => {
       actions: [
         {
           action: 'open',
-          title: 'Open',
+          title: 'Открыть',
         },
         {
           action: 'close',
-          title: 'Close',
+          title: 'Закрыть',
         },
       ],
     }
