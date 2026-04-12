@@ -6,10 +6,7 @@ export async function GET(request: NextRequest) {
     const token = request.cookies.get('admin_session')?.value
 
     if (!token) {
-      return NextResponse.json(
-        { authenticated: false },
-        { status: 401 }
-      )
+      return NextResponse.json({ authenticated: false })
     }
 
     const supabase = await createClient()
@@ -23,10 +20,7 @@ export async function GET(request: NextRequest) {
       .single()
 
     if (error || !session) {
-      const response = NextResponse.json(
-        { authenticated: false },
-        { status: 401 }
-      )
+      const response = NextResponse.json({ authenticated: false })
       response.cookies.delete('admin_session')
       return response
     }
