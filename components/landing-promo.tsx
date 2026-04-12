@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Check, Users, MessageCircle, Shield, ChevronRight } from 'lucide-react'
 
 export default function LandingPromo() {
@@ -70,13 +71,13 @@ export default function LandingPromo() {
                 />
                 <span className="text-sm text-gray-600">
                   Я согласен с{' '}
-                  <a href="#privacy" className="text-blue-600 hover:underline">
+                  <Link href="/privacy" className="text-blue-600 hover:underline">
                     политикой конфиденциальности
-                  </a>{' '}
+                  </Link>{' '}
                   и{' '}
-                  <a href="#terms" className="text-blue-600 hover:underline">
+                  <Link href="/terms" className="text-blue-600 hover:underline">
                     условиями использования
-                  </a>
+                  </Link>
                 </span>
               </label>
 
@@ -264,19 +265,14 @@ export default function LandingPromo() {
               <h4 className="text-white font-semibold mb-4">Правовая информация</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="#privacy" id="privacy" className="hover:text-white transition-colors">
+                  <Link href="/privacy" className="hover:text-white transition-colors">
                     Политика конфиденциальности
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#terms" id="terms" className="hover:text-white transition-colors">
+                  <Link href="/terms" className="hover:text-white transition-colors">
                     Условия использования
-                  </a>
-                </li>
-                <li>
-                  <a href="#disclaimer" className="hover:text-white transition-colors">
-                    Отказ от ответственности
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -284,8 +280,18 @@ export default function LandingPromo() {
             <div>
               <h4 className="text-white font-semibold mb-4">Контакты</h4>
               <ul className="space-y-2 text-sm">
-                <li>Email: support@example.com</li>
-                <li>Telegram: @standoff2community</li>
+                <li>
+                  Email:{' '}
+                  <a href="mailto:support@standoff2codes.ru" className="hover:text-white transition-colors">
+                    support@standoff2codes.ru
+                  </a>
+                </li>
+                <li>
+                  Telegram:{' '}
+                  <a href="https://t.me/standoff2codes" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                    @standoff2codes
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
