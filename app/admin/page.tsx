@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield } from 'lucide-react'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security'
 
 interface Analytics {
   event_type: string
@@ -19,12 +19,32 @@ interface Notification {
   recipient_count: number
 }
 
+interface LoginAttempt {
+  id: string
+  username: string
+  success: boolean
+  ip_address: string
+  attempted_at: string
+}
+
+interface AdminUser {
+  id: string
+  username: string
+}
+
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [currentUser, setCurrentUser] = useState<AdminUser | null>(null)
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [loginError, setLoginError] = useState('')
+  const [loginLoading, setLoginLoading] = useState(false)
+  
   const [activeTab, setActiveTab] = useState<Tab>('analytics')
   const [analytics, setAnalytics] = useState<Analytics[]>([])
   const [notifications, setNotifications] = useState<Notification[]>([])
+  const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
   const [activeLanding, setActiveLanding] = useState<'promo' | 'knife'>('promo')
   const [loading, setLoading] = useState(false)
@@ -34,6 +54,28 @@ export default function AdminPage() {
     icon: '',
   })
   const [subscriptionCount, setSubscriptionCount] = useState(0)
+
+  // Check session on mount
+  useEffect(() => {
+    checkSession()
+  }, [])
+
+  const checkSession = async () => {
+    try {
+      const response = await fetch('/api/admin/session')
+      const data = await response.json()
+      
+      if (data.authenticated && data.user) {
+        setAuthenticated(true)
+        setCurrentUser(data.user)
+        loadDashboardData()
+      }
+    } catch (error) {
+      console.error('[v0] Session check error:', error)
+    } finally {
+      setCheckingSession(false)
+    }
+  }
 
   const loadDashboardData = async () => {
     const supabase = createClient()
@@ -89,23 +131,61 @@ export default function AdminPage() {
         .select('*', { count: 'exact', head: true })
 
       setSubscriptionCount(count || 0)
+
+      // Load login attempts
+      const { data: attemptsData } = await supabase
+        .from('admin_login_attempts')
+        .select('*')
+        .order('attempted_at', { ascending: false })
+        .limit(20)
+
+      if (attemptsData) {
+        setLoginAttempts(attemptsData)
+      }
     } catch (error) {
       console.error('[v0] Error loading dashboard:', error)
     }
   }
 
-  useEffect(() => {
-    loadDashboardData()
-  }, [])
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password === 'admin2024') {
+    setLoginError('')
+    setLoginLoading(true)
+
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setLoginError(data.error || 'Ошибка входа')
+        return
+      }
+
       setAuthenticated(true)
+      setCurrentUser(data.user)
+      setUsername('')
       setPassword('')
       loadDashboardData()
-    } else {
-      alert('Неверный пароль')
+    } catch (error) {
+      console.error('[v0] Login error:', error)
+      setLoginError('Ошибка подключения к серверу')
+    } finally {
+      setLoginLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST' })
+      setAuthenticated(false)
+      setCurrentUser(null)
+    } catch (error) {
+      console.error('[v0] Logout error:', error)
     }
   }
 
@@ -118,7 +198,6 @@ export default function AdminPage() {
 
     setLoading(true)
     try {
-      // Get all subscriptions
       const { data: subscriptions } = await supabase
         .from('push_subscriptions')
         .select('*')
@@ -129,7 +208,6 @@ export default function AdminPage() {
         return
       }
 
-      // Create notification record
       const { data: notification, error: notifError } = await supabase
         .from('push_notifications')
         .insert({
@@ -143,7 +221,6 @@ export default function AdminPage() {
 
       if (notifError) throw notifError
 
-      // Send to all subscriptions (in production, use proper web push library)
       for (const sub of subscriptions) {
         await supabase.from('notification_delivery').insert({
           notification_id: notification.id,
@@ -186,6 +263,16 @@ export default function AdminPage() {
     }
   }
 
+  // Loading state
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#0a0e27] via-[#16213e] to-[#0a0e27] text-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ff6b35]" />
+      </div>
+    )
+  }
+
+  // Login form
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#0a0e27] via-[#16213e] to-[#0a0e27] text-white flex items-center justify-center p-4">
@@ -195,10 +282,23 @@ export default function AdminPage() {
               Панель администратора
             </h1>
             <p className="text-center text-[#8892a0] mb-6">
-              Введите пароль для входа
+              Введите учетные данные для входа
             </p>
 
             <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Логин
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
+                  placeholder="admin"
+                  autoComplete="username"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Пароль
@@ -208,16 +308,29 @@ export default function AdminPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                  placeholder="Введите пароль администратора"
+                  placeholder="Введите пароль"
+                  autoComplete="current-password"
                 />
               </div>
+
+              {loginError && (
+                <div className="p-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 text-sm">
+                  {loginError}
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full px-4 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all"
+                disabled={loginLoading}
+                className="w-full px-4 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50"
               >
-                Войти
+                {loginLoading ? 'Вход...' : 'Войти'}
               </button>
             </form>
+
+            <p className="text-center text-[#8892a0] text-xs mt-4">
+              Сессия сохраняется на 7 дней
+            </p>
           </div>
         </div>
       </div>
@@ -229,12 +342,14 @@ export default function AdminPage() {
       {/* Header */}
       <header className="border-b border-[#2a3f5f] bg-[#0a0e27]/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-6 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">Панель управления</h1>
+          <div>
+            <h1 className="text-2xl font-bold">Панель управления</h1>
+            {currentUser && (
+              <p className="text-sm text-[#8892a0]">Вы вошли как: {currentUser.username}</p>
+            )}
+          </div>
           <button
-            onClick={() => {
-              setAuthenticated(false)
-              setPassword('')
-            }}
+            onClick={handleLogout}
             className="flex items-center gap-2 px-4 py-2 text-[#8892a0] hover:text-[#ff6b35] transition-colors"
           >
             <LogOut size={20} />
@@ -249,13 +364,10 @@ export default function AdminPage() {
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
-            {
-              id: 'subscriptions' as Tab,
-              label: 'Подписчики',
-              icon: Users,
-            },
+            { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
             { id: 'settings' as Tab, label: 'Настройки', icon: Settings },
+            { id: 'security' as Tab, label: 'Безопасность', icon: Shield },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -292,9 +404,7 @@ export default function AdminPage() {
                 </div>
               </div>
               <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">
-                  Активных подписок
-                </div>
+                <div className="text-sm text-[#8892a0] mb-2">Активных подписок</div>
                 <div className="text-3xl font-bold text-[#ff6b35]">
                   {subscriptionCount}
                 </div>
@@ -306,16 +416,11 @@ export default function AdminPage() {
               <div className="space-y-3">
                 {analytics.length > 0 ? (
                   analytics.map((item) => (
-                    <div
-                      key={item.event_type}
-                      className="flex justify-between items-center"
-                    >
+                    <div key={item.event_type} className="flex justify-between items-center">
                       <span className="capitalize text-[#8892a0]">
                         {item.event_type === 'visit' ? 'Визиты' : item.event_type === 'click' ? 'Клики' : item.event_type}
                       </span>
-                      <span className="font-bold text-[#ff6b35]">
-                        {item.count}
-                      </span>
+                      <span className="font-bold text-[#ff6b35]">{item.count}</span>
                     </div>
                   ))
                 ) : (
@@ -333,34 +438,20 @@ export default function AdminPage() {
               <h2 className="text-xl font-bold mb-4">Отправить уведомление</h2>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Заголовок
-                  </label>
+                  <label className="block text-sm font-medium mb-2">Заголовок</label>
                   <input
                     type="text"
                     value={notificationForm.title}
-                    onChange={(e) =>
-                      setNotificationForm({
-                        ...notificationForm,
-                        title: e.target.value,
-                      })
-                    }
+                    onChange={(e) => setNotificationForm({ ...notificationForm, title: e.target.value })}
                     className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
                     placeholder="Заголовок уведомления"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Сообщение
-                  </label>
+                  <label className="block text-sm font-medium mb-2">Сообщение</label>
                   <textarea
                     value={notificationForm.body}
-                    onChange={(e) =>
-                      setNotificationForm({
-                        ...notificationForm,
-                        body: e.target.value,
-                      })
-                    }
+                    onChange={(e) => setNotificationForm({ ...notificationForm, body: e.target.value })}
                     rows={3}
                     className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
                     placeholder="Текст уведомления"
@@ -381,16 +472,9 @@ export default function AdminPage() {
               <div className="space-y-3">
                 {notifications.length > 0 ? (
                   notifications.map((notif) => (
-                    <div
-                      key={notif.id}
-                      className="p-4 bg-[#0f3460] rounded-lg border border-[#2a3f5f]"
-                    >
-                      <div className="font-bold text-[#ff6b35] mb-1">
-                        {notif.title}
-                      </div>
-                      <div className="text-sm text-[#8892a0] mb-2">
-                        {notif.body}
-                      </div>
+                    <div key={notif.id} className="p-4 bg-[#0f3460] rounded-lg border border-[#2a3f5f]">
+                      <div className="font-bold text-[#ff6b35] mb-1">{notif.title}</div>
+                      <div className="text-sm text-[#8892a0] mb-2">{notif.body}</div>
                       <div className="text-xs text-[#8892a0]">
                         Отправлено {notif.recipient_count} получателям
                       </div>
@@ -409,9 +493,7 @@ export default function AdminPage() {
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
             <h2 className="text-xl font-bold mb-4">Push-подписки</h2>
             <div className="p-4 bg-[#0f3460] rounded-lg text-center">
-              <div className="text-3xl font-bold text-[#ff6b35] mb-2">
-                {subscriptionCount}
-              </div>
+              <div className="text-3xl font-bold text-[#ff6b35] mb-2">{subscriptionCount}</div>
               <p className="text-[#8892a0]">Активных push-подписок</p>
             </div>
           </div>
@@ -424,38 +506,42 @@ export default function AdminPage() {
             <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показывать пользователям:</p>
             
             <div className="space-y-3">
-              <div className="p-4 border-2 rounded-lg cursor-pointer transition-all" 
-                   onClick={() => setActiveLanding('promo')}
-                   style={{
-                     borderColor: activeLanding === 'promo' ? '#ff6b35' : '#2a3f5f',
-                     backgroundColor: activeLanding === 'promo' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
-                   }}>
+              <div 
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('promo')}
+                style={{
+                  borderColor: activeLanding === 'promo' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'promo' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                }}
+              >
                 <div className="flex items-center gap-3">
                   <div className="w-5 h-5 rounded border-2" style={{
                     borderColor: activeLanding === 'promo' ? '#ff6b35' : '#2a3f5f',
                     backgroundColor: activeLanding === 'promo' ? '#ff6b35' : 'transparent'
                   }} />
                   <div>
-                    <div className="font-bold">Промокоды</div>
-                    <div className="text-sm text-[#8892a0]">Экслюзивные промокоды для Standoff 2</div>
+                    <div className="font-bold">Промокоды (Яндекс Директ)</div>
+                    <div className="text-sm text-[#8892a0]">Белый лендинг для рекламы</div>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 border-2 rounded-lg cursor-pointer transition-all"
-                   onClick={() => setActiveLanding('knife')}
-                   style={{
-                     borderColor: activeLanding === 'knife' ? '#ff6b35' : '#2a3f5f',
-                     backgroundColor: activeLanding === 'knife' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
-                   }}>
+              <div 
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('knife')}
+                style={{
+                  borderColor: activeLanding === 'knife' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'knife' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                }}
+              >
                 <div className="flex items-center gap-3">
                   <div className="w-5 h-5 rounded border-2" style={{
                     borderColor: activeLanding === 'knife' ? '#ff6b35' : '#2a3f5f',
                     backgroundColor: activeLanding === 'knife' ? '#ff6b35' : 'transparent'
                   }} />
                   <div>
-                    <div className="font-bold">Премиум нож 🔪</div>
-                    <div className="text-sm text-[#8892a0]">Получи промокод на боевой нож</div>
+                    <div className="font-bold">Премиум нож</div>
+                    <div className="text-sm text-[#8892a0]">Темный геймерский лендинг</div>
                   </div>
                 </div>
               </div>
@@ -476,9 +562,7 @@ export default function AdminPage() {
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
             <h2 className="text-xl font-bold mb-4">Параметры сайта</h2>
             <div>
-              <label className="block text-sm font-medium mb-2">
-                URL для перенаправления
-              </label>
+              <label className="block text-sm font-medium mb-2">URL для перенаправления</label>
               <input
                 type="text"
                 value={redirectUrl}
@@ -497,6 +581,64 @@ export default function AdminPage() {
             >
               {loading ? 'Сохранение...' : 'Сохранить параметры'}
             </button>
+          </div>
+        )}
+
+        {/* Security Tab */}
+        {activeTab === 'security' && (
+          <div className="space-y-6">
+            <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+              <h2 className="text-xl font-bold mb-4">Последние попытки входа</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-[#2a3f5f]">
+                      <th className="text-left py-3 px-2 text-[#8892a0]">Логин</th>
+                      <th className="text-left py-3 px-2 text-[#8892a0]">Статус</th>
+                      <th className="text-left py-3 px-2 text-[#8892a0]">IP</th>
+                      <th className="text-left py-3 px-2 text-[#8892a0]">Дата</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loginAttempts.length > 0 ? (
+                      loginAttempts.map((attempt) => (
+                        <tr key={attempt.id} className="border-b border-[#2a3f5f]/50">
+                          <td className="py-3 px-2">{attempt.username}</td>
+                          <td className="py-3 px-2">
+                            <span className={`px-2 py-1 rounded text-xs ${
+                              attempt.success 
+                                ? 'bg-green-500/20 text-green-400' 
+                                : 'bg-red-500/20 text-red-400'
+                            }`}>
+                              {attempt.success ? 'Успех' : 'Неудача'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-2 text-[#8892a0]">{attempt.ip_address}</td>
+                          <td className="py-3 px-2 text-[#8892a0]">
+                            {new Date(attempt.attempted_at).toLocaleString('ru-RU')}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-[#8892a0]">
+                          Нет данных о попытках входа
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+              <h2 className="text-xl font-bold mb-4">Информация о сессии</h2>
+              <div className="space-y-2 text-sm">
+                <p><span className="text-[#8892a0]">Пользователь:</span> {currentUser?.username}</p>
+                <p><span className="text-[#8892a0]">ID:</span> {currentUser?.id}</p>
+                <p><span className="text-[#8892a0]">Срок сессии:</span> 7 дней</p>
+              </div>
+            </div>
           </div>
         )}
       </main>
