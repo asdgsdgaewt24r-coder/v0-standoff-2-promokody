@@ -10,9 +10,10 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const supabase = createClient()
+    
     const fetchLanding = async () => {
       try {
-        const supabase = createClient()
         const { data, error } = await supabase
           .from('site_settings')
           .select('active_landing')
@@ -29,6 +30,28 @@ export default function Home() {
     }
 
     fetchLanding()
+
+    // Subscribe to real-time changes
+    const subscription = supabase
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'site_settings',
+          filter: 'id=eq.1',
+        },
+        (payload) => {
+          if (payload.new.active_landing) {
+            setLanding(payload.new.active_landing)
+          }
+        }
+      )
+      .subscribe()
+
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [])
 
   if (loading) {

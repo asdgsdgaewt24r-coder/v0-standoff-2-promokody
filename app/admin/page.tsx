@@ -35,25 +35,8 @@ export default function AdminPage() {
   })
   const [subscriptionCount, setSubscriptionCount] = useState(0)
 
-  useEffect(() => {
-    loadDashboardData()
-  }, [])
-
-  const supabase = createClient()
-
-  // Simple password check (in production, use proper auth)
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (password === 'admin2024') {
-      setAuthenticated(true)
-      setPassword('')
-      loadDashboardData()
-    } else {
-      alert('Неверный пароль')
-    }
-  }
-
   const loadDashboardData = async () => {
+    const supabase = createClient()
     try {
       // Load analytics
       const { data: analyticsData } = await supabase
@@ -111,7 +94,23 @@ export default function AdminPage() {
     }
   }
 
+  useEffect(() => {
+    loadDashboardData()
+  }, [])
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (password === 'admin2024') {
+      setAuthenticated(true)
+      setPassword('')
+      loadDashboardData()
+    } else {
+      alert('Неверный пароль')
+    }
+  }
+
   const sendNotification = async () => {
+    const supabase = createClient()
     if (!notificationForm.title || !notificationForm.body) {
       alert('Пожалуйста, заполните все поля')
       return
@@ -166,6 +165,7 @@ export default function AdminPage() {
   }
 
   const updateSettings = async () => {
+    const supabase = createClient()
     setLoading(true)
     try {
       const { error } = await supabase
