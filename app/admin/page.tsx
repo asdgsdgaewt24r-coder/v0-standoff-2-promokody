@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users, Shield } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
+import TasksEditor from '@/components/admin/tasks-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks'
 
 interface Analytics {
   event_type: string
@@ -364,6 +365,7 @@ export default function AdminPage() {
         <div className="flex gap-6 overflow-x-auto">
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
+            { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
@@ -390,6 +392,9 @@ export default function AdminPage() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Analytics Tab */}
         {activeTab === 'analytics' && <AnalyticsDashboard />}
+
+        {/* Tasks Tab */}
+        {activeTab === 'tasks' && <TasksEditor />}
 
         {/* Notifications Tab */}
         {activeTab === 'notifications' && (
