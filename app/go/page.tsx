@@ -12,8 +12,6 @@ export default function GoPage() {
       const defaultUrl = 'https://t.me/standoff2codes'
       
       try {
-        const visitorId = `visitor_${Math.random().toString(36).substr(2, 9)}`
-
         // Get redirect URL from settings
         const { data: settings } = await supabase
           .from('site_settings')
@@ -23,20 +21,14 @@ export default function GoPage() {
 
         const redirectUrl = settings?.redirect_url || defaultUrl
 
-        // Track the click
-        await supabase.from('analytics').insert({
-          visitor_id: visitorId,
-          event_type: 'click',
-        })
-
-        // Redirect after tracking
+        // Redirect after short delay (tracking handled by landing page)
         setTimeout(() => {
           window.location.href = redirectUrl
         }, 100)
       } catch (err) {
-        console.error('[v0] Tracking error:', err)
+        console.error('[v0] Redirect error:', err)
         setError(true)
-        // Redirect anyway if tracking fails
+        // Redirect anyway if settings fetch fails
         setTimeout(() => {
           window.location.href = defaultUrl
         }, 500)
