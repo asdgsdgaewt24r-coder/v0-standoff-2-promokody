@@ -35,6 +35,10 @@ export default function AdminPage() {
   })
   const [subscriptionCount, setSubscriptionCount] = useState(0)
 
+  useEffect(() => {
+    loadDashboardData()
+  }, [])
+
   const supabase = createClient()
 
   // Simple password check (in production, use proper auth)
