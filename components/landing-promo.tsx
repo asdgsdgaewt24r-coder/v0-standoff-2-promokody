@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Users, MessageCircle, Shield, ChevronRight } from 'lucide-react'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 export default function LandingPromo() {
   const [agreed, setAgreed] = useState(false)
+  const { trackClick } = useAnalytics('promo')
 
   return (
     <div className="min-h-screen bg-white text-gray-900">
@@ -87,6 +89,8 @@ export default function LandingPromo() {
                   if (!agreed) {
                     e.preventDefault()
                     alert('Пожалуйста, примите условия использования')
+                  } else {
+                    trackClick()
                   }
                 }}
                 className={`w-full flex items-center justify-center gap-2 px-6 py-4 rounded-lg font-semibold text-white transition-all ${

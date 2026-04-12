@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ArrowRight, Zap, Sparkles, Shield, Users } from 'lucide-react'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 const Particle = ({ delay }: { delay: number }) => (
   <div
@@ -17,6 +18,7 @@ const Particle = ({ delay }: { delay: number }) => (
 
 export default function LandingKnife() {
   const [isClient, setIsClient] = useState(false)
+  const { trackClick } = useAnalytics('knife')
 
   useEffect(() => {
     setIsClient(true)
@@ -111,6 +113,7 @@ export default function LandingKnife() {
             <div className="flex flex-col sm:flex-row gap-4">
               <a
                 href="/go"
+                onClick={trackClick}
                 className="pulse-glow inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-lg hover:shadow-lg hover:shadow-orange-500/50 transition group"
               >
                 Получить премиум нож

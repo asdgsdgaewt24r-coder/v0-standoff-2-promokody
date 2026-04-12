@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { LogOut, Send, BarChart3, Settings, Users, Shield } from 'lucide-react'
+import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security'
 
@@ -388,48 +389,7 @@ export default function AdminPage() {
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Analytics Tab */}
-        {activeTab === 'analytics' && (
-          <div className="space-y-6">
-            <div className="grid md:grid-cols-3 gap-4">
-              <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">Всего визитов</div>
-                <div className="text-3xl font-bold text-[#ff6b35]">
-                  {analytics.find((a) => a.event_type === 'visit')?.count || 0}
-                </div>
-              </div>
-              <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">Всего кликов</div>
-                <div className="text-3xl font-bold text-[#ff6b35]">
-                  {analytics.find((a) => a.event_type === 'click')?.count || 0}
-                </div>
-              </div>
-              <div className="p-6 rounded-lg bg-[#16213e] border border-[#2a3f5f]">
-                <div className="text-sm text-[#8892a0] mb-2">Активных подписок</div>
-                <div className="text-3xl font-bold text-[#ff6b35]">
-                  {subscriptionCount}
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Разбивка по событиям</h2>
-              <div className="space-y-3">
-                {analytics.length > 0 ? (
-                  analytics.map((item) => (
-                    <div key={item.event_type} className="flex justify-between items-center">
-                      <span className="capitalize text-[#8892a0]">
-                        {item.event_type === 'visit' ? 'Визиты' : item.event_type === 'click' ? 'Клики' : item.event_type}
-                      </span>
-                      <span className="font-bold text-[#ff6b35]">{item.count}</span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-[#8892a0]">Данных пока нет</p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+        {activeTab === 'analytics' && <AnalyticsDashboard />}
 
         {/* Notifications Tab */}
         {activeTab === 'notifications' && (

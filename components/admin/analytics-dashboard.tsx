@@ -1,0 +1,418 @@
+'use client'
+
+import { useEffect, useState, useMemo } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import {
+  BarChart3,
+  TrendingUp,
+  Monitor,
+  Smartphone,
+  Tablet,
+  Globe,
+  MousePointer,
+  Eye,
+  Calendar,
+  RefreshCw,
+} from 'lucide-react'
+
+interface AnalyticsRecord {
+  id: string
+  visitor_id: string
+  event_type: 'visit' | 'click'
+  utm_source: string | null
+  utm_medium: string | null
+  utm_campaign: string | null
+  device_type: 'mobile' | 'tablet' | 'desktop' | null
+  browser: string | null
+  os: string | null
+  country: string | null
+  city: string | null
+  referrer: string | null
+  landing_type: 'promo' | 'knife' | null
+  created_at: string
+}
+
+type DateRange = '24h' | '7d' | '30d' | 'all'
+
+export default function AnalyticsDashboard() {
+  const [data, setData] = useState<AnalyticsRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [dateRange, setDateRange] = useState<DateRange>('7d')
+
+  useEffect(() => {
+    loadAnalytics()
+  }, [dateRange])
+
+  const loadAnalytics = async () => {
+    setLoading(true)
+    try {
+      const supabase = createClient()
+      
+      let query = supabase
+        .from('analytics')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      // Apply date filter
+      const now = new Date()
+      if (dateRange === '24h') {
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+        query = query.gte('created_at', yesterday.toISOString())
+      } else if (dateRange === '7d') {
+        const week = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+        query = query.gte('created_at', week.toISOString())
+      } else if (dateRange === '30d') {
+        const month = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+        query = query.gte('created_at', month.toISOString())
+      }
+
+      const { data: records, error } = await query.limit(10000)
+
+      if (error) throw error
+      setData(records || [])
+    } catch (error) {
+      console.error('[v0] Error loading analytics:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Computed stats
+  const stats = useMemo(() => {
+    const visits = data.filter(d => d.event_type === 'visit').length
+    const clicks = data.filter(d => d.event_type === 'click').length
+    const conversion = visits > 0 ? ((clicks / visits) * 100).toFixed(1) : '0'
+    const uniqueVisitors = new Set(data.map(d => d.visitor_id)).size
+
+    return { visits, clicks, conversion, uniqueVisitors }
+  }, [data])
+
+  // Device stats
+  const deviceStats = useMemo(() => {
+    const counts = { mobile: 0, tablet: 0, desktop: 0 }
+    const visits = data.filter(d => d.event_type === 'visit')
+    visits.forEach(d => {
+      if (d.device_type && counts[d.device_type] !== undefined) {
+        counts[d.device_type]++
+      }
+    })
+    const total = visits.length || 1
+    return {
+      mobile: { count: counts.mobile, percent: ((counts.mobile / total) * 100).toFixed(0) },
+      tablet: { count: counts.tablet, percent: ((counts.tablet / total) * 100).toFixed(0) },
+      desktop: { count: counts.desktop, percent: ((counts.desktop / total) * 100).toFixed(0) },
+    }
+  }, [data])
+
+  // Browser stats
+  const browserStats = useMemo(() => {
+    const counts: Record<string, number> = {}
+    data.filter(d => d.event_type === 'visit').forEach(d => {
+      const browser = d.browser || 'Unknown'
+      counts[browser] = (counts[browser] || 0) + 1
+    })
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+  }, [data])
+
+  // UTM source stats
+  const utmStats = useMemo(() => {
+    const counts: Record<string, number> = {}
+    data.filter(d => d.event_type === 'visit' && d.utm_source).forEach(d => {
+      counts[d.utm_source!] = (counts[d.utm_source!] || 0) + 1
+    })
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+  }, [data])
+
+  // Country stats
+  const countryStats = useMemo(() => {
+    const counts: Record<string, number> = {}
+    data.filter(d => d.event_type === 'visit' && d.country).forEach(d => {
+      counts[d.country!] = (counts[d.country!] || 0) + 1
+    })
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+  }, [data])
+
+  // Landing type stats
+  const landingStats = useMemo(() => {
+    const promo = { visits: 0, clicks: 0 }
+    const knife = { visits: 0, clicks: 0 }
+    
+    data.forEach(d => {
+      if (d.landing_type === 'promo') {
+        if (d.event_type === 'visit') promo.visits++
+        if (d.event_type === 'click') promo.clicks++
+      } else if (d.landing_type === 'knife') {
+        if (d.event_type === 'visit') knife.visits++
+        if (d.event_type === 'click') knife.clicks++
+      }
+    })
+
+    return {
+      promo: { ...promo, conversion: promo.visits > 0 ? ((promo.clicks / promo.visits) * 100).toFixed(1) : '0' },
+      knife: { ...knife, conversion: knife.visits > 0 ? ((knife.clicks / knife.visits) * 100).toFixed(1) : '0' },
+    }
+  }, [data])
+
+  // Daily stats for chart
+  const dailyStats = useMemo(() => {
+    const days: Record<string, { visits: number; clicks: number }> = {}
+    
+    data.forEach(d => {
+      const date = new Date(d.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
+      if (!days[date]) days[date] = { visits: 0, clicks: 0 }
+      if (d.event_type === 'visit') days[date].visits++
+      if (d.event_type === 'click') days[date].clicks++
+    })
+
+    return Object.entries(days)
+      .slice(-7)
+      .reverse()
+  }, [data])
+
+  const maxDaily = useMemo(() => {
+    return Math.max(...dailyStats.map(([, d]) => Math.max(d.visits, d.clicks)), 1)
+  }, [dailyStats])
+
+  return (
+    <div className="space-y-6">
+      {/* Header with date range selector */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h2 className="text-xl font-bold text-white">Детальная аналитика</h2>
+        <div className="flex items-center gap-2">
+          <div className="flex bg-[#0f3460] rounded-lg p-1">
+            {(['24h', '7d', '30d', 'all'] as DateRange[]).map((range) => (
+              <button
+                key={range}
+                onClick={() => setDateRange(range)}
+                className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  dateRange === range
+                    ? 'bg-[#ff6b35] text-white'
+                    : 'text-[#8892a0] hover:text-white'
+                }`}
+              >
+                {range === '24h' ? '24ч' : range === '7d' ? '7 дней' : range === '30d' ? '30 дней' : 'Все'}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={loadAnalytics}
+            disabled={loading}
+            className="p-2 bg-[#0f3460] rounded-lg text-[#8892a0] hover:text-white transition-colors"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Main stats cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <div className="flex items-center gap-2 text-[#8892a0] mb-2">
+            <Eye className="w-4 h-4" />
+            <span className="text-sm">Визиты</span>
+          </div>
+          <div className="text-2xl font-bold text-white">{stats.visits.toLocaleString()}</div>
+        </div>
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <div className="flex items-center gap-2 text-[#8892a0] mb-2">
+            <MousePointer className="w-4 h-4" />
+            <span className="text-sm">Клики</span>
+          </div>
+          <div className="text-2xl font-bold text-white">{stats.clicks.toLocaleString()}</div>
+        </div>
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <div className="flex items-center gap-2 text-[#8892a0] mb-2">
+            <TrendingUp className="w-4 h-4" />
+            <span className="text-sm">Конверсия</span>
+          </div>
+          <div className="text-2xl font-bold text-[#ff6b35]">{stats.conversion}%</div>
+        </div>
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <div className="flex items-center gap-2 text-[#8892a0] mb-2">
+            <BarChart3 className="w-4 h-4" />
+            <span className="text-sm">Уникальные</span>
+          </div>
+          <div className="text-2xl font-bold text-white">{stats.uniqueVisitors.toLocaleString()}</div>
+        </div>
+      </div>
+
+      {/* Daily chart */}
+      <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <Calendar className="w-5 h-5 text-[#ff6b35]" />
+          Статистика по дням
+        </h3>
+        <div className="space-y-3">
+          {dailyStats.map(([date, d]) => (
+            <div key={date} className="space-y-1">
+              <div className="flex justify-between text-sm">
+                <span className="text-[#8892a0]">{date}</span>
+                <span className="text-white">{d.visits} / {d.clicks}</span>
+              </div>
+              <div className="flex gap-1 h-4">
+                <div
+                  className="bg-blue-500 rounded-sm transition-all"
+                  style={{ width: `${(d.visits / maxDaily) * 100}%` }}
+                  title={`Визиты: ${d.visits}`}
+                />
+                <div
+                  className="bg-[#ff6b35] rounded-sm transition-all"
+                  style={{ width: `${(d.clicks / maxDaily) * 100}%` }}
+                  title={`Клики: ${d.clicks}`}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-4 mt-4 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-blue-500 rounded" />
+            <span className="text-[#8892a0]">Визиты</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-[#ff6b35] rounded" />
+            <span className="text-[#8892a0]">Клики</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Landing comparison */}
+      <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-white mb-4">Сравнение лендингов</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-[#0f3460] rounded-lg p-4">
+            <h4 className="font-semibold text-white mb-2">Promo (белый)</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Визиты</span>
+                <span className="text-white">{landingStats.promo.visits}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Клики</span>
+                <span className="text-white">{landingStats.promo.clicks}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Конверсия</span>
+                <span className="text-[#ff6b35] font-bold">{landingStats.promo.conversion}%</span>
+              </div>
+            </div>
+          </div>
+          <div className="bg-[#0f3460] rounded-lg p-4">
+            <h4 className="font-semibold text-white mb-2">Knife (темный)</h4>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Визиты</span>
+                <span className="text-white">{landingStats.knife.visits}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Клики</span>
+                <span className="text-white">{landingStats.knife.clicks}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#8892a0]">Конверсия</span>
+                <span className="text-[#ff6b35] font-bold">{landingStats.knife.conversion}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Device, Browser, UTM, Country stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Devices */}
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <Monitor className="w-4 h-4" />
+            Устройства
+          </h4>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-[#8892a0]">
+                <Smartphone className="w-3 h-3" /> Mobile
+              </span>
+              <span className="text-white">{deviceStats.mobile.percent}%</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-[#8892a0]">
+                <Monitor className="w-3 h-3" /> Desktop
+              </span>
+              <span className="text-white">{deviceStats.desktop.percent}%</span>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="flex items-center gap-2 text-[#8892a0]">
+                <Tablet className="w-3 h-3" /> Tablet
+              </span>
+              <span className="text-white">{deviceStats.tablet.percent}%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Browsers */}
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <Globe className="w-4 h-4" />
+            Браузеры
+          </h4>
+          <div className="space-y-2">
+            {browserStats.length === 0 ? (
+              <p className="text-[#8892a0] text-sm">Нет данных</p>
+            ) : (
+              browserStats.map(([browser, count]) => (
+                <div key={browser} className="flex items-center justify-between text-sm">
+                  <span className="text-[#8892a0]">{browser}</span>
+                  <span className="text-white">{count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* UTM Sources */}
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4" />
+            UTM источники
+          </h4>
+          <div className="space-y-2">
+            {utmStats.length === 0 ? (
+              <p className="text-[#8892a0] text-sm">Нет данных</p>
+            ) : (
+              utmStats.map(([source, count]) => (
+                <div key={source} className="flex items-center justify-between text-sm">
+                  <span className="text-[#8892a0] truncate max-w-[80px]">{source}</span>
+                  <span className="text-white">{count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Countries */}
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+            <Globe className="w-4 h-4" />
+            Страны
+          </h4>
+          <div className="space-y-2">
+            {countryStats.length === 0 ? (
+              <p className="text-[#8892a0] text-sm">Нет данных</p>
+            ) : (
+              countryStats.map(([country, count]) => (
+                <div key={country} className="flex items-center justify-between text-sm">
+                  <span className="text-[#8892a0]">{country}</span>
+                  <span className="text-white">{count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
