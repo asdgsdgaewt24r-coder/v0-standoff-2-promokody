@@ -23,8 +23,8 @@ self.addEventListener('push', (event) => {
     event.waitUntil(
       self.registration.showNotification(data.title, options)
     )
-  } catch (error) {
-    console.error('[sw] Error handling push:', error)
+  } catch {
+    // silent
   }
 })
 

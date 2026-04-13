@@ -52,8 +52,15 @@ export async function POST(request: NextRequest) {
     const supabase = await createClient()
     const userAgent = request.headers.get('user-agent') || ''
     
-    const country = request.headers.get('x-vercel-ip-country') || null
-    const city = request.headers.get('x-vercel-ip-city') || null
+    // Support Vercel geo headers, Cloudflare (CF-IPCountry), or plain fallback
+    const country =
+      request.headers.get('x-vercel-ip-country') ||
+      request.headers.get('cf-ipcountry') ||
+      null
+    const city =
+      request.headers.get('x-vercel-ip-city') ||
+      request.headers.get('cf-ipcity') ||
+      null
 
     const { error } = await supabase.from('analytics').insert({
       visitor_id: visitor_id || `visitor_${Math.random().toString(36).substr(2, 9)}`,

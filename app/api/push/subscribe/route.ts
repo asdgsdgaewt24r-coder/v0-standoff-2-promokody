@@ -1,35 +1,35 @@
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/supabase/server'
+import { NextRequest } from 'next/server'
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const subscription = await request.json()
+    // Client sends { subscription: PushSubscription }
+    const body = await request.json()
+    const subscription = body.subscription ?? body
 
-    if (!subscription.endpoint) {
-      return Response.json(
-        { error: 'Missing subscription endpoint' },
-        { status: 400 }
-      )
+    if (!subscription?.endpoint) {
+      return Response.json({ error: 'Missing subscription endpoint' }, { status: 400 })
     }
 
-    const supabase = createClient()
+    const supabase = await createClient()
 
-    const { error } = await supabase.from('push_subscriptions').insert({
-      endpoint: subscription.endpoint,
-      p256dh: subscription.keys.p256dh,
-      auth: subscription.keys.auth,
-    })
+    // Store the whole subscription object + flat fields for web-push
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        endpoint: subscription.endpoint,
+        p256dh: subscription.keys?.p256dh ?? null,
+        auth: subscription.keys?.auth ?? null,
+        subscription: subscription,
+      },
+      { onConflict: 'endpoint' }
+    )
 
     if (error) {
-      console.error('[v0] Error saving subscription:', error)
-      // Don't fail if subscription already exists
-      if (!error.message.includes('duplicate')) {
-        return Response.json({ error: error.message }, { status: 500 })
-      }
+      return Response.json({ error: error.message }, { status: 500 })
     }
 
     return Response.json({ success: true })
   } catch (error) {
-    console.error('[v0] Error:', error)
     return Response.json(
       { error: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }

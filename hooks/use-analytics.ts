@@ -64,8 +64,8 @@ export function useAnalytics(landingType: 'promo' | 'knife') {
           ...utmParams,
         }),
       })
-    } catch (error) {
-      console.error('[v0] Analytics tracking error:', error)
+    } catch {
+      // silent — analytics must never break UX
     }
   }, [landingType])
 

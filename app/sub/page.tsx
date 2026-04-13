@@ -162,8 +162,8 @@ export default function SubPage() {
         if (tasksRes.error) throw tasksRes.error
         setTasks(tasksRes.data || [])
         if (screenRes.data) setCompletionScreen(screenRes.data)
-      } catch (err) {
-        console.error('[v0] Error fetching tasks:', err)
+      } catch {
+        // silent — show empty state
       } finally {
         setLoading(false)
       }
@@ -218,8 +218,7 @@ export default function SubPage() {
       } else {
         setPushStatus('denied')
       }
-    } catch (err) {
-      console.error('[v0] Push subscribe error:', err)
+    } catch {
       setPushStatus('denied')
     }
 

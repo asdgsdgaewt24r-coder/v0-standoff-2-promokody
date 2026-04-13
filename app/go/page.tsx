@@ -25,8 +25,7 @@ export default function GoPage() {
         setTimeout(() => {
           window.location.href = redirectUrl
         }, 100)
-      } catch (err) {
-        console.error('[v0] Redirect error:', err)
+      } catch {
         setError(true)
         // Redirect anyway if settings fetch fails
         setTimeout(() => {

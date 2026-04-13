@@ -21,8 +21,7 @@ export default function Home() {
 
         if (error) throw error
         setLanding(data?.active_landing || 'promo')
-      } catch (err) {
-        console.error('[v0] Error fetching landing:', err)
+      } catch {
         setLanding('promo')
       } finally {
         setLoading(false)
