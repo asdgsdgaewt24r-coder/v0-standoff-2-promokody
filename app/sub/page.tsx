@@ -203,18 +203,36 @@ export default function SubPage() {
       const permission = await Notification.requestPermission()
       if (permission === 'granted') {
         setPushStatus('granted')
-        // Subscribe via service worker
-        const reg = await navigator.serviceWorker.ready
-        const existing = await reg.pushManager.getSubscription()
-        const sub = existing || await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-        })
-        await fetch('/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription: sub }),
-        })
+        try {
+          const reg = await navigator.serviceWorker.ready
+          const existing = await reg.pushManager.getSubscription()
+
+          let sub = existing
+          if (!sub) {
+            const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+            if (!vapidKey) throw new Error('VAPID key missing')
+            // Convert base64 VAPID key to Uint8Array — required by browsers
+            const padding = '='.repeat((4 - (vapidKey.length % 4)) % 4)
+            const base64 = (vapidKey + padding).replace(/-/g, '+').replace(/_/g, '/')
+            const rawData = window.atob(base64)
+            const uint8Key = new Uint8Array(rawData.length)
+            for (let i = 0; i < rawData.length; i++) uint8Key[i] = rawData.charCodeAt(i)
+
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: uint8Key,
+            })
+          }
+
+          const res = await fetch('/api/push/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscription: sub.toJSON() }),
+          })
+          console.log('[v0] push subscribe response:', res.status, await res.json())
+        } catch (subErr) {
+          console.log('[v0] push subscribe error:', subErr)
+        }
       } else {
         setPushStatus('denied')
       }
