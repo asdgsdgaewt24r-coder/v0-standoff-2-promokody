@@ -53,7 +53,7 @@ export default function LandingKnife() {
             Получи
             {' '}
             <span className="bg-gradient-to-r from-orange-400 to-red-500 bg-clip-text text-transparent">
-              премиум нож
+              промокод нож Butterfly "Gambit"
             </span>
             {' '}
             в Standoff&nbsp;2
@@ -68,7 +68,7 @@ export default function LandingKnife() {
             onClick={() => trackClick()}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base sm:text-lg transition active:scale-95 w-full sm:w-auto"
           >
-            Получить премиум нож
+            Получить промокод нож
             <ArrowRight className="w-5 h-5" />
           </a>
 
@@ -151,7 +151,7 @@ export default function LandingKnife() {
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
         <div className="bg-gradient-to-r from-orange-500/10 to-red-600/10 border border-orange-500/30 rounded-2xl p-8 sm:p-12 text-center">
           <h2 className="text-2xl sm:text-4xl font-bold mb-3 text-balance">
-            Получи свой нож сейчас!
+            Получи свой промокод нож сейчас!
           </h2>
           <p className="text-slate-300 mb-8 text-sm sm:text-base text-pretty max-w-lg mx-auto">
             Предложение ограничено. Не упусти шанс получить эксклюзивный скин.
