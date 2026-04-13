@@ -21,10 +21,10 @@ export async function POST(req: NextRequest) {
 
     const supabase = await createClient()
 
-    // Fetch all active subscriptions
+    // Fetch all active subscriptions — read the flat columns (no 'subscription' JSON column)
     const { data: subs, error: subsError } = await supabase
       .from('push_subscriptions')
-      .select('id, subscription')
+      .select('id, endpoint, p256dh, auth')
 
     if (subsError) {
       return NextResponse.json({ error: subsError.message }, { status: 500 })
@@ -54,9 +54,11 @@ export async function POST(req: NextRequest) {
     await Promise.allSettled(
       subs.map(async (row) => {
         try {
-          const sub = typeof row.subscription === 'string'
-            ? JSON.parse(row.subscription)
-            : row.subscription
+          // Reconstruct the PushSubscription object from flat columns
+          const sub = {
+            endpoint: row.endpoint,
+            keys: { p256dh: row.p256dh, auth: row.auth },
+          }
           await webpush.sendNotification(sub, payload)
           sent++
         } catch (err: unknown) {
