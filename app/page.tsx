@@ -6,43 +6,29 @@ import LandingKnife from '@/components/landing-knife'
 import { createClient } from '@/lib/supabase/client'
 
 export default function Home() {
+  // Start rendering immediately with default — no loading spinner
   const [landing, setLanding] = useState<'promo' | 'knife'>('promo')
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const supabase = createClient()
     const fetchLanding = async () => {
       try {
-        const supabase = createClient()
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from('site_settings')
           .select('active_landing')
           .eq('id', 1)
           .single()
-
-        if (error) throw error
-        setLanding(data?.active_landing || 'promo')
+        if (data?.active_landing) setLanding(data.active_landing)
       } catch {
-        setLanding('promo')
-      } finally {
-        setLoading(false)
+        // keep default 'promo'
       }
     }
 
     fetchLanding()
-
-    // Poll for changes every 5 seconds
-    const interval = setInterval(fetchLanding, 5000)
-
+    // Poll every 30s instead of 5s — reduces DB load 6x
+    const interval = setInterval(fetchLanding, 30_000)
     return () => clearInterval(interval)
   }, [])
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-400" />
-      </div>
-    )
-  }
 
   return landing === 'knife' ? <LandingKnife /> : <LandingPromo />
 }
