@@ -523,28 +523,20 @@ export default function SubPage() {
               {task.is_push_task && taskDone && (
                 <div
                   className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
-                  style={pushStatus === 'granted'
-                    ? { background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }
-                    : { background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.3)' }
-                  }
+                  style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }}
                 >
                   <div
                     className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: pushStatus === 'granted' ? 'rgba(34,197,94,0.2)' : 'rgba(168,85,247,0.2)' }}
+                    style={{ background: 'rgba(34,197,94,0.2)' }}
                   >
-                    {pushStatus === 'granted'
-                      ? <CheckCircle className="w-4 h-4 text-green-400" />
-                      : <Bell className="w-4 h-4 text-purple-400" />
-                    }
+                    <CheckCircle className="w-4 h-4 text-green-400" />
                   </div>
                   <div>
-                    <p className="font-semibold text-sm" style={{ color: pushStatus === 'granted' ? '#4ade80' : '#c084fc' }}>
-                      {pushStatus === 'granted' ? 'Уведомления включены!' : 'Уведомления отключены'}
+                    <p className="font-semibold text-sm" style={{ color: '#4ade80' }}>
+                      Уведомления включены!
                     </p>
-                    <p className="text-xs opacity-70" style={{ color: pushStatus === 'granted' ? '#4ade80' : '#c084fc' }}>
-                      {pushStatus === 'granted'
-                        ? 'Ты первым узнаешь о новых промокодах'
-                        : 'Можешь продолжить без уведомлений'}
+                    <p className="text-xs opacity-70" style={{ color: '#4ade80' }}>
+                      Ты первым узнаешь о новых промокодах
                     </p>
                   </div>
                 </div>
