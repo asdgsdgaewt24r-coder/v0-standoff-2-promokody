@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  Plus, Trash2, GripVertical, Eye, EyeOff,
+  Plus, Trash2, GripVertical, Eye, EyeOff, Save,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
 } from 'lucide-react'
 
