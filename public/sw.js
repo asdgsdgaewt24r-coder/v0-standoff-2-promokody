@@ -1,62 +1,53 @@
 self.addEventListener('push', (event) => {
-  if (!event.data) {
-    console.log('[v0] Push event but no data')
-    return
-  }
+  if (!event.data) return
 
   try {
     const data = event.data.json()
+
+    // Build actions: use provided or default
+    const actions = Array.isArray(data.actions) && data.actions.length > 0
+      ? data.actions.slice(0, 2).map((a) => ({ action: a.action || '/', title: a.title || 'Открыть' }))
+      : [{ action: data.url || '/', title: 'Открыть' }]
+
     const options = {
       body: data.body,
-      icon: data.icon || '/icon.png',
-      badge: data.badge || '/badge.png',
-      image: data.image,
-      tag: data.tag || 'standoff2-notification',
+      icon: '/icon-192.png',
+      badge: '/badge-72.png',
+      image: data.image || undefined,
+      tag: data.tag || `standoff2-${Date.now()}`,
       requireInteraction: false,
-      actions: [
-        {
-          action: 'open',
-          title: 'Открыть',
-        },
-        {
-          action: 'close',
-          title: 'Закрыть',
-        },
-      ],
+      data: { url: data.url || '/', actions: data.actions },
+      actions,
     }
 
     event.waitUntil(
       self.registration.showNotification(data.title, options)
     )
   } catch (error) {
-    console.error('[v0] Error handling push:', error)
+    console.error('[sw] Error handling push:', error)
   }
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
 
-  if (event.action === 'close') {
-    return
-  }
+  // Determine URL: check if clicked action has its own URL
+  let urlToOpen = event.notification.data?.url || '/'
+  const clickedAction = event.action
 
-  const urlToOpen = event.notification.data?.url || '/'
+  if (clickedAction && event.notification.data?.actions) {
+    const match = event.notification.data.actions.find((a) => a.action === clickedAction)
+    if (match) urlToOpen = match.action
+  }
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (let i = 0; i < windowClients.length; i++) {
-        const client = windowClients[i]
-        if (client.url === urlToOpen && 'focus' in client) {
-          return client.focus()
-        }
+      for (const client of windowClients) {
+        if ('focus' in client) return client.focus()
       }
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen)
-      }
+      if (clients.openWindow) return clients.openWindow(urlToOpen)
     })
   )
 })
 
-self.addEventListener('notificationclose', (event) => {
-  console.log('[v0] Notification closed')
-})
+self.addEventListener('notificationclose', () => {})

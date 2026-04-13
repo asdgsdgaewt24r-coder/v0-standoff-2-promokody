@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
+import PushSender from '@/components/admin/push-sender'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks'
 
@@ -397,61 +398,7 @@ export default function AdminPage() {
         {activeTab === 'tasks' && <TasksEditor />}
 
         {/* Notifications Tab */}
-        {activeTab === 'notifications' && (
-          <div className="space-y-6">
-            <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Отправить уведомление</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Заголовок</label>
-                  <input
-                    type="text"
-                    value={notificationForm.title}
-                    onChange={(e) => setNotificationForm({ ...notificationForm, title: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                    placeholder="Заголовок уведомления"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Сообщение</label>
-                  <textarea
-                    value={notificationForm.body}
-                    onChange={(e) => setNotificationForm({ ...notificationForm, body: e.target.value })}
-                    rows={3}
-                    className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
-                    placeholder="Текст уведомления"
-                  />
-                </div>
-                <button
-                  onClick={sendNotification}
-                  disabled={loading}
-                  className="px-6 py-2 bg-gradient-to-r from-[#ff6b35] to-[#e94560] rounded-lg font-bold text-white hover:shadow-lg hover:shadow-[#ff6b35]/50 transition-all disabled:opacity-50"
-                >
-                  {loading ? 'Отправка...' : 'Отправить всем'}
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Последние уведомления</h2>
-              <div className="space-y-3">
-                {notifications.length > 0 ? (
-                  notifications.map((notif) => (
-                    <div key={notif.id} className="p-4 bg-[#0f3460] rounded-lg border border-[#2a3f5f]">
-                      <div className="font-bold text-[#ff6b35] mb-1">{notif.title}</div>
-                      <div className="text-sm text-[#8892a0] mb-2">{notif.body}</div>
-                      <div className="text-xs text-[#8892a0]">
-                        Отправлено {notif.recipient_count} получателям
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-[#8892a0]">Уведомления ещё не отправлялись</p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+        {activeTab === 'notifications' && <PushSender />}
 
         {/* Subscriptions Tab */}
         {activeTab === 'subscriptions' && (
