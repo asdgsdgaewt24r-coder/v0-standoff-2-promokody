@@ -19,6 +19,17 @@ interface SubTask {
   timer_enabled: boolean
   timer_seconds: number
   is_push_task: boolean
+  is_verify_task: boolean
+}
+
+interface CompletionScreen {
+  title: string
+  subtitle: string
+  button_text: string
+  button_url: string
+  button_color: string
+  footer_text: string | null
+  image_url: string | null
 }
 
 // Confetti particle
@@ -114,6 +125,9 @@ export default function SubPage() {
   const [promoFlash, setPromoFlash] = useState(false)
   const promoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle')
+  // verify task state: null = not started, 'first_fail' = showed error, 'retried' = re-clicked link, 'done' = verified
+  const [verifyState, setVerifyState] = useState<null | 'first_fail' | 'retried' | 'done'>(null)
+  const [completionScreen, setCompletionScreen] = useState<CompletionScreen | null>(null)
   const confettiRef = useConfetti(allDone)
 
   // Promo counter: 90 -> ~3 over 4 minutes with random intervals
@@ -138,23 +152,23 @@ export default function SubPage() {
   }, [])
 
   useEffect(() => {
-    const fetchTasks = async () => {
+    const fetchData = async () => {
       try {
         const supabase = createClient()
-        const { data, error } = await supabase
-          .from('sub_tasks')
-          .select('*')
-          .eq('is_active', true)
-          .order('position', { ascending: true })
-        if (error) throw error
-        setTasks(data || [])
+        const [tasksRes, screenRes] = await Promise.all([
+          supabase.from('sub_tasks').select('*').eq('is_active', true).order('position', { ascending: true }),
+          supabase.from('sub_completion_screen').select('*').limit(1).single(),
+        ])
+        if (tasksRes.error) throw tasksRes.error
+        setTasks(tasksRes.data || [])
+        if (screenRes.data) setCompletionScreen(screenRes.data)
       } catch (err) {
         console.error('[v0] Error fetching tasks:', err)
       } finally {
         setLoading(false)
       }
     }
-    fetchTasks()
+    fetchData()
   }, [])
 
   const startTimer = (seconds: number) => {
@@ -219,6 +233,20 @@ export default function SubPage() {
     }
   }
 
+  const handleVerifyCheck = () => {
+    const task = tasks[currentIndex]
+    if (verifyState === null) {
+      // First attempt — always fail, show error, grey out button
+      setVerifyState('first_fail')
+    } else if (verifyState === 'retried') {
+      // Second attempt after re-clicking link — success, start timer
+      setVerifyState('done')
+      setTaskDone(true)
+      setTimerReady(false)
+      startTimer(task.timer_seconds > 0 ? task.timer_seconds : 15)
+    }
+  }
+
   const handleTaskButton = () => {
     const task = tasks[currentIndex]
 
@@ -226,6 +254,28 @@ export default function SubPage() {
       handlePushTask()
       return
     }
+
+    window.open(task.button_url, '_blank', 'noopener,noreferrer')
+
+    if (task.is_verify_task) {
+      // After clicking the link again while in first_fail state → retried
+      if (verifyState === 'first_fail') {
+        setVerifyState('retried')
+      }
+      // Don't set taskDone yet — user must press "Я выполнил" button
+      return
+    }
+
+    setTaskDone(true)
+    setShowSuccess(true)
+    setTimeout(() => setShowSuccess(false), 2000)
+
+    if (task.timer_enabled && task.timer_seconds > 0) {
+      startTimer(task.timer_seconds)
+    } else {
+      setTimerReady(true)
+    }
+  }
 
     window.open(task.button_url, '_blank', 'noopener,noreferrer')
     setTaskDone(true)
@@ -247,6 +297,7 @@ export default function SubPage() {
     setTaskDone(false)
     setTimerLeft(null)
     setTimerReady(false)
+    setVerifyState(null)
     if (timerRef.current) clearInterval(timerRef.current)
     setSlideDir('out')
 
@@ -288,41 +339,53 @@ export default function SubPage() {
         </div>
 
         <div className="text-center max-w-sm mx-auto relative z-10">
-          {/* Trophy icon with rings */}
-          <div className="relative flex items-center justify-center mb-8">
-            <div className="absolute w-32 h-32 rounded-full border-2 border-yellow-400/20 animate-ping" />
-            <div className="absolute w-24 h-24 rounded-full border-2 border-yellow-400/30" />
-            <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-              <Trophy className="w-10 h-10 text-white" />
+          {/* Image or trophy */}
+          {completionScreen?.image_url ? (
+            <div className="w-32 h-32 mx-auto mb-6 rounded-3xl overflow-hidden">
+              <img src={completionScreen.image_url} alt="" className="w-full h-full object-cover" />
             </div>
-          </div>
+          ) : (
+            <div className="relative flex items-center justify-center mb-8">
+              <div className="absolute w-32 h-32 rounded-full border-2 border-yellow-400/20 animate-ping" />
+              <div className="absolute w-24 h-24 rounded-full border-2 border-yellow-400/30" />
+              <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                <Trophy className="w-10 h-10 text-white" />
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-center gap-1 mb-3">
             {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" style={{ animationDelay: `${i * 0.1}s` }} />
+              <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
             ))}
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3 text-balance">
-            Все задания выполнены!
+            {completionScreen?.title ?? 'Все задания выполнены!'}
           </h1>
           <p className="text-[#8892a0] mb-8 leading-relaxed">
-            Отлично! Ты выполнил все задания и заслужил свой эксклюзивный промокод на нож.
+            {completionScreen?.subtitle ?? 'Отлично! Ты выполнил все задания.'}
           </p>
 
           <button
-            onClick={() => router.push('/go')}
+            onClick={() => {
+              const url = completionScreen?.button_url ?? '/go'
+              if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
+              else router.push(url)
+            }}
             className="w-full py-4 rounded-2xl font-bold text-white text-lg relative overflow-hidden group active:scale-95 transition-transform"
-            style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}
+            style={{ background: `linear-gradient(135deg, ${completionScreen?.button_color ?? '#ff6b35'}, ${completionScreen?.button_color ?? '#e94560'}cc)` }}
           >
             <span className="relative z-10 flex items-center justify-center gap-2">
-              Получить промокод
+              {completionScreen?.button_text ?? 'Получить промокод'}
               <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </span>
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: 'linear-gradient(135deg, #e94560, #ff6b35)' }} />
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.08)' }} />
           </button>
 
-          <p className="text-[#8892a0]/60 text-xs mt-4">Промокод действителен 24 часа</p>
+          {completionScreen?.footer_text && (
+            <p className="text-[#8892a0]/60 text-xs mt-4">{completionScreen.footer_text}</p>
+          )}
         </div>
       </div>
     )
@@ -559,14 +622,16 @@ export default function SubPage() {
               )}
 
               {/* Main action button */}
-              {!taskDone ? (
+              {(!taskDone && verifyState !== 'done') ? (
                 <button
                   onClick={handleTaskButton}
                   disabled={pushStatus === 'requesting'}
-                  className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed"
+                  className={`w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed ${verifyState === 'retried' ? 'animate-pulse-glow' : ''}`}
                   style={{
                     background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
-                    boxShadow: `0 12px 30px ${task.button_color}40`,
+                    boxShadow: verifyState === 'retried'
+                      ? `0 12px 40px ${task.button_color}70`
+                      : `0 12px 30px ${task.button_color}40`,
                   }}
                 >
                   <span className="relative z-10 flex items-center gap-2">
@@ -585,8 +650,69 @@ export default function SubPage() {
                   </span>
                   <div className="absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.1)' }} />
                 </button>
-              ) : (
-                <div className="space-y-3">
+              ) : null}
+
+              {/* Verify task: "Я выполнил" button + error state */}
+              {task.is_verify_task && !taskDone && (
+                <div className="space-y-3 mt-3">
+                  {/* Error banner on first_fail */}
+                  {verifyState === 'first_fail' && (
+                    <div
+                      className="flex items-start gap-3 rounded-2xl px-4 py-3"
+                      style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)' }}
+                    >
+                      <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                      </div>
+                      <div>
+                        <p className="text-red-400 font-semibold text-sm">Задание не выполнено</p>
+                        <p className="text-red-400/70 text-xs mt-0.5">Сначала перейди по ссылке выше, выполни задание и вернись сюда</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Hint when retried */}
+                  {verifyState === 'retried' && (
+                    <div
+                      className="flex items-center gap-3 rounded-2xl px-4 py-3"
+                      style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}
+                    >
+                      <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
+                      <p className="text-green-400/80 text-xs">Отлично! Теперь нажми "Я выполнил"</p>
+                    </div>
+                  )}
+
+                  {/* "Я выполнил" button */}
+                  <button
+                    onClick={handleVerifyCheck}
+                    disabled={verifyState === 'first_fail'}
+                    className="w-full py-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all duration-300"
+                    style={verifyState === 'first_fail' ? {
+                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      color: 'rgba(255,255,255,0.25)',
+                      cursor: 'not-allowed',
+                    } : {
+                      background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                      boxShadow: '0 12px 30px rgba(34,197,94,0.3)',
+                      color: '#ffffff',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <CheckCircle className="w-5 h-5" />
+                    Я выполнил
+                  </button>
+
+                  {verifyState === 'first_fail' && (
+                    <p className="text-center text-[#8892a0]/50 text-xs">
+                      Нажми кнопку выше, чтобы перейти к заданию
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(taskDone || verifyState === 'done') ? (
+                <div className="space-y-3 mt-3">
                   {/* Timer block */}
                   {task.timer_enabled && !timerReady && timerLeft !== null && (
                     <div
@@ -666,6 +792,8 @@ export default function SubPage() {
         .animate-spin { animation: spin 1s linear infinite; }
         @keyframes pulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.08); } }
         .animate-pulse { animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 12px 30px var(--glow, rgba(255,107,53,0.4)); transform: scale(1); } 50% { box-shadow: 0 16px 50px var(--glow, rgba(255,107,53,0.7)); transform: scale(1.02); } }
+        .animate-pulse-glow { animation: pulse-glow 1.2s ease-in-out infinite; }
         @keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.8); opacity: 0; } }
         .animate-ping { animation: ping 1.6s ease-out infinite; }
       `}</style>

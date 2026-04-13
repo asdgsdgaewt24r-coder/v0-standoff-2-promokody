@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell,
+  Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell, ShieldCheck,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
 } from 'lucide-react'
 
@@ -21,6 +21,7 @@ interface SubTask {
   timer_enabled: boolean
   timer_seconds: number
   is_push_task: boolean
+  is_verify_task: boolean
 }
 
 const PRESET_COLORS = [
@@ -242,6 +243,39 @@ function TaskCard({
             </div>
           </div>
 
+          {/* Verify task toggle */}
+          <div
+            className="flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer select-none"
+            style={{ background: task.is_verify_task ? 'rgba(34,197,94,0.08)' : 'rgba(255,255,255,0.02)', border: `1px solid ${task.is_verify_task ? 'rgba(34,197,94,0.3)' : 'rgba(42,63,95,0.6)'}` }}
+            onClick={() => onUpdate(task.id, 'is_verify_task', !task.is_verify_task)}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: task.is_verify_task ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.05)' }}
+              >
+                <ShieldCheck className={`w-4 h-4 ${task.is_verify_task ? 'text-green-400' : 'text-[#8892a0]'}`} />
+              </div>
+              <div>
+                <p className={`text-sm font-semibold ${task.is_verify_task ? 'text-white' : 'text-[#8892a0]'}`}>
+                  Задание с проверкой
+                </p>
+                <p className="text-xs text-[#8892a0]">
+                  Кнопка «Я выполнил» с защитой от пропуска (двойная проверка)
+                </p>
+              </div>
+            </div>
+            <div
+              className="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0"
+              style={{ background: task.is_verify_task ? '#22c55e' : 'rgba(255,255,255,0.1)' }}
+            >
+              <div
+                className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300"
+                style={{ transform: task.is_verify_task ? 'translateX(22px)' : 'translateX(2px)' }}
+              />
+            </div>
+          </div>
+
           {/* Push task toggle */}
           <div
             className="flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer select-none"
@@ -429,6 +463,7 @@ export default function TasksEditor() {
           timer_enabled: task.timer_enabled,
           timer_seconds: task.timer_seconds,
           is_push_task: task.is_push_task,
+          is_verify_task: task.is_verify_task,
           updated_at: new Date().toISOString(),
         })
         .eq('id', task.id)
@@ -516,6 +551,7 @@ export default function TasksEditor() {
           timer_enabled: false,
           timer_seconds: 15,
           is_push_task: false,
+          is_verify_task: false,
         })
         .select()
         .single()

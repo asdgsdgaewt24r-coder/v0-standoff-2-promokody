@@ -6,6 +6,7 @@ import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks } from 'lu
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
+import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks'
 
@@ -395,7 +396,14 @@ export default function AdminPage() {
         {activeTab === 'analytics' && <AnalyticsDashboard />}
 
         {/* Tasks Tab */}
-        {activeTab === 'tasks' && <TasksEditor />}
+        {activeTab === 'tasks' && (
+          <div className="space-y-12">
+            <TasksEditor />
+            <div className="border-t border-[#2a3f5f] pt-10">
+              <CompletionScreenEditor />
+            </div>
+          </div>
+        )}
 
         {/* Notifications Tab */}
         {activeTab === 'notifications' && <PushSender />}
