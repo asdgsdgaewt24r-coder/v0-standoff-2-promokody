@@ -40,12 +40,21 @@ self.addEventListener('notificationclick', (event) => {
     if (match) urlToOpen = match.action
   }
 
+  // Make sure URL is absolute
+  if (urlToOpen && !urlToOpen.startsWith('http')) {
+    urlToOpen = new URL(urlToOpen, self.location.origin).href
+  }
+
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      // Try to find existing tab with our origin and navigate it
       for (const client of windowClients) {
-        if ('focus' in client) return client.focus()
+        if (client.url.startsWith(self.location.origin) && 'navigate' in client) {
+          return client.navigate(urlToOpen).then(() => client.focus())
+        }
       }
-      if (clients.openWindow) return clients.openWindow(urlToOpen)
+      // No existing tab — open new window
+      return clients.openWindow(urlToOpen)
     })
   )
 })
