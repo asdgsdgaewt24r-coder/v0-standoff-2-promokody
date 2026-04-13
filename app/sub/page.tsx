@@ -109,7 +109,31 @@ export default function SubPage() {
   const [timerLeft, setTimerLeft] = useState<number | null>(null)
   const [timerReady, setTimerReady] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [promoCount, setPromoCount] = useState(90)
+  const [promoFlash, setPromoFlash] = useState(false)
+  const promoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const confettiRef = useConfetti(allDone)
+
+  // Promo counter: 90 -> ~3 over 4 minutes with random intervals
+  useEffect(() => {
+    let count = 90
+    // Total drops: ~87 over 240 sec => avg 2.75 sec per drop, range 1.5-5 sec
+    const scheduleNext = () => {
+      if (count <= 3) return
+      const delay = 1500 + Math.random() * 3500
+      promoTimerRef.current = setTimeout(() => {
+        count -= 1
+        setPromoCount(count)
+        setPromoFlash(true)
+        setTimeout(() => setPromoFlash(false), 500)
+        scheduleNext()
+      }, delay)
+    }
+    scheduleNext()
+    return () => {
+      if (promoTimerRef.current) clearTimeout(promoTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     const fetchTasks = async () => {
@@ -282,11 +306,45 @@ export default function SubPage() {
       {/* Top header */}
       <div className="relative z-10 px-4 pt-10 pb-2 max-w-lg mx-auto w-full">
         {/* Logo / Title */}
-        <div className="flex items-center justify-center gap-2 mb-8">
+        <div className="flex items-center justify-center gap-2 mb-5">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}>
             <Zap className="w-4 h-4 text-white" />
           </div>
           <span className="font-bold text-white text-sm tracking-wider uppercase">Standoff 2 Rewards</span>
+        </div>
+
+        {/* Promo counter */}
+        <div
+          className="flex items-center justify-center gap-3 rounded-2xl px-5 py-3 mb-6 mx-auto max-w-xs"
+          style={{
+            background: 'linear-gradient(135deg, rgba(233,69,96,0.12), rgba(255,107,53,0.12))',
+            border: '1px solid rgba(233,69,96,0.25)',
+          }}
+        >
+          <div className="relative flex-shrink-0">
+            <div
+              className="w-2.5 h-2.5 rounded-full"
+              style={{ background: '#e94560', boxShadow: '0 0 8px #e94560' }}
+            />
+            <div
+              className="absolute inset-0 rounded-full animate-ping"
+              style={{ background: '#e94560', opacity: 0.4 }}
+            />
+          </div>
+          <p className="text-sm text-white/80">
+            Осталось промокодов:{' '}
+            <span
+              className="font-bold tabular-nums transition-all duration-300"
+              style={{
+                color: promoFlash ? '#ff6b35' : (promoCount <= 10 ? '#e94560' : '#ffffff'),
+                transform: promoFlash ? 'scale(1.2)' : 'scale(1)',
+                display: 'inline-block',
+                textShadow: promoFlash ? '0 0 12px #ff6b35' : 'none',
+              }}
+            >
+              {promoCount}
+            </span>
+          </p>
         </div>
 
         {/* Step indicators */}
