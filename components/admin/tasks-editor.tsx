@@ -316,7 +316,7 @@ function TaskCard({
                   {[10, 15, 20, 30, 60].map((sec) => (
                     <button
                       key={sec}
-                      onClick={(e) => { e.stopPropagation(); onUpdate(task.id, 'timer_seconds', String(sec)) }}
+                      onClick={(e) => { e.stopPropagation(); onUpdate(task.id, 'timer_seconds', sec) }}
                       className="px-3 py-1 rounded-lg text-xs font-medium transition-all"
                       style={{
                         background: task.timer_seconds === sec ? 'rgba(255, 107, 53, 0.2)' : 'rgba(255,255,255,0.05)',
@@ -478,6 +478,8 @@ export default function TasksEditor() {
           button_color: '#ff6b35',
           badge_text: `Шаг ${maxPos + 1}`,
           is_active: true,
+          timer_enabled: false,
+          timer_seconds: 15,
         })
         .select()
         .single()
