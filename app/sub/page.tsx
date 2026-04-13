@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy } from 'lucide-react'
+import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
 
 interface SubTask {
   id: string
@@ -18,6 +18,7 @@ interface SubTask {
   is_active: boolean
   timer_enabled: boolean
   timer_seconds: number
+  is_push_task: boolean
 }
 
 // Confetti particle
@@ -112,6 +113,7 @@ export default function SubPage() {
   const [promoCount, setPromoCount] = useState(90)
   const [promoFlash, setPromoFlash] = useState(false)
   const promoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle')
   const confettiRef = useConfetti(allDone)
 
   // Promo counter: 90 -> ~3 over 4 minutes with random intervals
@@ -155,27 +157,83 @@ export default function SubPage() {
     fetchTasks()
   }, [])
 
+  const startTimer = (seconds: number) => {
+    setTimerReady(false)
+    setTimerLeft(seconds)
+    if (timerRef.current) clearInterval(timerRef.current)
+    timerRef.current = setInterval(() => {
+      setTimerLeft((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(timerRef.current!)
+          setTimerReady(true)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+  }
+
+  const handlePushTask = async () => {
+    const task = tasks[currentIndex]
+    setPushStatus('requesting')
+
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      // Browser doesn't support push — skip gracefully
+      setPushStatus('denied')
+      setTaskDone(true)
+      setTimerReady(true)
+      return
+    }
+
+    try {
+      const permission = await Notification.requestPermission()
+      if (permission === 'granted') {
+        setPushStatus('granted')
+        // Subscribe via service worker
+        const reg = await navigator.serviceWorker.ready
+        const existing = await reg.pushManager.getSubscription()
+        const sub = existing || await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+        })
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub }),
+        })
+      } else {
+        setPushStatus('denied')
+      }
+    } catch (err) {
+      console.error('[v0] Push subscribe error:', err)
+      setPushStatus('denied')
+    }
+
+    setTaskDone(true)
+    setShowSuccess(true)
+    setTimeout(() => setShowSuccess(false), 2500)
+    if (task.timer_enabled && task.timer_seconds > 0) {
+      startTimer(task.timer_seconds)
+    } else {
+      setTimerReady(true)
+    }
+  }
+
   const handleTaskButton = () => {
     const task = tasks[currentIndex]
+
+    if (task.is_push_task) {
+      handlePushTask()
+      return
+    }
+
     window.open(task.button_url, '_blank', 'noopener,noreferrer')
     setTaskDone(true)
     setShowSuccess(true)
     setTimeout(() => setShowSuccess(false), 2000)
 
     if (task.timer_enabled && task.timer_seconds > 0) {
-      setTimerReady(false)
-      setTimerLeft(task.timer_seconds)
-      if (timerRef.current) clearInterval(timerRef.current)
-      timerRef.current = setInterval(() => {
-        setTimerLeft((prev) => {
-          if (prev === null || prev <= 1) {
-            clearInterval(timerRef.current!)
-            setTimerReady(true)
-            return 0
-          }
-          return prev - 1
-        })
-      }, 1000)
+      startTimer(task.timer_seconds)
     } else {
       setTimerReady(true)
     }
@@ -461,8 +519,39 @@ export default function SubPage() {
                 {task.description}
               </p>
 
-              {/* Success flash */}
-              {showSuccess && (
+              {/* Push status banner */}
+              {task.is_push_task && taskDone && (
+                <div
+                  className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
+                  style={pushStatus === 'granted'
+                    ? { background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }
+                    : { background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.3)' }
+                  }
+                >
+                  <div
+                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                    style={{ background: pushStatus === 'granted' ? 'rgba(34,197,94,0.2)' : 'rgba(168,85,247,0.2)' }}
+                  >
+                    {pushStatus === 'granted'
+                      ? <CheckCircle className="w-4 h-4 text-green-400" />
+                      : <Bell className="w-4 h-4 text-purple-400" />
+                    }
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm" style={{ color: pushStatus === 'granted' ? '#4ade80' : '#c084fc' }}>
+                      {pushStatus === 'granted' ? 'Уведомления включены!' : 'Уведомления отключены'}
+                    </p>
+                    <p className="text-xs opacity-70" style={{ color: pushStatus === 'granted' ? '#4ade80' : '#c084fc' }}>
+                      {pushStatus === 'granted'
+                        ? 'Ты первым узнаешь о новых промокодах'
+                        : 'Можешь продолжить без уведомлений'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Success flash (non-push tasks) */}
+              {showSuccess && !task.is_push_task && (
                 <div
                   className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
                   style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)' }}
@@ -481,15 +570,26 @@ export default function SubPage() {
               {!taskDone ? (
                 <button
                   onClick={handleTaskButton}
-                  className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group"
+                  disabled={pushStatus === 'requesting'}
+                  className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed"
                   style={{
                     background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
                     boxShadow: `0 12px 30px ${task.button_color}40`,
                   }}
                 >
                   <span className="relative z-10 flex items-center gap-2">
-                    {task.button_text}
-                    <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                    {pushStatus === 'requesting' ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Запрашиваем разрешение...
+                      </>
+                    ) : (
+                      <>
+                        {task.is_push_task && <Bell className="w-5 h-5" />}
+                        {task.button_text}
+                        {!task.is_push_task && <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />}
+                      </>
+                    )}
                   </span>
                   <div className="absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.1)' }} />
                 </button>

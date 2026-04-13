@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  Plus, Trash2, GripVertical, Eye, EyeOff, Save,
+  Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
 } from 'lucide-react'
 
@@ -20,6 +20,7 @@ interface SubTask {
   is_active: boolean
   timer_enabled: boolean
   timer_seconds: number
+  is_push_task: boolean
 }
 
 const PRESET_COLORS = [
@@ -241,6 +242,39 @@ function TaskCard({
             </div>
           </div>
 
+          {/* Push task toggle */}
+          <div
+            className="flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer select-none"
+            style={{ background: task.is_push_task ? 'rgba(168,85,247,0.08)' : 'rgba(255,255,255,0.02)', border: `1px solid ${task.is_push_task ? 'rgba(168,85,247,0.3)' : 'rgba(42,63,95,0.6)'}` }}
+            onClick={() => onUpdate(task.id, 'is_push_task', !task.is_push_task)}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: task.is_push_task ? 'rgba(168,85,247,0.2)' : 'rgba(255,255,255,0.05)' }}
+              >
+                <Bell className={`w-4 h-4 ${task.is_push_task ? 'text-purple-400' : 'text-[#8892a0]'}`} />
+              </div>
+              <div>
+                <p className={`text-sm font-semibold ${task.is_push_task ? 'text-white' : 'text-[#8892a0]'}`}>
+                  Push-уведомления
+                </p>
+                <p className="text-xs text-[#8892a0]">
+                  Кнопка запросит разрешение на уведомления
+                </p>
+              </div>
+            </div>
+            <div
+              className="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0"
+              style={{ background: task.is_push_task ? '#a855f7' : 'rgba(255,255,255,0.1)' }}
+            >
+              <div
+                className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300"
+                style={{ transform: task.is_push_task ? 'translateX(22px)' : 'translateX(2px)' }}
+              />
+            </div>
+          </div>
+
           {/* Timer settings */}
           <div className="rounded-xl border border-[#2a3f5f]/60 overflow-hidden">
             <div
@@ -394,6 +428,7 @@ export default function TasksEditor() {
           position: task.position,
           timer_enabled: task.timer_enabled,
           timer_seconds: task.timer_seconds,
+          is_push_task: task.is_push_task,
           updated_at: new Date().toISOString(),
         })
         .eq('id', task.id)
@@ -480,6 +515,7 @@ export default function TasksEditor() {
           is_active: true,
           timer_enabled: false,
           timer_seconds: 15,
+          is_push_task: false,
         })
         .select()
         .single()
