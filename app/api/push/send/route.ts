@@ -91,8 +91,7 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ sent, total: subs.length, expired: expired.length })
-  } catch (err) {
-    console.error('[v0] Push send error:', err)
+  } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
