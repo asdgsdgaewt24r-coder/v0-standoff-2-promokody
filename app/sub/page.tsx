@@ -277,18 +277,6 @@ export default function SubPage() {
     }
   }
 
-    window.open(task.button_url, '_blank', 'noopener,noreferrer')
-    setTaskDone(true)
-    setShowSuccess(true)
-    setTimeout(() => setShowSuccess(false), 2000)
-
-    if (task.timer_enabled && task.timer_seconds > 0) {
-      startTimer(task.timer_seconds)
-    } else {
-      setTimerReady(true)
-    }
-  }
-
   const handleNext = () => {
     const task = tasks[currentIndex]
     const newCompleted = new Set(completed)
