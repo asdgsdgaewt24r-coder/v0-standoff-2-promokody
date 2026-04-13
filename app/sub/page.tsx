@@ -224,14 +224,13 @@ export default function SubPage() {
             })
           }
 
-          const res = await fetch('/api/push/subscribe', {
+          await fetch('/api/push/subscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ subscription: sub.toJSON() }),
           })
-          console.log('[v0] push subscribe response:', res.status, await res.json())
-        } catch (subErr) {
-          console.log('[v0] push subscribe error:', subErr)
+        } catch {
+          // silent — push subscribe failed but UX continues
         }
       } else {
         setPushStatus('denied')
