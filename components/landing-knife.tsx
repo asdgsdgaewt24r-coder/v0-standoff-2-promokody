@@ -68,7 +68,7 @@ export default function LandingKnife() {
             onClick={() => trackClick()}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base sm:text-lg transition active:scale-95 w-full sm:w-auto"
           >
-            Получить промокод нож
+            Получить промо на нож
             <ArrowRight className="w-5 h-5" />
           </a>
 
@@ -161,7 +161,7 @@ export default function LandingKnife() {
             onClick={() => trackClick()}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base transition active:scale-95 w-full sm:w-auto"
           >
-            Активировать нож
+            Получить промо на нож
             <ArrowRight className="w-5 h-5" />
           </a>
         </div>
