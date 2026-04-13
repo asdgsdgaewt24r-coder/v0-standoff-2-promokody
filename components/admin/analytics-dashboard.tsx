@@ -13,6 +13,7 @@ import {
   Eye,
   Calendar,
   RefreshCw,
+  Trash2,
 } from 'lucide-react'
 
 interface AnalyticsRecord {
@@ -38,10 +39,30 @@ export default function AnalyticsDashboard() {
   const [data, setData] = useState<AnalyticsRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [dateRange, setDateRange] = useState<DateRange>('7d')
+  const [resetting, setResetting] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
     loadAnalytics()
   }, [dateRange])
+
+  const resetAnalytics = async () => {
+    if (!confirmReset) {
+      setConfirmReset(true)
+      setTimeout(() => setConfirmReset(false), 3000)
+      return
+    }
+    setResetting(true)
+    try {
+      await fetch('/api/analytics/reset', { method: 'POST' })
+      setData([])
+      setConfirmReset(false)
+    } catch {
+      // silent
+    } finally {
+      setResetting(false)
+    }
+  }
 
   const loadAnalytics = async () => {
     setLoading(true)
@@ -173,17 +194,18 @@ export default function AnalyticsDashboard() {
     })
 
     return Object.entries(days)
-      // Sort newest → oldest: today is at the top of the list
-      .sort((a, b) => b[1].ts - a[1].ts)
-      .slice(0, 7)
-      .map(([key, d]) => [
-        new Date(key).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
-        d,
-      ] as [string, { visits: number; clicks: number }])
+      // Sort oldest → newest (chronological: left = past, right = today)
+      .sort((a, b) => a[1].ts - b[1].ts)
+      .slice(-7)
+      .map(([key, d]) => ({
+        date: new Date(key).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
+        visits: d.visits,
+        clicks: d.clicks,
+      }))
   }, [data])
 
   const maxDaily = useMemo(() => {
-    return Math.max(...dailyStats.map(([, d]) => Math.max(d.visits, d.clicks)), 1)
+    return Math.max(...dailyStats.map(d => Math.max(d.visits, d.clicks)), 1)
   }, [dailyStats])
 
   return (
@@ -191,7 +213,7 @@ export default function AnalyticsDashboard() {
       {/* Header with date range selector */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-xl font-bold text-white">Детальная аналитика</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="flex bg-[#0f3460] rounded-lg p-1">
             {(['24h', '7d', '30d', 'all'] as DateRange[]).map((range) => (
               <button
@@ -213,6 +235,18 @@ export default function AnalyticsDashboard() {
             className="p-2 bg-[#0f3460] rounded-lg text-[#8892a0] hover:text-white transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            onClick={resetAnalytics}
+            disabled={resetting}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              confirmReset
+                ? 'bg-red-600 text-white animate-pulse'
+                : 'bg-[#0f3460] text-[#8892a0] hover:text-red-400 hover:border-red-400 border border-transparent'
+            }`}
+          >
+            <Trash2 className="w-4 h-4" />
+            {confirmReset ? 'Нажми ещё раз!' : 'Сбросить'}
           </button>
         </div>
       </div>
@@ -249,35 +283,38 @@ export default function AnalyticsDashboard() {
         </div>
       </div>
 
-      {/* Daily chart */}
+      {/* Daily chart — vertical bars, oldest left → newest right */}
       <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
         <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
           <Calendar className="w-5 h-5 text-[#ff6b35]" />
           Статистика по дням
         </h3>
-        <div className="space-y-3">
-          {dailyStats.map(([date, d]) => (
-            <div key={date} className="space-y-1">
-              <div className="flex justify-between text-sm">
-                <span className="text-[#8892a0]">{date}</span>
-                <span className="text-white">{d.visits} / {d.clicks}</span>
+        {dailyStats.length === 0 ? (
+          <p className="text-[#8892a0] text-sm text-center py-8">Нет данных за выбранный период</p>
+        ) : (
+          <div className="flex items-end gap-2 h-40">
+            {dailyStats.map((d) => (
+              <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
+                {/* Bars */}
+                <div className="w-full flex items-end gap-0.5 h-32">
+                  <div
+                    className="flex-1 bg-blue-500 rounded-t transition-all"
+                    style={{ height: `${Math.max((d.visits / maxDaily) * 100, d.visits > 0 ? 4 : 0)}%` }}
+                    title={`Визиты: ${d.visits}`}
+                  />
+                  <div
+                    className="flex-1 bg-[#ff6b35] rounded-t transition-all"
+                    style={{ height: `${Math.max((d.clicks / maxDaily) * 100, d.clicks > 0 ? 4 : 0)}%` }}
+                    title={`Клики: ${d.clicks}`}
+                  />
+                </div>
+                {/* Date label */}
+                <span className="text-[10px] text-[#8892a0] whitespace-nowrap">{d.date}</span>
               </div>
-              <div className="flex gap-1 h-4">
-                <div
-                  className="bg-blue-500 rounded-sm transition-all"
-                  style={{ width: `${(d.visits / maxDaily) * 100}%` }}
-                  title={`Визиты: ${d.visits}`}
-                />
-                <div
-                  className="bg-[#ff6b35] rounded-sm transition-all"
-                  style={{ width: `${(d.clicks / maxDaily) * 100}%` }}
-                  title={`Клики: ${d.clicks}`}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="flex gap-4 mt-4 text-sm">
+            ))}
+          </div>
+        )}
+        <div className="flex gap-4 mt-3 text-sm">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-blue-500 rounded" />
             <span className="text-[#8892a0]">Визиты</span>
