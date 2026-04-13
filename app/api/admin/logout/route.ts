@@ -20,8 +20,7 @@ export async function POST(request: NextRequest) {
     response.cookies.delete('admin_session')
 
     return response
-  } catch (error) {
-    console.error('[v0] Logout error:', error)
+  } catch {
     return NextResponse.json(
       { error: 'Ошибка выхода' },
       { status: 500 }

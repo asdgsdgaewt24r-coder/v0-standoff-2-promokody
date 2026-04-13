@@ -74,8 +74,7 @@ export async function POST(request: NextRequest) {
       success: true, 
       message: 'Администратор создан' 
     })
-  } catch (error) {
-    console.error('[v0] Setup error:', error)
+  } catch {
     return NextResponse.json(
       { error: 'Внутренняя ошибка сервера' },
       { status: 500 }

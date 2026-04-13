@@ -437,8 +437,8 @@ export default function TasksEditor() {
         .order('position', { ascending: true })
       if (error) throw error
       setTasks(data || [])
-    } catch (err) {
-      console.error('[v0] Error loading tasks:', err)
+    } catch {
+      // silent
     } finally {
       setLoading(false)
     }
@@ -468,8 +468,8 @@ export default function TasksEditor() {
         })
         .eq('id', task.id)
       if (error) throw error
-    } catch (err) {
-      console.error('[v0] Error saving task:', err)
+    } catch {
+      // silent
     } finally {
       setSaving(null)
     }
@@ -498,8 +498,10 @@ export default function TasksEditor() {
       const supabase = createClient()
       await supabase.from('sub_tasks').delete().eq('id', id)
       setTasks((prev) => prev.filter((t) => t.id !== id))
-    } catch (err) {
-      console.error('[v0] Error deleting task:', err)
+    } catch {
+      // silent
+    } finally {
+      setDeleting(null)
     }
   }
 
@@ -557,8 +559,10 @@ export default function TasksEditor() {
         .single()
       if (error) throw error
       setTasks((prev) => [...prev, data])
-    } catch (err) {
-      console.error('[v0] Error adding task:', err)
+    } catch {
+      // silent
+    } finally {
+      setAdding(false)
     }
   }
 
