@@ -106,8 +106,7 @@ export async function POST(request: NextRequest) {
     })
 
     return response
-  } catch (error) {
-    console.error('[v0] Login error:', error)
+  } catch {
     return NextResponse.json(
       { error: 'Внутренняя ошибка сервера' },
       { status: 500 }

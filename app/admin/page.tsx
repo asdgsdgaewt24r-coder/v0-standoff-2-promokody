@@ -74,8 +74,8 @@ export default function AdminPage() {
         setCurrentUser(data.user)
         loadDashboardData()
       }
-    } catch (error) {
-      console.error('[v0] Session check error:', error)
+    } catch {
+      // silent
     } finally {
       setCheckingSession(false)
     }

@@ -1,34 +1,27 @@
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
   try {
-    const subscription = await request.json()
+    const body = await request.json()
+    const endpoint = body.endpoint || body.subscription?.endpoint
 
-    if (!subscription.endpoint) {
-      return Response.json(
-        { error: 'Missing subscription endpoint' },
-        { status: 400 }
-      )
+    if (!endpoint) {
+      return Response.json({ error: 'Missing subscription endpoint' }, { status: 400 })
     }
 
-    const supabase = createClient()
+    const supabase = await createClient()
 
     const { error } = await supabase
       .from('push_subscriptions')
       .delete()
-      .eq('endpoint', subscription.endpoint)
+      .eq('endpoint', endpoint)
 
     if (error) {
-      console.error('[v0] Error removing subscription:', error)
       return Response.json({ error: error.message }, { status: 500 })
     }
 
     return Response.json({ success: true })
-  } catch (error) {
-    console.error('[v0] Error:', error)
-    return Response.json(
-      { error: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    )
+  } catch {
+    return Response.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

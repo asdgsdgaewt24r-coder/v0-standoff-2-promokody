@@ -1,20 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { ArrowRight, Zap, Sparkles, Shield } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
 export default function LandingKnife() {
-  const [isClient, setIsClient] = useState(false)
   const { trackClick } = useAnalytics('knife')
-
-  useEffect(() => {
-    setIsClient(true)
-  }, [])
-
-  if (!isClient) {
-    return <div className="min-h-screen bg-[#0a0e1a]" />
-  }
 
   return (
     <div className="min-h-screen bg-[#0a0e1a] text-white overflow-x-hidden">

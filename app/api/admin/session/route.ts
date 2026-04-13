@@ -32,10 +32,9 @@ export async function GET(request: NextRequest) {
         username: session.admin_users.username,
       },
     })
-  } catch (error) {
-    console.error('[v0] Session check error:', error)
+  } catch {
     return NextResponse.json(
-      { authenticated: false, error: 'Ошибка проверки сессии' },
+      { authenticated: false },
       { status: 500 }
     )
   }
