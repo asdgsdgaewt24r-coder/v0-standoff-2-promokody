@@ -54,9 +54,13 @@ export default function AnalyticsDashboard() {
     }
     setResetting(true)
     try {
-      await fetch('/api/analytics/reset', { method: 'POST' })
-      setData([])
-      setConfirmReset(false)
+      const res = await fetch('/api/analytics/reset', { method: 'POST' })
+      if (res.ok) {
+        setData([])
+        setConfirmReset(false)
+        // Reload to confirm deletion worked
+        await loadAnalytics()
+      }
     } catch {
       // silent
     } finally {

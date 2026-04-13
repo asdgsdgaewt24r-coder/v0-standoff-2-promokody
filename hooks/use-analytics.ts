@@ -23,10 +23,10 @@ function getSessionId(): string {
 function getVisitorId(): string {
   if (typeof window === 'undefined') return ''
   
-  let visitorId = localStorage.getItem('analytics_visitor_id')
+  let visitorId = localStorage.getItem('visitor_id')
   if (!visitorId) {
     visitorId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    localStorage.setItem('analytics_visitor_id', visitorId)
+    localStorage.setItem('visitor_id', visitorId)
   }
   return visitorId
 }
