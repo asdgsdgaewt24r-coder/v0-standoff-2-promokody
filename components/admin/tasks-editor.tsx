@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  Plus, Trash2, GripVertical, Save, Eye, EyeOff,
-  ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft
+  Plus, Trash2, GripVertical, Eye, EyeOff,
+  ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
 } from 'lucide-react'
 
 interface SubTask {
@@ -18,6 +18,8 @@ interface SubTask {
   button_color: string
   badge_text: string | null
   is_active: boolean
+  timer_enabled: boolean
+  timer_seconds: number
 }
 
 const PRESET_COLORS = [
@@ -43,7 +45,7 @@ function TaskCard({
   task: SubTask
   index: number
   total: number
-  onUpdate: (id: string, field: keyof SubTask, value: string | boolean | null) => void
+  onUpdate: (id: string, field: keyof SubTask, value: string | boolean | number | null) => void
   onDelete: (id: string) => void
   onMoveUp: (index: number) => void
   onMoveDown: (index: number) => void
@@ -239,6 +241,97 @@ function TaskCard({
             </div>
           </div>
 
+          {/* Timer settings */}
+          <div className="rounded-xl border border-[#2a3f5f]/60 overflow-hidden">
+            <div
+              className="flex items-center justify-between px-4 py-3 cursor-pointer select-none"
+              style={{ background: task.timer_enabled ? 'rgba(255, 107, 53, 0.08)' : 'rgba(255,255,255,0.02)' }}
+              onClick={() => onUpdate(task.id, 'timer_enabled', !task.timer_enabled)}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                  style={{ background: task.timer_enabled ? 'rgba(255, 107, 53, 0.2)' : 'rgba(255,255,255,0.05)' }}
+                >
+                  <Timer className={`w-4 h-4 ${task.timer_enabled ? 'text-[#ff6b35]' : 'text-[#8892a0]'}`} />
+                </div>
+                <div>
+                  <p className={`text-sm font-semibold ${task.timer_enabled ? 'text-white' : 'text-[#8892a0]'}`}>
+                    Таймер ожидания
+                  </p>
+                  <p className="text-xs text-[#8892a0]">
+                    Кнопка &quot;Далее&quot; появится после истечения таймера
+                  </p>
+                </div>
+              </div>
+              {/* Toggle switch */}
+              <div
+                className="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0"
+                style={{ background: task.timer_enabled ? '#ff6b35' : 'rgba(255,255,255,0.1)' }}
+              >
+                <div
+                  className="absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-300"
+                  style={{ transform: task.timer_enabled ? 'translateX(22px)' : 'translateX(2px)' }}
+                />
+              </div>
+            </div>
+
+            {task.timer_enabled && (
+              <div className="px-4 pb-4 pt-3 border-t border-[#2a3f5f]/40">
+                <label className="text-xs font-medium text-[#8892a0] mb-3 block">
+                  Длительность таймера: <span className="text-[#ff6b35] font-bold">{task.timer_seconds} сек</span>
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={5}
+                    max={120}
+                    step={5}
+                    value={task.timer_seconds}
+                    onChange={(e) => onUpdate(task.id, 'timer_seconds', e.target.value)}
+                    className="flex-1 h-2 rounded-full appearance-none cursor-pointer"
+                    style={{ accentColor: '#ff6b35' }}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <input
+                    type="number"
+                    min={5}
+                    max={120}
+                    value={task.timer_seconds}
+                    onChange={(e) => onUpdate(task.id, 'timer_seconds', e.target.value)}
+                    className="w-16 px-2 py-1.5 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white text-sm text-center focus:outline-none focus:border-[#ff6b35]"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                  <span className="text-xs text-[#8892a0]">сек</span>
+                </div>
+                <div className="flex justify-between text-xs text-[#8892a0]/50 mt-1 px-0.5">
+                  <span>5 сек</span>
+                  <span>30 сек</span>
+                  <span>60 сек</span>
+                  <span>120 сек</span>
+                </div>
+
+                {/* Presets */}
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  {[10, 15, 20, 30, 60].map((sec) => (
+                    <button
+                      key={sec}
+                      onClick={(e) => { e.stopPropagation(); onUpdate(task.id, 'timer_seconds', String(sec)) }}
+                      className="px-3 py-1 rounded-lg text-xs font-medium transition-all"
+                      style={{
+                        background: task.timer_seconds === sec ? 'rgba(255, 107, 53, 0.2)' : 'rgba(255,255,255,0.05)',
+                        border: `1px solid ${task.timer_seconds === sec ? 'rgba(255, 107, 53, 0.5)' : 'rgba(255,255,255,0.08)'}`,
+                        color: task.timer_seconds === sec ? '#ff6b35' : '#8892a0',
+                      }}
+                    >
+                      {sec}с
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Preview button */}
           <div className="pt-1">
             <p className="text-xs text-[#8892a0] mb-2">Предпросмотр кнопки:</p>
@@ -299,6 +392,8 @@ export default function TasksEditor() {
           badge_text: task.badge_text,
           is_active: task.is_active,
           position: task.position,
+          timer_enabled: task.timer_enabled,
+          timer_seconds: task.timer_seconds,
           updated_at: new Date().toISOString(),
         })
         .eq('id', task.id)
@@ -310,14 +405,15 @@ export default function TasksEditor() {
     }
   }
 
-  const handleUpdate = (id: string, field: keyof SubTask, value: string | boolean | null) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, [field]: value } : t)))
+  const handleUpdate = (id: string, field: keyof SubTask, value: string | boolean | number | null) => {
+    const parsed = field === 'timer_seconds' ? Number(value) : value
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, [field]: parsed } : t)))
 
     // Debounce auto-save
     if (saveTimer[id]) clearTimeout(saveTimer[id])
     const timer = setTimeout(() => {
       const updated = tasks.find((t) => t.id === id)
-      if (updated) saveTask({ ...updated, [field]: value })
+      if (updated) saveTask({ ...updated, [field]: parsed })
     }, 800)
     setSaveTimer((prev) => ({ ...prev, [id]: timer }))
   }

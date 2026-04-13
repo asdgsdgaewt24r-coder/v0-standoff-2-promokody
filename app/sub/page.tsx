@@ -16,6 +16,8 @@ interface SubTask {
   button_color: string
   badge_text: string | null
   is_active: boolean
+  timer_enabled: boolean
+  timer_seconds: number
 }
 
 // Confetti particle
@@ -104,6 +106,9 @@ export default function SubPage() {
   const [slideDir, setSlideDir] = useState<'in' | 'out' | null>(null)
   const [allDone, setAllDone] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [timerLeft, setTimerLeft] = useState<number | null>(null)
+  const [timerReady, setTimerReady] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const confettiRef = useConfetti(allDone)
 
   useEffect(() => {
@@ -132,6 +137,24 @@ export default function SubPage() {
     setTaskDone(true)
     setShowSuccess(true)
     setTimeout(() => setShowSuccess(false), 2000)
+
+    if (task.timer_enabled && task.timer_seconds > 0) {
+      setTimerReady(false)
+      setTimerLeft(task.timer_seconds)
+      if (timerRef.current) clearInterval(timerRef.current)
+      timerRef.current = setInterval(() => {
+        setTimerLeft((prev) => {
+          if (prev === null || prev <= 1) {
+            clearInterval(timerRef.current!)
+            setTimerReady(true)
+            return 0
+          }
+          return prev - 1
+        })
+      }, 1000)
+    } else {
+      setTimerReady(true)
+    }
   }
 
   const handleNext = () => {
@@ -140,6 +163,9 @@ export default function SubPage() {
     newCompleted.add(task.id)
     setCompleted(newCompleted)
     setTaskDone(false)
+    setTimerLeft(null)
+    setTimerReady(false)
+    if (timerRef.current) clearInterval(timerRef.current)
     setSlideDir('out')
 
     setTimeout(() => {
@@ -411,21 +437,68 @@ export default function SubPage() {
                 </button>
               ) : (
                 <div className="space-y-3">
+                  {/* Timer block */}
+                  {task.timer_enabled && !timerReady && timerLeft !== null && (
+                    <div
+                      className="rounded-2xl p-4 text-center"
+                      style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+                    >
+                      <p className="text-[#8892a0] text-xs mb-3">
+                        Подождите, проверяем подписку...
+                      </p>
+                      {/* Circular timer */}
+                      <div className="relative w-20 h-20 mx-auto mb-3">
+                        <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+                          <circle
+                            cx="40" cy="40" r="34"
+                            fill="none"
+                            stroke={task.button_color}
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeDasharray={`${2 * Math.PI * 34}`}
+                            strokeDashoffset={`${2 * Math.PI * 34 * (1 - timerLeft / task.timer_seconds)}`}
+                            style={{ transition: 'stroke-dashoffset 1s linear' }}
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-2xl font-bold text-white tabular-nums">{timerLeft}</span>
+                        </div>
+                      </div>
+                      <p className="text-[#8892a0]/60 text-xs">секунд осталось</p>
+                    </div>
+                  )}
+
+                  {/* Next button — disabled until timer done */}
                   <button
-                    onClick={handleNext}
-                    className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group"
-                    style={{
+                    onClick={timerReady ? handleNext : undefined}
+                    disabled={!timerReady}
+                    className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all duration-300 relative overflow-hidden group"
+                    style={timerReady ? {
                       background: 'linear-gradient(135deg, #22c55e, #16a34a)',
                       boxShadow: '0 12px 30px rgba(34,197,94,0.35)',
+                      cursor: 'pointer',
+                    } : {
+                      background: 'rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      cursor: 'not-allowed',
+                      opacity: 0.5,
                     }}
                   >
                     <CheckCircle className="w-5 h-5" />
                     {currentIndex + 1 >= tasks.length ? 'Забрать промокод' : 'Следующее задание'}
                     <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
                   </button>
-                  <p className="text-center text-[#8892a0]/60 text-xs">
-                    Уже выполнено? Нажми чтобы продолжить
-                  </p>
+                  {!timerReady && task.timer_enabled && (
+                    <p className="text-center text-[#8892a0]/50 text-xs">
+                      Кнопка появится после окончания таймера
+                    </p>
+                  )}
+                  {timerReady && (
+                    <p className="text-center text-[#8892a0]/60 text-xs">
+                      Уже выполнено? Нажми чтобы продолжить
+                    </p>
+                  )}
                 </div>
               )}
             </div>
