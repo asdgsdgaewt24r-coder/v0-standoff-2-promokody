@@ -764,7 +764,6 @@ export default function SubPage() {
             {currentIndex + 1} / {tasks.length} заданий
           </p>
         </div>{/* /task card wrapper */}
-      </div>{/* /flex-1 */}
 
       <style jsx global>{`
         @keyframes spin { to { transform: rotate(360deg); } }
