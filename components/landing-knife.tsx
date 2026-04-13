@@ -73,7 +73,7 @@ export default function LandingKnife() {
           </a>
 
           <p className="text-slate-500 text-xs mt-4">
-            Нажимая кнопку, вы соглашаетесь с условиями использования
+            {"Нажимая кнопку, вы соглашаетесь с условиями использования"}
           </p>
         </div>
       </section>
