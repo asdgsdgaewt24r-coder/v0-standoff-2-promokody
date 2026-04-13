@@ -755,15 +755,15 @@ export default function SubPage() {
                   </div>
                 )}
 
-              </div>{/* /Actions */}
-            </div>{/* /Glass card */}
-          </div>{/* /max-w-lg */}
+            </div>{/* /Actions */}
+          </div>{/* /Glass card */}
 
           {/* Hint */}
           <p className="text-center text-[#8892a0]/40 text-xs mt-4">
             {currentIndex + 1} / {tasks.length} заданий
           </p>
-        </div>{/* /task card wrapper */}
+        </div>{/* /max-w-lg */}
+      </div>{/* /task card wrapper */}
 
       <style jsx global>{`
         @keyframes spin { to { transform: rotate(360deg); } }
