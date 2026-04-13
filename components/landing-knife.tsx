@@ -1,65 +1,15 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { ArrowRight, Zap, Sparkles, Shield, X, Bell, BellOff } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, Zap, Sparkles, Shield } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
-
-type PushStep = 'idle' | 'prompt' | 'requesting' | 'granted' | 'denied'
 
 export default function LandingKnife() {
   const [isClient, setIsClient] = useState(false)
-  const [pushStep, setPushStep] = useState<PushStep>('idle')
   const { trackClick } = useAnalytics('knife')
 
   useEffect(() => {
     setIsClient(true)
-  }, [])
-
-  const handleCTAClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault()
-    trackClick()
-    setPushStep('prompt')
-  }, [trackClick])
-
-  const handleAllowPush = useCallback(async () => {
-    setPushStep('requesting')
-    try {
-      const permission = await Notification.requestPermission()
-      if (permission === 'granted') {
-        // Subscribe to push
-        const registration = await navigator.serviceWorker.ready
-        const sub = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-        }).catch(() => null)
-
-        if (sub) {
-          await fetch('/api/push/subscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ subscription: sub }),
-          }).catch(() => null)
-        }
-
-        setPushStep('granted')
-        setTimeout(() => {
-          window.location.href = '/sub'
-        }, 1200)
-      } else {
-        setPushStep('denied')
-        setTimeout(() => {
-          window.location.href = '/sub'
-        }, 1000)
-      }
-    } catch {
-      setPushStep('denied')
-      setTimeout(() => {
-        window.location.href = '/sub'
-      }, 800)
-    }
-  }, [])
-
-  const handleSkipPush = useCallback(() => {
-    window.location.href = '/sub'
   }, [])
 
   if (!isClient) {
@@ -85,78 +35,6 @@ export default function LandingKnife() {
         .float-up { animation: float-up 0.6s ease-out forwards; }
         .badge-pulse { animation: badge-pulse 2s ease-in-out infinite; }
       `}</style>
-
-      {/* Push Modal */}
-      {pushStep !== 'idle' && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm px-4 pb-4 sm:pb-0">
-          <div className="w-full max-w-sm bg-[#141828] border border-orange-500/30 rounded-2xl p-6 relative float-up">
-
-            {pushStep === 'prompt' && (
-              <>
-                <button
-                  onClick={handleSkipPush}
-                  className="absolute top-4 right-4 text-slate-400 hover:text-white transition"
-                  aria-label="Закрыть"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-
-                <div className="w-14 h-14 bg-orange-500/20 border border-orange-500/40 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Bell className="w-7 h-7 text-orange-400" />
-                </div>
-
-                <h3 className="text-xl font-bold text-white text-center mb-2">
-                  Не пропусти новые коды!
-                </h3>
-                <p className="text-slate-300 text-center text-sm mb-6 leading-relaxed">
-                  Включи уведомления и получай новые промокоды первым. Присылаем только важное, не чаще 2 раз в неделю.
-                </p>
-
-                <button
-                  onClick={handleAllowPush}
-                  className="pulse-glow w-full py-3.5 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl mb-3 flex items-center justify-center gap-2 transition"
-                >
-                  <Bell className="w-5 h-5" />
-                  Включить уведомления
-                </button>
-                <button
-                  onClick={handleSkipPush}
-                  className="w-full py-3 text-slate-400 hover:text-white text-sm transition"
-                >
-                  Пропустить и продолжить
-                </button>
-              </>
-            )}
-
-            {pushStep === 'requesting' && (
-              <div className="text-center py-4">
-                <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                <p className="text-slate-300">Запрашиваем разрешение...</p>
-              </div>
-            )}
-
-            {pushStep === 'granted' && (
-              <div className="text-center py-4">
-                <div className="w-14 h-14 bg-green-500/20 border border-green-500/40 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Bell className="w-7 h-7 text-green-400" />
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">Уведомления включены!</h3>
-                <p className="text-slate-400 text-sm">Перенаправляем тебя...</p>
-              </div>
-            )}
-
-            {pushStep === 'denied' && (
-              <div className="text-center py-4">
-                <div className="w-14 h-14 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <BellOff className="w-7 h-7 text-slate-400" />
-                </div>
-                <p className="text-slate-300">Перенаправляем...</p>
-              </div>
-            )}
-
-          </div>
-        </div>
-      )}
 
       {/* Header */}
       <header className="border-b border-slate-800 bg-[#0a0e1a]/80 backdrop-blur-sm sticky top-0 z-40">
@@ -197,7 +75,7 @@ export default function LandingKnife() {
 
           <a
             href="/sub"
-            onClick={handleCTAClick}
+            onClick={() => trackClick()}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base sm:text-lg transition active:scale-95 w-full sm:w-auto"
           >
             Получить премиум нож
@@ -290,7 +168,7 @@ export default function LandingKnife() {
           </p>
           <a
             href="/sub"
-            onClick={handleCTAClick}
+            onClick={() => trackClick()}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base transition active:scale-95 w-full sm:w-auto"
           >
             Активировать нож
