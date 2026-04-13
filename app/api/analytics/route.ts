@@ -81,13 +81,11 @@ export async function POST(request: NextRequest) {
     })
 
     if (error) {
-      console.error('[v0] Analytics insert error:', error)
       return NextResponse.json({ error: 'Failed to record analytics' }, { status: 500 })
     }
 
     return NextResponse.json({ success: true })
-  } catch (error) {
-    console.error('[v0] Analytics error:', error)
+  } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

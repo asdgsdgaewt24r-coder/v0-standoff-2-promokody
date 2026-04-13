@@ -70,8 +70,8 @@ export default function AnalyticsDashboard() {
 
       if (error) throw error
       setData(records || [])
-    } catch (error) {
-      console.error('[v0] Error loading analytics:', error)
+    } catch {
+      // silent
     } finally {
       setLoading(false)
     }
@@ -161,18 +161,25 @@ export default function AnalyticsDashboard() {
 
   // Daily stats for chart
   const dailyStats = useMemo(() => {
-    const days: Record<string, { visits: number; clicks: number }> = {}
-    
+    const days: Record<string, { visits: number; clicks: number; ts: number }> = {}
+
     data.forEach(d => {
-      const date = new Date(d.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
-      if (!days[date]) days[date] = { visits: 0, clicks: 0 }
-      if (d.event_type === 'visit') days[date].visits++
-      if (d.event_type === 'click') days[date].clicks++
+      const dateObj = new Date(d.created_at)
+      // Use YYYY-MM-DD as key so sorting works correctly
+      const key = dateObj.toISOString().slice(0, 10)
+      if (!days[key]) days[key] = { visits: 0, clicks: 0, ts: dateObj.getTime() }
+      if (d.event_type === 'visit') days[key].visits++
+      if (d.event_type === 'click') days[key].clicks++
     })
 
     return Object.entries(days)
+      // Sort oldest → newest so chart reads left-to-right correctly
+      .sort((a, b) => a[1].ts - b[1].ts)
       .slice(-7)
-      .reverse()
+      .map(([key, d]) => [
+        new Date(key).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
+        d,
+      ] as [string, { visits: number; clicks: number }])
   }, [data])
 
   const maxDaily = useMemo(() => {
