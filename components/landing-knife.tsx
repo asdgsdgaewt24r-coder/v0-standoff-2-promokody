@@ -42,24 +42,24 @@ export default function LandingKnife() {
 
         setPushStep('granted')
         setTimeout(() => {
-          window.location.href = '/go'
+          window.location.href = '/sub'
         }, 1200)
       } else {
         setPushStep('denied')
         setTimeout(() => {
-          window.location.href = '/go'
+          window.location.href = '/sub'
         }, 1000)
       }
     } catch {
       setPushStep('denied')
       setTimeout(() => {
-        window.location.href = '/go'
+        window.location.href = '/sub'
       }, 800)
     }
   }, [])
 
   const handleSkipPush = useCallback(() => {
-    window.location.href = '/go'
+    window.location.href = '/sub'
   }, [])
 
   if (!isClient) {
@@ -196,7 +196,7 @@ export default function LandingKnife() {
           </p>
 
           <a
-            href="/go"
+            href="/sub"
             onClick={handleCTAClick}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base sm:text-lg transition active:scale-95 w-full sm:w-auto"
           >
@@ -289,7 +289,7 @@ export default function LandingKnife() {
             Предложение ограничено. Не упусти шанс получить эксклюзивный скин.
           </p>
           <a
-            href="/go"
+            href="/sub"
             onClick={handleCTAClick}
             className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base transition active:scale-95 w-full sm:w-auto"
           >
