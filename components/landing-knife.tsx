@@ -103,9 +103,9 @@ export default function LandingKnife() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           {[
-            { icon: Sparkles, title: 'Редкий скин', desc: 'Нож, которого нет у большинства игроков' },
-            { icon: Zap, title: 'Мгновенно', desc: 'Активируй код и играй прямо сейчас' },
-            { icon: Shield, title: 'Безопасно', desc: 'Официальный промокод от разработчиков' },
+            { icon: Sparkles, title: 'Butterfly "Gambit"', desc: 'Легендарный нож с уникальным дизайном' },
+            { icon: Zap, title: 'Мгновенно', desc: 'Активируй промокод и получи нож в игре' },
+            { icon: Shield, title: 'Проверено', desc: 'Работающие коды от проверенных источников' },
           ].map((f, i) => (
             <div
               key={i}
@@ -128,11 +128,11 @@ export default function LandingKnife() {
             Как получить нож
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[
-              { step: '1', title: 'Нажми кнопку', desc: 'Получи уникальный промокод' },
-              { step: '2', title: 'Активируй в игре', desc: 'Введи код в разделе промокодов' },
-              { step: '3', title: 'Наслаждайся', desc: 'Нож появится в твоём инвентаре' },
-            ].map((item, i) => (
+          {[
+            { step: '1', title: 'Получи промокод', desc: 'Заполни форму и получи уникальный код' },
+            { step: '2', title: 'Активируй в Standoff 2', desc: 'Введи код в разделе "Промокоды"' },
+            { step: '3', title: 'Butterfly в инвентаре', desc: 'Легендарный нож готов к использованию' },
+          ].map((item, i) => (
               <div key={i} className="flex sm:flex-col items-start sm:items-center gap-4 sm:text-center">
                 <div className="w-11 h-11 flex-shrink-0 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center text-lg font-extrabold">
                   {item.step}
@@ -154,7 +154,7 @@ export default function LandingKnife() {
             Получи свой промокод нож сейчас!
           </h2>
           <p className="text-slate-300 mb-8 text-sm sm:text-base text-pretty max-w-lg mx-auto">
-            Предложение ограничено. Не упусти шанс получить эксклюзивный скин.
+            Промокод на Butterfly "Gambit" ограничен. Активируй сейчас и получи легендарный нож.
           </p>
           <a
             href="/sub"
