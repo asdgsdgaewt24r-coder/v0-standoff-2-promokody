@@ -561,8 +561,18 @@ export default function SubPage() {
               </div>
             )}
 
-              {/* Actions area */}
-              <div className="px-6 pb-6 space-y-3">
+            {/* Title & Description */}
+            <div className="px-6 pt-5 pb-2">
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 text-balance leading-snug">
+                {task.title}
+              </h2>
+              <p className="text-[#8892a0] text-sm leading-relaxed">
+                {task.description}
+              </p>
+            </div>
+
+            {/* Actions area */}
+            <div className="px-6 pb-6 space-y-3">
 
                 {/* Push status banner */}
                 {task.is_push_task && taskDone && (
@@ -745,15 +755,16 @@ export default function SubPage() {
                   </div>
                 )}
 
-            </div>
-          </div>
+              </div>{/* /Actions */}
+            </div>{/* /Glass card */}
+          </div>{/* /max-w-lg */}
 
           {/* Hint */}
           <p className="text-center text-[#8892a0]/40 text-xs mt-4">
             {currentIndex + 1} / {tasks.length} заданий
           </p>
-        </div>
-      </div>
+        </div>{/* /task card wrapper */}
+      </div>{/* /flex-1 */}
 
       <style jsx global>{`
         @keyframes spin { to { transform: rotate(360deg); } }
