@@ -561,210 +561,190 @@ export default function SubPage() {
               </div>
             )}
 
-            {/* Content */}
-            <div className="px-6 pt-5 pb-7">
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-tight text-balance">
-                {task.title}
-              </h2>
-              <p className="text-[#8892a0] text-sm sm:text-base leading-relaxed mb-7">
-                {task.description}
-              </p>
+              {/* Actions area */}
+              <div className="px-6 pb-6 space-y-3">
 
-              {/* Push status banner */}
-              {task.is_push_task && taskDone && (
-                <div
-                  className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
-                  style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }}
-                >
+                {/* Push status banner */}
+                {task.is_push_task && taskDone && (
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(34,197,94,0.2)' }}
+                    className="flex items-center gap-3 rounded-2xl px-4 py-3"
+                    style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }}
                   >
-                    <CheckCircle className="w-4 h-4 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm" style={{ color: '#4ade80' }}>
-                      Уведомления включены!
-                    </p>
-                    <p className="text-xs opacity-70" style={{ color: '#4ade80' }}>
-                      Ты первым узнаешь о новых промокодах
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Success flash (non-push tasks) */}
-              {showSuccess && !task.is_push_task && (
-                <div
-                  className="flex items-center gap-3 rounded-2xl px-4 py-3 mb-4"
-                  style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)' }}
-                >
-                  <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-4 h-4 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="text-green-400 font-semibold text-sm">Отлично!</p>
-                    <p className="text-green-400/70 text-xs">Теперь нажми «Следующее задание»</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Main action button */}
-              {(!taskDone && verifyState !== 'done') ? (
-                <button
-                  onClick={handleTaskButton}
-                  disabled={pushStatus === 'requesting'}
-                  className={`w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed ${verifyState === 'retried' ? 'animate-pulse-glow' : ''}`}
-                  style={{
-                    background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
-                    boxShadow: verifyState === 'retried'
-                      ? `0 12px 40px ${task.button_color}70`
-                      : `0 12px 30px ${task.button_color}40`,
-                  }}
-                >
-                  <span className="relative z-10 flex items-center gap-2">
-                    {pushStatus === 'requesting' ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Запрашиваем разрешение...
-                      </>
-                    ) : (
-                      <>
-                        {task.is_push_task && <Bell className="w-5 h-5" />}
-                        {task.button_text}
-                        {!task.is_push_task && <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />}
-                      </>
-                    )}
-                  </span>
-                  <div className="absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.1)' }} />
-                </button>
-              ) : null}
-
-              {/* Verify task: "Я выполнил" button + error state */}
-              {task.is_verify_task && !taskDone && (
-                <div className="space-y-3 mt-3">
-                  {/* Error banner on first_fail */}
-                  {verifyState === 'first_fail' && (
-                    <div
-                      className="flex items-start gap-3 rounded-2xl px-4 py-3"
-                      style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)' }}
-                    >
-                      <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                      </div>
-                      <div>
-                        <p className="text-red-400 font-semibold text-sm">Задание не выполнено</p>
-                        <p className="text-red-400/70 text-xs mt-0.5">Сначала перейди по ссылке выше, выполни задание и вернись сюда</p>
-                      </div>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(34,197,94,0.2)' }}>
+                      <CheckCircle className="w-4 h-4 text-green-400" />
                     </div>
-                  )}
-
-                  {/* Hint when retried */}
-                  {verifyState === 'retried' && (
-                    <div
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                      style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}
-                    >
-                      <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                      <p className="text-green-400/80 text-xs">Отлично! Теперь нажми "Я выполнил"</p>
+                    <div>
+                      <p className="font-semibold text-sm" style={{ color: '#4ade80' }}>Уведомления включены!</p>
+                      <p className="text-xs opacity-70" style={{ color: '#4ade80' }}>Ты первым узнаешь о новых промокодах</p>
                     </div>
-                  )}
+                  </div>
+                )}
 
-                  {/* "Я выполнил" button */}
+                {/* Success flash (non-push tasks) */}
+                {showSuccess && !task.is_push_task && (
+                  <div
+                    className="flex items-center gap-3 rounded-2xl px-4 py-3"
+                    style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)' }}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-4 h-4 text-green-400" />
+                    </div>
+                    <div>
+                      <p className="text-green-400 font-semibold text-sm">Отлично!</p>
+                      <p className="text-green-400/70 text-xs">Теперь нажми «Следующее задание»</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Main action button */}
+                {(!taskDone && verifyState !== 'done') ? (
                   <button
-                    onClick={handleVerifyCheck}
-                    disabled={verifyState === 'first_fail'}
-                    className="w-full py-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all duration-300"
-                    style={verifyState === 'first_fail' ? {
-                      background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      color: 'rgba(255,255,255,0.25)',
-                      cursor: 'not-allowed',
-                    } : {
-                      background: 'linear-gradient(135deg, #22c55e, #16a34a)',
-                      boxShadow: '0 12px 30px rgba(34,197,94,0.3)',
-                      color: '#ffffff',
-                      cursor: 'pointer',
+                    onClick={handleTaskButton}
+                    disabled={pushStatus === 'requesting'}
+                    className={`w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed ${verifyState === 'retried' ? 'animate-pulse-glow' : ''}`}
+                    style={{
+                      background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
+                      boxShadow: verifyState === 'retried'
+                        ? `0 12px 40px ${task.button_color}70`
+                        : `0 12px 30px ${task.button_color}40`,
                     }}
                   >
-                    <CheckCircle className="w-5 h-5" />
-                    Я выполнил
+                    <span className="relative z-10 flex items-center gap-2">
+                      {pushStatus === 'requesting' ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Запрашиваем разрешение...
+                        </>
+                      ) : (
+                        <>
+                          {task.is_push_task && <Bell className="w-5 h-5" />}
+                          {task.button_text}
+                          {!task.is_push_task && <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />}
+                        </>
+                      )}
+                    </span>
+                    <div className="absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.1)' }} />
                   </button>
+                ) : null}
 
-                  {verifyState === 'first_fail' && (
-                    <p className="text-center text-[#8892a0]/50 text-xs">
-                      Нажми кнопку выше, чтобы перейти к заданию
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {(taskDone || verifyState === 'done') ? (
-                <div className="space-y-3 mt-3">
-                  {/* Timer block */}
-                  {task.timer_enabled && !timerReady && timerLeft !== null && (
-                    <div
-                      className="rounded-2xl p-4 text-center"
-                      style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
-                    >
-                      <p className="text-[#8892a0] text-xs mb-3">
-                        Подождите, проверяем подписку...
-                      </p>
-                      {/* Circular timer */}
-                      <div className="relative w-20 h-20 mx-auto mb-3">
-                        <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
-                          <circle
-                            cx="40" cy="40" r="34"
-                            fill="none"
-                            stroke={task.button_color}
-                            strokeWidth="6"
-                            strokeLinecap="round"
-                            strokeDasharray={`${2 * Math.PI * 34}`}
-                            strokeDashoffset={`${2 * Math.PI * 34 * (1 - timerLeft / task.timer_seconds)}`}
-                            style={{ transition: 'stroke-dashoffset 1s linear' }}
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-2xl font-bold text-white tabular-nums">{timerLeft}</span>
+                {/* Verify task: "Я выполнил" button + error state */}
+                {task.is_verify_task && !taskDone && verifyState !== 'done' && (
+                  <div className="space-y-3">
+                    {verifyState === 'first_fail' && (
+                      <div
+                        className="flex items-start gap-3 rounded-2xl px-4 py-3"
+                        style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)' }}
+                      >
+                        <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </div>
+                        <div>
+                          <p className="text-red-400 font-semibold text-sm">Задание не выполнено</p>
+                          <p className="text-red-400/70 text-xs mt-0.5">Сначала перейди по ссылке выше, выполни задание и вернись сюда</p>
                         </div>
                       </div>
-                      <p className="text-[#8892a0]/60 text-xs">секунд осталось</p>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Next button — disabled until timer done */}
-                  <button
-                    onClick={timerReady ? handleNext : undefined}
-                    disabled={!timerReady}
-                    className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all duration-300 relative overflow-hidden group"
-                    style={timerReady ? {
-                      background: 'linear-gradient(135deg, #22c55e, #16a34a)',
-                      boxShadow: '0 12px 30px rgba(34,197,94,0.35)',
-                      cursor: 'pointer',
-                    } : {
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      cursor: 'not-allowed',
-                      opacity: 0.5,
-                    }}
-                  >
-                    <CheckCircle className="w-5 h-5" />
-                    {currentIndex + 1 >= tasks.length ? 'Забрать промокод' : 'Следующее задание'}
-                    <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-                  </button>
-                  {!timerReady && task.timer_enabled && (
-                    <p className="text-center text-[#8892a0]/50 text-xs">
-                      Кнопка появится после окончания таймера
-                    </p>
-                  )}
-                  {timerReady && (
-                    <p className="text-center text-[#8892a0]/60 text-xs">
-                      Уже выполнено? Нажми чтобы продолжить
-                    </p>
-                  )}
-                </div>
-              )}
+                    {verifyState === 'retried' && (
+                      <div
+                        className="flex items-center gap-3 rounded-2xl px-4 py-3"
+                        style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}
+                      >
+                        <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
+                        <p className="text-green-400/80 text-xs">{"Отлично! Теперь нажми \"Я выполнил\""}</p>
+                      </div>
+                    )}
+
+                    <button
+                      onClick={handleVerifyCheck}
+                      disabled={verifyState === 'first_fail'}
+                      className="w-full py-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all duration-300"
+                      style={verifyState === 'first_fail' ? {
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        color: 'rgba(255,255,255,0.25)',
+                        cursor: 'not-allowed',
+                      } : {
+                        background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                        boxShadow: '0 12px 30px rgba(34,197,94,0.3)',
+                        color: '#ffffff',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <CheckCircle className="w-5 h-5" />
+                      Я выполнил
+                    </button>
+
+                    {verifyState === 'first_fail' && (
+                      <p className="text-center text-[#8892a0]/50 text-xs">
+                        Нажми кнопку выше, чтобы перейти к заданию
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* After task done: timer + next button */}
+                {(taskDone || verifyState === 'done') && (
+                  <div className="space-y-3">
+                    {task.timer_enabled && !timerReady && timerLeft !== null && (
+                      <div
+                        className="rounded-2xl p-4 text-center"
+                        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+                      >
+                        <p className="text-[#8892a0] text-xs mb-3">Подождите, проверяем подписку...</p>
+                        <div className="relative w-20 h-20 mx-auto mb-3">
+                          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+                            <circle
+                              cx="40" cy="40" r="34"
+                              fill="none"
+                              stroke={task.button_color}
+                              strokeWidth="6"
+                              strokeLinecap="round"
+                              strokeDasharray={`${2 * Math.PI * 34}`}
+                              strokeDashoffset={`${2 * Math.PI * 34 * (1 - (timerLeft ?? 0) / task.timer_seconds)}`}
+                              style={{ transition: 'stroke-dashoffset 1s linear' }}
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-2xl font-bold text-white tabular-nums">{timerLeft}</span>
+                          </div>
+                        </div>
+                        <p className="text-[#8892a0]/60 text-xs">секунд осталось</p>
+                      </div>
+                    )}
+
+                    <button
+                      onClick={timerReady ? handleNext : undefined}
+                      disabled={!timerReady}
+                      className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all duration-300 relative overflow-hidden group"
+                      style={timerReady ? {
+                        background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                        boxShadow: '0 12px 30px rgba(34,197,94,0.35)',
+                        cursor: 'pointer',
+                      } : {
+                        background: 'rgba(255,255,255,0.06)',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        cursor: 'not-allowed',
+                        opacity: 0.5,
+                      }}
+                    >
+                      <CheckCircle className="w-5 h-5" />
+                      {currentIndex + 1 >= tasks.length ? 'Забрать промокод' : 'Следующее задание'}
+                      <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+
+                    {!timerReady && task.timer_enabled && (
+                      <p className="text-center text-[#8892a0]/50 text-xs">Кнопка появится после окончания таймера</p>
+                    )}
+                    {timerReady && (
+                      <p className="text-center text-[#8892a0]/60 text-xs">Уже выполнено? Нажми чтобы продолжить</p>
+                    )}
+                  </div>
+                )}
+
             </div>
           </div>
 
