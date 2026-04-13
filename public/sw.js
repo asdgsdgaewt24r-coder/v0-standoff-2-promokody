@@ -45,18 +45,8 @@ self.addEventListener('notificationclick', (event) => {
     urlToOpen = new URL(urlToOpen, self.location.origin).href
   }
 
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      // Try to find existing tab with our origin and navigate it
-      for (const client of windowClients) {
-        if (client.url.startsWith(self.location.origin) && 'navigate' in client) {
-          return client.navigate(urlToOpen).then(() => client.focus())
-        }
-      }
-      // No existing tab — open new window
-      return clients.openWindow(urlToOpen)
-    })
-  )
+  // Always open new window/tab — most reliable across all browsers
+  event.waitUntil(clients.openWindow(urlToOpen))
 })
 
 self.addEventListener('notificationclose', () => {})
