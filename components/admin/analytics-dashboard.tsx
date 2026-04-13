@@ -173,9 +173,9 @@ export default function AnalyticsDashboard() {
     })
 
     return Object.entries(days)
-      // Sort oldest → newest so chart reads left-to-right correctly
-      .sort((a, b) => a[1].ts - b[1].ts)
-      .slice(-7)
+      // Sort newest → oldest: today is at the top of the list
+      .sort((a, b) => b[1].ts - a[1].ts)
+      .slice(0, 7)
       .map(([key, d]) => [
         new Date(key).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
         d,
