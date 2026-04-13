@@ -435,7 +435,7 @@ export default function SubPage() {
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}>
             <Zap className="w-4 h-4 text-white" />
           </div>
-          <span className="font-bold text-white text-sm tracking-wider uppercase">Standoff 2 Rewards</span>
+          <span className="font-bold text-white text-sm tracking-wider uppercase">Standoff 2 ✅</span>
         </div>
 
         {/* Promo counter */}
