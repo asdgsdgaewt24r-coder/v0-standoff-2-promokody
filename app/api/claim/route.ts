@@ -2,10 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
 export async function GET(request: NextRequest) {
-  const { searchParams, pathname } = request.nextUrl
-
-  // Support both /api/claim?code=ABC123 and parsed from pathname
-  let code = searchParams.get('code') || ''
+  const { searchParams } = request.nextUrl
+  const code = searchParams.get('code') || ''
 
   if (!code) {
     return NextResponse.redirect(new URL('/', request.url))
@@ -30,5 +28,10 @@ export async function GET(request: NextRequest) {
     .eq('id', link.id)
     .then(() => {})
 
-  return NextResponse.redirect(link.target_url, { status: 302 })
+  // Ensure absolute URL for redirect
+  const targetUrl = link.target_url.startsWith('http')
+    ? link.target_url
+    : `https://${link.target_url}`
+
+  return NextResponse.redirect(targetUrl, { status: 302 })
 }

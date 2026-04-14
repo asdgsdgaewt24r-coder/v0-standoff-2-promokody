@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Copy, Trash2, ExternalLink, Plus, Link2, TrendingUp } from 'lucide-react'
 
@@ -31,7 +31,7 @@ export default function LinkShortener() {
   const [copiedId, setCopiedId] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const load = async () => {
     setLoading(true)

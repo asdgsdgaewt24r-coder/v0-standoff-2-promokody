@@ -13,7 +13,8 @@ const nextConfig = {
     return [
       {
         // /claim=ABC123 → /api/claim?code=ABC123
-        source: '/claim=:code',
+        // Using regex unnamed param to safely handle = sign
+        source: '/claim=:code([A-Za-z0-9]+)',
         destination: '/api/claim?code=:code',
       },
     ]
