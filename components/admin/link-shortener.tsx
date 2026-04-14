@@ -113,6 +113,29 @@ export default function LinkShortener() {
           <Plus className="w-4 h-4" style={{ color: '#ff6b35' }} />
           Создать ссылку
         </h3>
+
+        {/* Quick landing shortcuts */}
+        <div className="flex flex-wrap gap-2">
+          <span className="text-xs text-[#8892a0] self-center">Быстро:</span>
+          {[
+            { label: 'Промо', path: '/promo' },
+            { label: 'Нож', path: '/knife' },
+            { label: 'Нож 2', path: '/knife2' },
+          ].map(({ label: l, path }) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => {
+                setTargetUrl(`${window.location.origin}${path}`)
+                setLabel(l)
+              }}
+              className="px-3 py-1 rounded-lg text-xs font-semibold border border-[#2a3f5f] text-[#8892a0] hover:border-[#ff6b35] hover:text-white transition-colors"
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+
         <input
           type="text"
           placeholder="Название (необязательно)"
