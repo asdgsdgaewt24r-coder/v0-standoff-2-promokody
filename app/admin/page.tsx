@@ -188,10 +188,11 @@ export default function AdminPage() {
   const handleLogout = async () => {
     try {
       await fetch('/api/admin/logout', { method: 'POST' })
+    } catch {
+      // silent
+    } finally {
       setAuthenticated(false)
       setCurrentUser(null)
-    } catch (error) {
-      console.error('[v0] Logout error:', error)
     }
   }
 
@@ -227,20 +228,10 @@ export default function AdminPage() {
 
       if (notifError) throw notifError
 
-      for (const sub of subscriptions) {
-        await supabase.from('notification_delivery').insert({
-          notification_id: notification.id,
-          subscription_id: sub.id,
-          status: 'delivered',
-          delivered_at: new Date().toISOString(),
-        })
-      }
-
       setNotificationForm({ title: '', body: '', icon: '' })
       alert(`Уведомление отправлено ${subscriptions.length} подписчикам!`)
       loadDashboardData()
-    } catch (error) {
-      console.error('[v0] Error sending notification:', error)
+    } catch {
       alert('Ошибка отправки уведомления')
     } finally {
       setLoading(false)
@@ -261,8 +252,7 @@ export default function AdminPage() {
 
       if (error) throw error
       alert('Настройки сох��анены!')
-    } catch (error) {
-      console.error('[v0] Error updating settings:', error)
+    } catch {
       alert('Ошибка сохранения настроек')
     } finally {
       setLoading(false)
@@ -419,7 +409,7 @@ export default function AdminPage() {
             <div className="mb-4">
               <h2 className="text-white text-xl font-bold">Сокращатель ссылок</h2>
               <p className="text-[#8892a0] text-sm mt-1">
-                Формат: <span className="font-mono" style={{ color: '#ff6b35' }}>yourdomain.com/claim=XXXXXX</span>
+                Формат: <span className="font-mono" style={{ color: '#ff6b35' }}>yourdomain.com/go/XXXXXX</span>
               </p>
             </div>
             <LinkShortener />

@@ -85,7 +85,7 @@ export default function LinkShortener() {
   }
 
   const copy = (link: ShortLink) => {
-    const url = `${window.location.origin}/claim=${link.code}`
+    const url = `${window.location.origin}/go/${link.code}`
     navigator.clipboard.writeText(url)
     setCopiedId(link.id)
     setTimeout(() => setCopiedId(null), 2000)
@@ -166,7 +166,7 @@ export default function LinkShortener() {
                       className="text-sm font-mono font-bold px-2 py-0.5 rounded"
                       style={{ color: '#ff6b35', background: 'rgba(255,107,53,0.1)' }}
                     >
-                      /claim={link.code}
+                      /go/{link.code}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-[#8892a0]">
                       <TrendingUp className="w-3 h-3" />
