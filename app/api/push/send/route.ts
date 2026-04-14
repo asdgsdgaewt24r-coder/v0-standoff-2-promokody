@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server'
+import webpush from 'web-push'
 import { createClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
 
-// STUB: web-push temporarily disabled for deployment
-// ANCHOR: restore webpush import and setVapidDetails below
 const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || ''
+
+if (vapidPrivateKey) {
+  webpush.setVapidDetails('mailto:support@so2golda.info', vapidPublicKey, vapidPrivateKey)
+}
 
 export async function POST(request: Request) {
   try {
@@ -44,11 +47,16 @@ export async function POST(request: Request) {
           },
         }
 
-        // ANCHOR: restore webpush.sendNotification call below
-        if (!vapidPrivateKey) throw new Error('Push disabled: no VAPID key')
-        // Stub: simulate send success when VAPID key missing
-        void subscription
-        void vapidPublicKey
+        await webpush.sendNotification(
+          subscription,
+          JSON.stringify({
+            title,
+            body: message,
+            icon: '/icon-dark-32x32.png',
+            url: url || '/',
+            data: { url: url || '/' },
+          })
+        )
 
         sent++
       } catch {
