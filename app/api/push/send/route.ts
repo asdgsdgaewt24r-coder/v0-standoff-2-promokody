@@ -14,8 +14,9 @@ if (vapidPrivateKey) {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { title, message, body: bodyText, url } = body
+    const { title, message, body: bodyText, url, action_url } = body
     const text = message || bodyText
+    const targetUrl = url || action_url || null
 
     if (!title || !text) {
       return NextResponse.json({ error: 'Missing title or message' }, { status: 400 })
@@ -54,8 +55,7 @@ export async function POST(request: Request) {
             title,
             body: text,
             icon: '/icon-dark-32x32.png',
-            url: url || '/',
-            data: { url: url || '/' },
+            data: { url: targetUrl || '/' },
           })
         )
 
@@ -69,12 +69,12 @@ export async function POST(request: Request) {
     await supabase.from('push_notifications').insert([{
       title,
       body: text,
-      action_url: url || null,
+      action_url: targetUrl || null,
       recipient_count: sent,
-      status: failed === subscriptions.length ? 'failed' : 'sent',
+      status: failed > 0 && sent === 0 ? 'failed' : 'sent',
     }])
 
-    return NextResponse.json({ sent, failed })
+    return NextResponse.json({ sent, failed, total: subscriptions.length })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

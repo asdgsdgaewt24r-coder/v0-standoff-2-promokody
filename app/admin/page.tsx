@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2 } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
@@ -83,8 +83,9 @@ export default function AdminPage() {
     }
   }
 
+  const supabase = useMemo(() => createClient(), [])
+
   const loadDashboardData = async () => {
-    const supabase = createClient()
     try {
       // Load analytics
       const { data: analyticsData } = await supabase
@@ -148,8 +149,8 @@ export default function AdminPage() {
       if (attemptsData) {
         setLoginAttempts(attemptsData)
       }
-    } catch (error) {
-      console.error('[v0] Error loading dashboard:', error)
+    } catch {
+      // silent
     }
   }
 
@@ -177,8 +178,7 @@ export default function AdminPage() {
       setUsername('')
       setPassword('')
       loadDashboardData()
-    } catch (error) {
-      console.error('[v0] Login error:', error)
+    } catch {
       setLoginError('Ошибка подключения к серверу')
     } finally {
       setLoginLoading(false)
@@ -444,7 +444,7 @@ export default function AdminPage() {
         {activeTab === 'landings' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
             <h2 className="text-xl font-bold mb-4">Переключение лендингов</h2>
-            <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показывать пользователям:</p>
+            <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показыват�� пользователям:</p>
             
             <div className="space-y-3">
               <div 
