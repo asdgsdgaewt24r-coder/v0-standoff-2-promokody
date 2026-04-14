@@ -112,7 +112,7 @@ export default function AdminPage() {
       // Load notifications
       const { data: notifData } = await supabase
         .from('push_notifications')
-        .select('*')
+        .select('id, title, body, sent_at, recipient_count')
         .order('sent_at', { ascending: false })
         .limit(10)
 
@@ -125,7 +125,7 @@ export default function AdminPage() {
         .from('site_settings')
         .select('redirect_url, active_landing')
         .eq('id', 1)
-        .single()
+        .maybeSingle()
 
       if (settingsData) {
         setRedirectUrl(settingsData.redirect_url)

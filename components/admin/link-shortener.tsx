@@ -50,13 +50,13 @@ export default function LinkShortener() {
     setCreating(true)
     try {
       let code = generateCode()
-      // retry on collision
+      // retry on collision — use maybeSingle() so missing row returns null without error
       for (let i = 0; i < 5; i++) {
         const { data: existing } = await supabase
           .from('short_links')
           .select('id')
           .eq('code', code)
-          .single()
+          .maybeSingle()
         if (!existing) break
         code = generateCode()
       }
