@@ -42,9 +42,12 @@ export default function AnalyticsDashboard() {
   const [resetting, setResetting] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
 
+  const supabase = useMemo(() => createClient(), [])
+
   useEffect(() => {
     loadAnalytics()
-  }, [dateRange])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dateRange, supabase])
 
   const resetAnalytics = async () => {
     if (!confirmReset) {
@@ -58,8 +61,6 @@ export default function AnalyticsDashboard() {
       if (res.ok) {
         setData([])
         setConfirmReset(false)
-        // Reload to confirm deletion worked
-        await loadAnalytics()
       }
     } catch {
       // silent
@@ -71,27 +72,22 @@ export default function AnalyticsDashboard() {
   const loadAnalytics = async () => {
     setLoading(true)
     try {
-      const supabase = createClient()
-      
+      // Select only needed fields — no referrer/user_agent bloat
       let query = supabase
         .from('analytics')
-        .select('*')
+        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, device_type, browser, os, country, city, landing_type, created_at')
         .order('created_at', { ascending: false })
 
-      // Apply date filter
       const now = new Date()
       if (dateRange === '24h') {
-        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
-        query = query.gte('created_at', yesterday.toISOString())
+        query = query.gte('created_at', new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString())
       } else if (dateRange === '7d') {
-        const week = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-        query = query.gte('created_at', week.toISOString())
+        query = query.gte('created_at', new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString())
       } else if (dateRange === '30d') {
-        const month = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-        query = query.gte('created_at', month.toISOString())
+        query = query.gte('created_at', new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString())
       }
 
-      const { data: records, error } = await query.limit(10000)
+      const { data: records, error } = await query.limit(5000)
 
       if (error) throw error
       setData(records || [])
