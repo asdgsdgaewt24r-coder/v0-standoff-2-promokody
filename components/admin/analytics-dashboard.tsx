@@ -23,11 +23,16 @@ interface AnalyticsRecord {
   utm_source: string | null
   utm_medium: string | null
   utm_campaign: string | null
+  utm_content: string | null
   device_type: 'mobile' | 'tablet' | 'desktop' | null
   browser: string | null
   os: string | null
   country: string | null
   city: string | null
+  referrer: string | null
+  page_url: string | null
+  session_id: string | null
+  landing_type: string | null
   created_at: string
 }
 
@@ -72,7 +77,7 @@ export default function AnalyticsDashboard() {
     try {
       let query = supabase
         .from('analytics')
-        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, device_type, browser, os, country, city, created_at')
+        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, utm_content, device_type, browser, os, country, city, referrer, page_url, session_id, landing_type, created_at')
         .order('created_at', { ascending: false })
 
       const now = new Date()
