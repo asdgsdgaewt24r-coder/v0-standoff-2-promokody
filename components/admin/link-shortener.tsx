@@ -43,7 +43,7 @@ export default function LinkShortener() {
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [supabase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = async () => {
     if (!targetUrl.trim()) return

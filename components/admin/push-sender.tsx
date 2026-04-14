@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import {
   Send, Bell, Image, Link, Plus, Trash2, Eye, EyeOff,
@@ -52,13 +52,15 @@ export default function PushSender() {
   const [showBtn2, setShowBtn2] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(true)
 
+  const supabase = useMemo(() => createClient(), [])
+
   useEffect(() => {
     fetchHistory()
     fetchSubCount()
-  }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase])
 
   const fetchSubCount = async () => {
-    const supabase = createClient()
     const { count } = await supabase.from('push_subscriptions').select('*', { count: 'exact', head: true })
     setSubCount(count ?? 0)
   }
@@ -66,7 +68,6 @@ export default function PushSender() {
   const fetchHistory = async () => {
     setHistoryLoading(true)
     try {
-      const supabase = createClient()
       const { data, error } = await supabase
         .from('push_notifications')
         .select('id, title, body, image_url, action_url, btn1_label, btn2_label, recipient_count, sent_at, status')

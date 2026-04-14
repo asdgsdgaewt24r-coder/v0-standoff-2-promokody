@@ -236,7 +236,7 @@ export default function AdminPage() {
         .eq('id', 1)
 
       if (error) throw error
-      alert('Настройки сох��анены!')
+      alert('Настройки сохранены!')
     } catch {
       alert('Ошибка сохранения настроек')
     } finally {
@@ -392,7 +392,7 @@ export default function AdminPage() {
         {activeTab === 'links' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
             <div className="mb-4">
-              <h2 className="text-white text-xl font-bold">Сокращатель ссылок</h2>
+              <h2 className="text-white text-xl font-bold">Сокращатель ссыл��к</h2>
               <p className="text-[#8892a0] text-sm mt-1">
                 Формат: <span className="font-mono" style={{ color: '#ff6b35' }}>yourdomain.com/go/XXXXXX</span>
               </p>
