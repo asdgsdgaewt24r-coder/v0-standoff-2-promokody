@@ -9,6 +9,15 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return [
+      {
+        // /claim=ABC123 → /api/claim?code=ABC123
+        source: '/claim=:code',
+        destination: '/api/claim?code=:code',
+      },
+    ]
+  },
 }
 
 export default nextConfig

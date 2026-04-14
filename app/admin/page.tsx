@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2 } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
 import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 import ReviewsEditor from '@/components/admin/reviews-editor'
+import LinkShortener from '@/components/admin/link-shortener'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links'
 
 interface Analytics {
   event_type: string
@@ -371,6 +372,7 @@ export default function AdminPage() {
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
+            { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
@@ -408,6 +410,19 @@ export default function AdminPage() {
         {activeTab === 'reviews' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
             <ReviewsEditor />
+          </div>
+        )}
+
+        {/* Links Tab */}
+        {activeTab === 'links' && (
+          <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+            <div className="mb-4">
+              <h2 className="text-white text-xl font-bold">Сокращатель ссылок</h2>
+              <p className="text-[#8892a0] text-sm mt-1">
+                Формат: <span className="font-mono" style={{ color: '#ff6b35' }}>yourdomain.com/claim=XXXXXX</span>
+              </p>
+            </div>
+            <LinkShortener />
           </div>
         )}
 
