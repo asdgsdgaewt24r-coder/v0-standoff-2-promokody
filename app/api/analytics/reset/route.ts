@@ -8,7 +8,7 @@ export async function POST() {
     const { error } = await supabase
       .from('analytics')
       .delete()
-      .neq('id', 0)
+      .gte('created_at', '2000-01-01')
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })

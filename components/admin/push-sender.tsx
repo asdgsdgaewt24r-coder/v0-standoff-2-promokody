@@ -65,14 +65,19 @@ export default function PushSender() {
 
   const fetchHistory = async () => {
     setHistoryLoading(true)
-    const supabase = createClient()
-    const { data } = await supabase
-      .from('push_notifications')
-      .select('id, title, body, image_url, action_url, btn1_label, btn2_label, recipient_count, sent_at, status')
-      .order('sent_at', { ascending: false })
-      .limit(10)
-    setHistory(data ?? [])
-    setHistoryLoading(false)
+    try {
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from('push_notifications')
+        .select('id, title, body, image_url, action_url, btn1_label, btn2_label, recipient_count, sent_at, status')
+        .order('sent_at', { ascending: false })
+        .limit(10)
+      if (!error) setHistory(data ?? [])
+    } catch {
+      // таблица может не существовать
+    } finally {
+      setHistoryLoading(false)
+    }
   }
 
   const set = (field: keyof NotifForm, val: string) =>
