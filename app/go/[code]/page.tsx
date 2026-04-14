@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
 interface Props {
@@ -13,19 +13,20 @@ export default async function GoPage({ params }: Props) {
     .from('short_links')
     .select('id, target_url, clicks')
     .eq('code', code)
-    .single()
+    .maybeSingle()
 
   if (!link) {
-    redirect('/')
+    notFound()
   }
 
-  // Increment click counter
-  await supabase
+  // Increment click counter — fire and forget, don't block redirect
+  supabase
     .from('short_links')
     .update({ clicks: link.clicks + 1 })
     .eq('id', link.id)
+    .then(() => {})
 
-  // Ensure absolute URL
+  // Ensure absolute URL and redirect — must NOT be inside try/catch
   const target = link.target_url.startsWith('http')
     ? link.target_url
     : `https://${link.target_url}`

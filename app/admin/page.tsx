@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2 } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -350,7 +350,7 @@ export default function AdminPage() {
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
-            { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
+            { id: 'landings' as Tab, label: 'Лендинги', icon: Layout },
             { id: 'settings' as Tab, label: 'Настройки', icon: Settings },
             { id: 'security' as Tab, label: 'Безопасность', icon: Shield },
           ].map(({ id, label, icon: Icon }) => (
