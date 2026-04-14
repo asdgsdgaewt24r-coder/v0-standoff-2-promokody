@@ -32,7 +32,6 @@ interface CompletionScreen {
   image_url: string | null
 }
 
-// Confetti particle
 interface Particle {
   id: number
   x: number
@@ -63,7 +62,6 @@ function useConfetti(active: boolean) {
     canvas.width = window.innerWidth
     canvas.height = window.innerHeight
 
-    // Spawn burst
     for (let i = 0; i < 120; i++) {
       particlesRef.current.push({
         id: i,
@@ -125,15 +123,12 @@ export default function SubPage() {
   const [promoFlash, setPromoFlash] = useState(false)
   const promoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle')
-  // verify task state: null = not started, 'first_fail' = showed error, 'retried' = re-clicked link, 'done' = verified
   const [verifyState, setVerifyState] = useState<null | 'first_fail' | 'retried' | 'done'>(null)
   const [completionScreen, setCompletionScreen] = useState<CompletionScreen | null>(null)
   const confettiRef = useConfetti(allDone)
 
-  // Promo counter: 90 -> ~3 over 4 minutes with random intervals
   useEffect(() => {
     let count = 90
-    // Total drops: ~87 over 240 sec => avg 2.75 sec per drop, range 1.5-5 sec
     const scheduleNext = () => {
       if (count <= 3) return
       const delay = 1500 + Math.random() * 3500
@@ -163,7 +158,7 @@ export default function SubPage() {
         setTasks(tasksRes.data || [])
         if (screenRes.data) setCompletionScreen(screenRes.data)
       } catch {
-        // silent — show empty state
+        // silent
       } finally {
         setLoading(false)
       }
@@ -192,7 +187,6 @@ export default function SubPage() {
     setPushStatus('requesting')
 
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-      // Browser doesn't support push — skip gracefully
       setPushStatus('denied')
       setTaskDone(true)
       setTimerReady(true)
@@ -206,31 +200,24 @@ export default function SubPage() {
         try {
           const reg = await navigator.serviceWorker.ready
           const existing = await reg.pushManager.getSubscription()
-
           let sub = existing
           if (!sub) {
             const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
             if (!vapidKey) throw new Error('VAPID key missing')
-            // Convert base64 VAPID key to Uint8Array — required by browsers
             const padding = '='.repeat((4 - (vapidKey.length % 4)) % 4)
             const base64 = (vapidKey + padding).replace(/-/g, '+').replace(/_/g, '/')
             const rawData = window.atob(base64)
             const uint8Key = new Uint8Array(rawData.length)
             for (let i = 0; i < rawData.length; i++) uint8Key[i] = rawData.charCodeAt(i)
-
-            sub = await reg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: uint8Key,
-            })
+            sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: uint8Key })
           }
-
           await fetch('/api/push/subscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ subscription: sub.toJSON() }),
           })
         } catch {
-          // silent — push subscribe failed but UX continues
+          // silent
         }
       } else {
         setPushStatus('denied')
@@ -252,10 +239,8 @@ export default function SubPage() {
   const handleVerifyCheck = () => {
     const task = tasks[currentIndex]
     if (verifyState === null) {
-      // First attempt — always fail, show error, grey out button
       setVerifyState('first_fail')
     } else if (verifyState === 'retried') {
-      // Second attempt after re-clicking link — success, start timer
       setVerifyState('done')
       setTaskDone(true)
       setTimerReady(false)
@@ -265,27 +250,18 @@ export default function SubPage() {
 
   const handleTaskButton = () => {
     const task = tasks[currentIndex]
-
     if (task.is_push_task) {
       handlePushTask()
       return
     }
-
     window.open(task.button_url, '_blank', 'noopener,noreferrer')
-
     if (task.is_verify_task) {
-      // After clicking the link again while in first_fail state → retried
-      if (verifyState === 'first_fail') {
-        setVerifyState('retried')
-      }
-      // Don't set taskDone yet — user must press "Я выполнил" button
+      if (verifyState === 'first_fail') setVerifyState('retried')
       return
     }
-
     setTaskDone(true)
     setShowSuccess(true)
     setTimeout(() => setShowSuccess(false), 2000)
-
     if (task.timer_enabled && task.timer_seconds > 0) {
       startTimer(task.timer_seconds)
     } else {
@@ -304,7 +280,6 @@ export default function SubPage() {
     setVerifyState(null)
     if (timerRef.current) clearInterval(timerRef.current)
     setSlideDir('out')
-
     setTimeout(() => {
       if (currentIndex + 1 >= tasks.length) {
         setAllDone(true)
@@ -318,56 +293,49 @@ export default function SubPage() {
 
   const progress = tasks.length > 0 ? (completed.size / tasks.length) * 100 : 0
 
+  // Loading
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'radial-gradient(ellipse at top, #0f172a 0%, #0a0e1a 100%)' }}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-full border-4 border-[#ff6b35]/20 border-t-[#ff6b35] animate-spin" />
-            <Zap className="w-6 h-6 text-[#ff6b35] absolute inset-0 m-auto" />
-          </div>
-          <p className="text-[#8892a0] text-sm">Загружаем задания...</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0a0e1a' }}>
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 rounded-full border-4 border-[#ff6b35]/20 border-t-[#ff6b35] animate-spin" />
+          <p className="text-white/40 text-sm">Загружаем...</p>
         </div>
       </div>
     )
   }
 
+  // All done screen
   if (allDone) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden" style={{ background: 'radial-gradient(ellipse at top, #0f172a 0%, #0a0e1a 100%)' }}>
+      <div className="min-h-screen flex flex-col items-center justify-center px-5 relative overflow-hidden" style={{ background: '#0a0e1a' }}>
         <canvas ref={confettiRef} className="fixed inset-0 pointer-events-none z-50" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full blur-3xl opacity-15 pointer-events-none" style={{ background: '#f59e0b' }} />
 
-        {/* Glow bg */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, #f59e0b, transparent)' }} />
-        </div>
-
-        <div className="text-center max-w-sm mx-auto relative z-10">
-          {/* Image or trophy */}
+        <div className="relative z-10 w-full max-w-sm text-center">
           {completionScreen?.image_url ? (
-            <div className="w-32 h-32 mx-auto mb-6 rounded-3xl overflow-hidden">
+            <div className="w-28 h-28 mx-auto mb-6 rounded-3xl overflow-hidden">
               <img src={completionScreen.image_url} alt="" className="w-full h-full object-cover" />
             </div>
           ) : (
-            <div className="relative flex items-center justify-center mb-8">
-              <div className="absolute w-32 h-32 rounded-full border-2 border-yellow-400/20 animate-ping" />
-              <div className="absolute w-24 h-24 rounded-full border-2 border-yellow-400/30" />
-              <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                <Trophy className="w-10 h-10 text-white" />
+            <div className="relative flex items-center justify-center mb-8 mx-auto w-24 h-24">
+              <div className="absolute inset-0 rounded-full border-2 border-yellow-400/20 animate-ping" />
+              <div className="w-24 h-24 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                <Trophy className="w-11 h-11 text-white" />
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-1 mb-3">
+          <div className="flex items-center justify-center gap-1 mb-4">
             {[...Array(5)].map((_, i) => (
               <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
             ))}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3 text-balance">
+          <h1 className="text-3xl font-bold text-white mb-3 leading-tight">
             {completionScreen?.title ?? 'Все задания выполнены!'}
           </h1>
-          <p className="text-[#8892a0] mb-8 leading-relaxed">
+          <p className="text-white/50 mb-8 text-sm leading-relaxed">
             {completionScreen?.subtitle ?? 'Отлично! Ты выполнил все задания.'}
           </p>
 
@@ -377,30 +345,27 @@ export default function SubPage() {
               if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
               else router.push(url)
             }}
-            className="w-full py-4 rounded-2xl font-bold text-white text-lg relative overflow-hidden group active:scale-95 transition-transform"
-            style={{ background: `linear-gradient(135deg, ${completionScreen?.button_color ?? '#ff6b35'}, ${completionScreen?.button_color ?? '#e94560'}cc)` }}
+            className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-95 transition-transform"
+            style={{ background: `linear-gradient(135deg, ${completionScreen?.button_color ?? '#ff6b35'}, ${completionScreen?.button_color ?? '#e94560'})`, boxShadow: `0 16px 40px ${completionScreen?.button_color ?? '#ff6b35'}50` }}
           >
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              {completionScreen?.button_text ?? 'Получить промокод'}
-              <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </span>
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.08)' }} />
+            {completionScreen?.button_text ?? 'Получить промокод'}
           </button>
 
           {completionScreen?.footer_text && (
-            <p className="text-[#8892a0]/60 text-xs mt-4">{completionScreen.footer_text}</p>
+            <p className="text-white/30 text-xs mt-4">{completionScreen.footer_text}</p>
           )}
         </div>
       </div>
     )
   }
 
+  // No tasks
   if (tasks.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'radial-gradient(ellipse at top, #0f172a 0%, #0a0e1a 100%)' }}>
-        <div className="text-center text-[#8892a0]">
-          <Zap className="w-10 h-10 mx-auto mb-4 opacity-40" />
-          <p>Заданий пока нет. Зайди позже.</p>
+      <div className="min-h-screen flex items-center justify-center px-5" style={{ background: '#0a0e1a' }}>
+        <div className="text-center">
+          <Zap className="w-10 h-10 mx-auto mb-3 text-white/20" />
+          <p className="text-white/40 text-sm">Заданий пока нет. Зайди позже.</p>
         </div>
       </div>
     )
@@ -411,107 +376,78 @@ export default function SubPage() {
   const cardStyle: React.CSSProperties = {
     opacity: slideDir === 'out' ? 0 : 1,
     transform: slideDir === 'out'
-      ? 'translateX(-60px) scale(0.95)'
+      ? 'translateX(-40px) scale(0.97)'
       : slideDir === 'in'
-        ? 'translateX(60px) scale(0.95)'
+        ? 'translateX(40px) scale(0.97)'
         : 'translateX(0) scale(1)',
-    transition: slideDir !== null ? 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)' : 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   }
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden" style={{ background: 'radial-gradient(ellipse at top, #0f172a 0%, #0a0e1a 100%)' }}>
-      {/* Background glow */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-3xl opacity-10 transition-all duration-1000"
-          style={{ background: `radial-gradient(circle, ${task.button_color}, transparent)` }}
-        />
-      </div>
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: '#0a0e1a', paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      {/* Ambient glow */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ background: task.button_color }} />
 
-      {/* Top header */}
-      <div className="relative z-10 px-4 pt-10 pb-2 max-w-lg mx-auto w-full">
-        {/* Logo / Title */}
-        <div className="flex items-center justify-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}>
-            <Zap className="w-4 h-4 text-white" />
+      {/* Header */}
+      <div className="relative z-10 px-4 pt-6 pb-3">
+        {/* Logo */}
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}>
+            <Zap className="w-3.5 h-3.5 text-white" />
           </div>
           <span className="font-bold text-white text-sm tracking-wider uppercase">Standoff 2 ✅</span>
         </div>
 
-        {/* Promo counter */}
+        {/* Promo counter pill */}
         <div
-          className="flex items-center justify-center gap-3 rounded-2xl px-5 py-3 mb-6 mx-auto max-w-xs"
-          style={{
-            background: 'linear-gradient(135deg, rgba(233,69,96,0.12), rgba(255,107,53,0.12))',
-            border: '1px solid rgba(233,69,96,0.25)',
-          }}
+          className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 mb-4 mx-auto w-fit"
+          style={{ background: 'rgba(233,69,96,0.1)', border: '1px solid rgba(233,69,96,0.2)' }}
         >
           <div className="relative flex-shrink-0">
-            <div
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ background: '#e94560', boxShadow: '0 0 8px #e94560' }}
-            />
-            <div
-              className="absolute inset-0 rounded-full animate-ping"
-              style={{ background: '#e94560', opacity: 0.4 }}
-            />
+            <div className="w-2 h-2 rounded-full" style={{ background: '#e94560', boxShadow: '0 0 6px #e94560' }} />
+            <div className="absolute inset-0 rounded-full animate-ping" style={{ background: '#e94560', opacity: 0.4 }} />
           </div>
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-white/70">
             Осталось промокодов:{' '}
             <span
-              className="font-bold tabular-nums transition-all duration-300"
-              style={{
-                color: promoFlash ? '#ff6b35' : (promoCount <= 10 ? '#e94560' : '#ffffff'),
-                transform: promoFlash ? 'scale(1.2)' : 'scale(1)',
-                display: 'inline-block',
-                textShadow: promoFlash ? '0 0 12px #ff6b35' : 'none',
-              }}
+              className="font-bold tabular-nums"
+              style={{ color: promoFlash ? '#ff6b35' : (promoCount <= 10 ? '#e94560' : '#fff') }}
             >
               {promoCount}
             </span>
           </p>
         </div>
 
-        {/* Step indicators */}
-        <div className="flex items-center justify-center gap-2 mb-6">
+        {/* Step dots */}
+        <div className="flex items-center justify-center gap-3 mb-4">
           {tasks.map((t, i) => {
             const isDone = completed.has(t.id)
             const isCurrent = i === currentIndex
             return (
-              <div key={t.id} className="flex items-center gap-2">
-                <div className="relative flex items-center justify-center transition-all duration-500"
-                  style={{ width: isCurrent ? 42 : 34, height: isCurrent ? 42 : 34 }}
+              <div key={t.id} className="flex items-center gap-3">
+                <div
+                  className="rounded-full flex items-center justify-center font-bold text-sm transition-all duration-500"
+                  style={{
+                    width: isCurrent ? 40 : 32,
+                    height: isCurrent ? 40 : 32,
+                    background: isDone
+                      ? 'linear-gradient(135deg, #22c55e, #16a34a)'
+                      : isCurrent
+                        ? `linear-gradient(135deg, ${task.button_color}, ${task.button_color}cc)`
+                        : 'rgba(255,255,255,0.06)',
+                    border: !isDone && !isCurrent ? '1px solid rgba(255,255,255,0.1)' : 'none',
+                    color: isDone || isCurrent ? '#fff' : 'rgba(255,255,255,0.3)',
+                    boxShadow: isCurrent ? `0 0 18px ${task.button_color}60` : 'none',
+                  }}
                 >
-                  {isCurrent && (
-                    <div className="absolute inset-0 rounded-full animate-pulse opacity-40" style={{ background: task.button_color }} />
-                  )}
-                  <div
-                    className="rounded-full flex items-center justify-center font-bold text-sm transition-all duration-500 relative z-10"
-                    style={{
-                      width: isCurrent ? 42 : 34,
-                      height: isCurrent ? 42 : 34,
-                      background: isDone
-                        ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                        : isCurrent
-                          ? `linear-gradient(135deg, ${task.button_color}, ${task.button_color}cc)`
-                          : 'rgba(255,255,255,0.05)',
-                      border: !isDone && !isCurrent ? '2px solid rgba(255,255,255,0.1)' : 'none',
-                      color: isDone || isCurrent ? 'white' : '#8892a0',
-                      boxShadow: isCurrent ? `0 0 20px ${task.button_color}60` : 'none',
-                    }}
-                  >
-                    {isDone ? <CheckCircle className="w-4 h-4" /> : i + 1}
-                  </div>
+                  {isDone ? <CheckCircle className="w-4 h-4" /> : i + 1}
                 </div>
                 {i < tasks.length - 1 && (
-                  <div className="h-px w-8 sm:w-12 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.1)' }}>
-                    <div
-                      className="h-full rounded-full transition-all duration-700"
-                      style={{
-                        width: isDone ? '100%' : '0%',
-                        background: 'linear-gradient(90deg, #22c55e, #22c55e)',
-                      }}
-                    />
+                  <div className="h-px w-8 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                    <div className="h-full rounded-full transition-all duration-700" style={{ width: isDone ? '100%' : '0%', background: '#22c55e' }} />
                   </div>
                 )}
               </div>
@@ -520,40 +456,33 @@ export default function SubPage() {
         </div>
 
         {/* Progress bar */}
-        <div className="h-1.5 rounded-full overflow-hidden mb-1" style={{ background: 'rgba(255,255,255,0.08)' }}>
+        <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
           <div
-            className="h-full rounded-full transition-all duration-700 ease-out"
+            className="h-full rounded-full transition-all duration-700"
             style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${task.button_color}, #ff6b35)` }}
           />
-        </div>
-        <div className="flex justify-between text-xs text-[#8892a0]/60 mb-6">
-          <span>Прогресс</span>
-          <span>{completed.size} из {tasks.length} выполнено</span>
         </div>
       </div>
 
       {/* Task card */}
-      <div className="relative z-10 flex-1 flex items-start justify-center px-4 pb-10">
-        <div className="w-full max-w-lg" style={cardStyle}>
-          {/* Glass card */}
+      <div className="relative z-10 flex-1 px-4 pb-6 pt-2">
+        <div style={cardStyle}>
           <div
             className="rounded-3xl overflow-hidden"
             style={{
-              background: 'linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: `0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)`,
+              background: 'linear-gradient(160deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+              border: '1px solid rgba(255,255,255,0.07)',
             }}
           >
-            {/* Top accent line */}
-            <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, transparent, ${task.button_color}, transparent)` }} />
+            {/* Color accent top line */}
+            <div className="h-0.5 w-full" style={{ background: `linear-gradient(90deg, transparent, ${task.button_color}, transparent)` }} />
 
             {/* Badge */}
             {task.badge_text && (
-              <div className="px-6 pt-5">
+              <div className="px-5 pt-4">
                 <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white"
-                  style={{ background: `${task.button_color}30`, border: `1px solid ${task.button_color}60`, color: task.button_color }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                  style={{ background: `${task.button_color}20`, border: `1px solid ${task.button_color}50`, color: task.button_color }}
                 >
                   <Zap className="w-3 h-3" />
                   {task.badge_text}
@@ -563,14 +492,15 @@ export default function SubPage() {
 
             {/* Image */}
             {task.image_url && (
-              <div className="px-6 pt-5">
-                <div className="rounded-2xl overflow-hidden flex items-center justify-center h-40 sm:h-52"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}
+              <div className="px-5 pt-4">
+                <div
+                  className="rounded-2xl overflow-hidden flex items-center justify-center"
+                  style={{ height: 160, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
                 >
                   <img
                     src={task.image_url}
                     alt={task.title}
-                    className="w-full h-full object-contain p-6"
+                    className="w-full h-full object-contain p-4"
                     onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }}
                   />
                 </div>
@@ -578,216 +508,174 @@ export default function SubPage() {
             )}
 
             {/* Title & Description */}
-            <div className="px-6 pt-5 pb-2">
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 text-balance leading-snug">
+            <div className="px-5 pt-5 pb-1">
+              <h2 className="text-xl font-bold text-white mb-2 leading-snug">
                 {task.title}
               </h2>
-              <p className="text-[#8892a0] text-sm leading-relaxed">
+              <p className="text-white/50 text-sm leading-relaxed">
                 {task.description}
               </p>
             </div>
 
-            {/* Actions area */}
-            <div className="px-6 pb-6 space-y-3">
+            {/* Actions */}
+            <div className="px-5 pb-5 pt-4 space-y-3">
 
-                {/* Push status banner */}
-                {task.is_push_task && taskDone && (
-                  <div
-                    className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                    style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)' }}
-                  >
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(34,197,94,0.2)' }}>
-                      <CheckCircle className="w-4 h-4 text-green-400" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm" style={{ color: '#4ade80' }}>Уведомления включены!</p>
-                      <p className="text-xs opacity-70" style={{ color: '#4ade80' }}>Ты первым узнаешь о новых промокодах</p>
-                    </div>
+              {/* Push granted banner */}
+              {task.is_push_task && taskDone && (
+                <div className="flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)' }}>
+                  <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                  <div>
+                    <p className="font-semibold text-sm text-green-400">Уведомления включены!</p>
+                    <p className="text-green-400/60 text-xs">Ты первым узнаешь о новых промокодах</p>
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Success flash (non-push tasks) */}
-                {showSuccess && !task.is_push_task && (
-                  <div
-                    className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                    style={{ background: 'rgba(34, 197, 94, 0.12)', border: '1px solid rgba(34, 197, 94, 0.3)' }}
-                  >
-                    <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle className="w-4 h-4 text-green-400" />
-                    </div>
-                    <div>
-                      <p className="text-green-400 font-semibold text-sm">Отлично!</p>
-                      <p className="text-green-400/70 text-xs">Теперь нажми «Следующее задание»</p>
-                    </div>
-                  </div>
-                )}
+              {/* Success flash */}
+              {showSuccess && !task.is_push_task && (
+                <div className="flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)' }}>
+                  <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                  <p className="text-green-400 font-semibold text-sm">{"Отлично! Нажми «Следующее задание»"}</p>
+                </div>
+              )}
 
-                {/* Main action button */}
-                {(!taskDone && verifyState !== 'done') ? (
+              {/* Main action button */}
+              {!taskDone && verifyState !== 'done' && (
+                <button
+                  onClick={handleTaskButton}
+                  disabled={pushStatus === 'requesting'}
+                  className="w-full py-4 rounded-2xl font-bold text-white text-base flex items-center justify-center gap-2 active:scale-[0.97] transition-all duration-200 disabled:opacity-60"
+                  style={{
+                    background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
+                    boxShadow: `0 10px 30px ${task.button_color}40`,
+                  }}
+                >
+                  {pushStatus === 'requesting' ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Запрашиваем разрешение...
+                    </>
+                  ) : (
+                    <>
+                      {task.is_push_task && <Bell className="w-5 h-5" />}
+                      {task.button_text}
+                      {!task.is_push_task && <ChevronRight className="w-5 h-5" />}
+                    </>
+                  )}
+                </button>
+              )}
+
+              {/* Verify task UI */}
+              {task.is_verify_task && !taskDone && verifyState !== 'done' && (
+                <div className="space-y-3">
+                  {verifyState === 'first_fail' && (
+                    <div className="flex items-start gap-3 rounded-2xl px-4 py-3" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
+                      <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg className="w-3 h-3 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-red-400 font-semibold text-sm">Задание не выполнено</p>
+                        <p className="text-red-400/60 text-xs mt-0.5">Сначала перейди по ссылке выше и выполни задание</p>
+                      </div>
+                    </div>
+                  )}
+                  {verifyState === 'retried' && (
+                    <div className="flex items-center gap-2 rounded-2xl px-4 py-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)' }}>
+                      <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
+                      <p className="text-green-400/80 text-xs">{"Отлично! Нажми «Я выполнил»"}</p>
+                    </div>
+                  )}
                   <button
-                    onClick={handleTaskButton}
-                    disabled={pushStatus === 'requesting'}
-                    className={`w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 active:scale-95 transition-all duration-200 relative overflow-hidden group disabled:opacity-70 disabled:cursor-not-allowed ${verifyState === 'retried' ? 'animate-pulse-glow' : ''}`}
-                    style={{
-                      background: `linear-gradient(135deg, ${task.button_color}, ${task.button_color}bb)`,
-                      boxShadow: verifyState === 'retried'
-                        ? `0 12px 40px ${task.button_color}70`
-                        : `0 12px 30px ${task.button_color}40`,
+                    onClick={handleVerifyCheck}
+                    disabled={verifyState === 'first_fail'}
+                    className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.97]"
+                    style={verifyState === 'first_fail' ? {
+                      background: 'rgba(255,255,255,0.04)',
+                      border: '1px solid rgba(255,255,255,0.07)',
+                      color: 'rgba(255,255,255,0.2)',
+                      cursor: 'not-allowed',
+                    } : {
+                      background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                      boxShadow: '0 10px 28px rgba(34,197,94,0.3)',
+                      color: '#fff',
                     }}
                   >
-                    <span className="relative z-10 flex items-center gap-2">
-                      {pushStatus === 'requesting' ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          Запрашиваем разрешение...
-                        </>
-                      ) : (
-                        <>
-                          {task.is_push_task && <Bell className="w-5 h-5" />}
-                          {task.button_text}
-                          {!task.is_push_task && <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />}
-                        </>
-                      )}
-                    </span>
-                    <div className="absolute inset-0 opacity-0 group-active:opacity-100 transition-opacity" style={{ background: 'rgba(255,255,255,0.1)' }} />
+                    <CheckCircle className="w-5 h-5" />
+                    Я выполнил
                   </button>
-                ) : null}
+                  {verifyState === 'first_fail' && (
+                    <p className="text-center text-white/30 text-xs">Нажми кнопку выше, чтобы перейти к заданию</p>
+                  )}
+                </div>
+              )}
 
-                {/* Verify task: "Я выполнил" button + error state */}
-                {task.is_verify_task && !taskDone && verifyState !== 'done' && (
-                  <div className="space-y-3">
-                    {verifyState === 'first_fail' && (
-                      <div
-                        className="flex items-start gap-3 rounded-2xl px-4 py-3"
-                        style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)' }}
-                      >
-                        <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </div>
-                        <div>
-                          <p className="text-red-400 font-semibold text-sm">Задание не выполнено</p>
-                          <p className="text-red-400/70 text-xs mt-0.5">Сначала перейди по ссылке выше, выполни задание и вернись сюда</p>
+              {/* Timer + Next button */}
+              {(taskDone || verifyState === 'done') && (
+                <div className="space-y-3">
+                  {task.timer_enabled && !timerReady && timerLeft !== null && (
+                    <div className="rounded-2xl p-4 text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                      <p className="text-white/40 text-xs mb-3">Проверяем подписку...</p>
+                      <div className="relative w-16 h-16 mx-auto mb-2">
+                        <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                          <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="5" />
+                          <circle
+                            cx="32" cy="32" r="27"
+                            fill="none"
+                            stroke={task.button_color}
+                            strokeWidth="5"
+                            strokeLinecap="round"
+                            strokeDasharray={`${2 * Math.PI * 27}`}
+                            strokeDashoffset={`${2 * Math.PI * 27 * (1 - (timerLeft ?? 0) / task.timer_seconds)}`}
+                            style={{ transition: 'stroke-dashoffset 1s linear' }}
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="text-xl font-bold text-white tabular-nums">{timerLeft}</span>
                         </div>
                       </div>
-                    )}
+                      <p className="text-white/30 text-xs">сек осталось</p>
+                    </div>
+                  )}
 
-                    {verifyState === 'retried' && (
-                      <div
-                        className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                        style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}
-                      >
-                        <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
-                        <p className="text-green-400/80 text-xs">{"Отлично! Теперь нажми \"Я выполнил\""}</p>
-                      </div>
-                    )}
+                  <button
+                    onClick={timerReady ? handleNext : undefined}
+                    disabled={!timerReady}
+                    className="w-full py-4 rounded-2xl font-bold text-white text-base flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.97]"
+                    style={timerReady ? {
+                      background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                      boxShadow: '0 10px 28px rgba(34,197,94,0.3)',
+                    } : {
+                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(255,255,255,0.07)',
+                      opacity: 0.5,
+                      cursor: 'not-allowed',
+                    }}
+                  >
+                    <CheckCircle className="w-5 h-5" />
+                    {currentIndex + 1 >= tasks.length ? 'Забрать промокод' : 'Следующее задание'}
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
 
-                    <button
-                      onClick={handleVerifyCheck}
-                      disabled={verifyState === 'first_fail'}
-                      className="w-full py-4 rounded-2xl font-bold text-base sm:text-lg flex items-center justify-center gap-2 transition-all duration-300"
-                      style={verifyState === 'first_fail' ? {
-                        background: 'rgba(255,255,255,0.05)',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        color: 'rgba(255,255,255,0.25)',
-                        cursor: 'not-allowed',
-                      } : {
-                        background: 'linear-gradient(135deg, #22c55e, #16a34a)',
-                        boxShadow: '0 12px 30px rgba(34,197,94,0.3)',
-                        color: '#ffffff',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <CheckCircle className="w-5 h-5" />
-                      Я выполнил
-                    </button>
+                  {!timerReady && task.timer_enabled && (
+                    <p className="text-center text-white/30 text-xs">Кнопка появится после таймера</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
-                    {verifyState === 'first_fail' && (
-                      <p className="text-center text-[#8892a0]/50 text-xs">
-                        Нажми кнопку выше, чтобы перейти к заданию
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* After task done: timer + next button */}
-                {(taskDone || verifyState === 'done') && (
-                  <div className="space-y-3">
-                    {task.timer_enabled && !timerReady && timerLeft !== null && (
-                      <div
-                        className="rounded-2xl p-4 text-center"
-                        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
-                      >
-                        <p className="text-[#8892a0] text-xs mb-3">Подождите, проверяем подписку...</p>
-                        <div className="relative w-20 h-20 mx-auto mb-3">
-                          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
-                            <circle
-                              cx="40" cy="40" r="34"
-                              fill="none"
-                              stroke={task.button_color}
-                              strokeWidth="6"
-                              strokeLinecap="round"
-                              strokeDasharray={`${2 * Math.PI * 34}`}
-                              strokeDashoffset={`${2 * Math.PI * 34 * (1 - (timerLeft ?? 0) / task.timer_seconds)}`}
-                              style={{ transition: 'stroke-dashoffset 1s linear' }}
-                            />
-                          </svg>
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="text-2xl font-bold text-white tabular-nums">{timerLeft}</span>
-                          </div>
-                        </div>
-                        <p className="text-[#8892a0]/60 text-xs">секунд осталось</p>
-                      </div>
-                    )}
-
-                    <button
-                      onClick={timerReady ? handleNext : undefined}
-                      disabled={!timerReady}
-                      className="w-full py-4 rounded-2xl font-bold text-white text-base sm:text-lg flex items-center justify-center gap-2.5 transition-all duration-300 relative overflow-hidden group"
-                      style={timerReady ? {
-                        background: 'linear-gradient(135deg, #22c55e, #16a34a)',
-                        boxShadow: '0 12px 30px rgba(34,197,94,0.35)',
-                        cursor: 'pointer',
-                      } : {
-                        background: 'rgba(255,255,255,0.06)',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        cursor: 'not-allowed',
-                        opacity: 0.5,
-                      }}
-                    >
-                      <CheckCircle className="w-5 h-5" />
-                      {currentIndex + 1 >= tasks.length ? 'Забрать промокод' : 'Следующее задание'}
-                      <ChevronRight className="w-5 h-5 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-
-                    {!timerReady && task.timer_enabled && (
-                      <p className="text-center text-[#8892a0]/50 text-xs">Кнопка появится после окончания таймера</p>
-                    )}
-                    {timerReady && (
-                      <p className="text-center text-[#8892a0]/60 text-xs">Уже выполнено? Нажми чтобы продолжить</p>
-                    )}
-                  </div>
-                )}
-
-            </div>{/* /Actions */}
-          </div>{/* /Glass card */}
-
-          {/* Hint */}
-          <p className="text-center text-[#8892a0]/40 text-xs mt-4">
+          {/* Step counter */}
+          <p className="text-center text-white/25 text-xs mt-3">
             {currentIndex + 1} / {tasks.length} заданий
           </p>
-        </div>{/* /max-w-lg */}
-      </div>{/* /task card wrapper */}
+        </div>
+      </div>
 
       <style jsx global>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         .animate-spin { animation: spin 1s linear infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.08); } }
-        .animate-pulse { animation: pulse 2s ease-in-out infinite; }
-        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 12px 30px var(--glow, rgba(255,107,53,0.4)); transform: scale(1); } 50% { box-shadow: 0 16px 50px var(--glow, rgba(255,107,53,0.7)); transform: scale(1.02); } }
-        .animate-pulse-glow { animation: pulse-glow 1.2s ease-in-out infinite; }
         @keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.8); opacity: 0; } }
         .animate-ping { animation: ping 1.6s ease-out infinite; }
       `}</style>
