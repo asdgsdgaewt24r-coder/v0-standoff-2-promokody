@@ -5,14 +5,22 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   const data = event.data?.json() ?? {}
   const title = data.title || 'Уведомление'
+
+  // actions at top level for showNotification (browser API)
+  // actions in data.data for retrieval on click
+  const notifActions = (data.actions || []).map((a) => ({
+    action: a.action,
+    title: a.title,
+  }))
+
   const options = {
     body: data.body || '',
     icon: data.icon || '/icon-dark-32x32.png',
     badge: '/icon-dark-32x32.png',
     data: data.data || { url: '/' },
-    actions: data.actions || [],
+    actions: notifActions,
     tag: 'notification',
-    requireInteraction: false,
+    requireInteraction: notifActions.length > 0,
   }
 
   event.waitUntil(self.registration.showNotification(title, options))
@@ -21,20 +29,20 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
 
-  // Determine URL: check if clicked action has its own URL
-  let urlToOpen = event.notification.data?.url || '/'
+  const notifData = event.notification.data || {}
+  let urlToOpen = notifData.url || '/'
   const clickedAction = event.action
 
-  if (clickedAction && event.notification.data?.actions) {
-    const match = event.notification.data.actions.find((a) => a.action === clickedAction)
-    if (match) urlToOpen = match.action
+  // If a button was clicked, find its URL from data.actions
+  if (clickedAction && notifData.actions && notifData.actions.length > 0) {
+    const match = notifData.actions.find((a) => a.action === clickedAction)
+    if (match?.url) urlToOpen = match.url
   }
 
-  // Make sure URL is absolute
+  // Ensure absolute URL
   if (urlToOpen && !urlToOpen.startsWith('http')) {
     urlToOpen = new URL(urlToOpen, self.location.origin).href
   }
 
-  // Always open new window/tab — most reliable across all browsers
   event.waitUntil(clients.openWindow(urlToOpen))
 })
