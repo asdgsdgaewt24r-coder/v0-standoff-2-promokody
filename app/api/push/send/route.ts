@@ -14,7 +14,7 @@ if (vapidPrivateKey) {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { title, message, body: bodyText, url, action_url, btn1_label, btn1_url, btn2_label, btn2_url } = body
+    const { title, message, body: bodyText, image_url, url, action_url, btn1_label, btn1_url, btn2_label, btn2_url } = body
     const text = message || bodyText
     const targetUrl = url || action_url || null
 
@@ -60,6 +60,7 @@ export async function POST(request: Request) {
             title,
             body: text,
             icon: '/icon-dark-32x32.png',
+            image: image_url || undefined,
             actions,
             data: { url: targetUrl || '/', actions },
           })
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
     await supabase.from('push_notifications').insert([{
       title,
       body: text,
+      image_url: image_url || null,
       action_url: targetUrl || null,
       btn1_label: btn1_label || null,
       btn1_url: btn1_url || null,

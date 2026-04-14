@@ -107,7 +107,13 @@ export default function AnalyticsDashboard() {
     const conversion = visits > 0 ? ((clicks / visits) * 100).toFixed(1) : '0'
     const uniqueVisitors = new Set(data.map(d => d.visitor_id)).size
 
-    return { visits, clicks, conversion, uniqueVisitors }
+    // Active in last 5 minutes
+    const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    const activeNow = new Set(
+      data.filter(d => d.created_at >= fiveMinAgo).map(d => d.visitor_id)
+    ).size
+
+    return { visits, clicks, conversion, uniqueVisitors, activeNow }
   }, [data])
 
   // Device stats
@@ -282,6 +288,13 @@ export default function AnalyticsDashboard() {
             <span className="text-sm">Уникальные</span>
           </div>
           <div className="text-2xl font-bold text-white">{stats.uniqueVisitors.toLocaleString()}</div>
+        </div>
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-sm text-[#8892a0]">Онлайн (5 мин)</span>
+          </div>
+          <div className="text-2xl font-bold text-green-400">{stats.activeNow}</div>
         </div>
       </div>
 
