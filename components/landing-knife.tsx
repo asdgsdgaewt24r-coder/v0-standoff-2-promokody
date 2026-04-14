@@ -1,179 +1,231 @@
 'use client'
 
-import { ArrowRight, Zap, Sparkles, Shield } from 'lucide-react'
+import { useEffect, useState, useRef } from 'react'
+import { ArrowRight, Users } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
+
+const NAMES = [
+  'Алексей К.', 'Данил М.', 'Иван П.', 'Артём С.', 'Никита В.',
+  'Максим Р.', 'Кирилл Д.', 'Егор Т.', 'Влад Н.', 'Антон Ж.',
+  'Саша Б.', 'Дима О.', 'Паша Г.', 'Рома Ш.', 'Тимур А.',
+  'Игорь Л.', 'Коля Ф.', 'Слава У.', 'Женя Х.', 'Лёша Ц.',
+]
+
+const CITIES = [
+  'Москва', 'Казань', 'СПб', 'Екатеринбург', 'Новосибирск',
+  'Краснодар', 'Уфа', 'Самара', 'Ростов', 'Нижний Новгород',
+]
+
+function randomItem<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
+function randomBetween(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
+
+interface FeedItem {
+  id: number
+  name: string
+  city: string
+  ago: string
+}
+
+function generateInitialFeed(): FeedItem[] {
+  return Array.from({ length: 4 }, (_, i) => ({
+    id: i,
+    name: randomItem(NAMES),
+    city: randomItem(CITIES),
+    ago: `${randomBetween(1, 15)} мин назад`,
+  }))
+}
 
 export default function LandingKnife() {
   const { trackClick } = useAnalytics('knife')
+  const [feed, setFeed] = useState<FeedItem[]>(generateInitialFeed)
+  const [counter, setCounter] = useState(randomBetween(74, 89))
+  const [newItem, setNewItem] = useState<number | null>(null)
+  const idRef = useRef(100)
+
+  // Live feed — add new item every 5-10 sec
+  useEffect(() => {
+    const schedule = () => {
+      const delay = randomBetween(5000, 10000)
+      return setTimeout(() => {
+        const id = idRef.current++
+        const item: FeedItem = {
+          id,
+          name: randomItem(NAMES),
+          city: randomItem(CITIES),
+          ago: 'только что',
+        }
+        setFeed(prev => [item, ...prev.slice(0, 3)])
+        setNewItem(id)
+        setCounter(prev => Math.max(prev - 1, 40))
+        setTimeout(() => setNewItem(null), 700)
+        timer = schedule()
+      }, delay)
+    }
+    let timer = schedule()
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
-    <div className="min-h-screen bg-[#0a0e1a] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#090c18] text-white overflow-x-hidden">
       <style>{`
-        @keyframes pulse-glow {
-          0%, 100% { box-shadow: 0 0 20px rgba(249,115,22,0.4); }
-          50% { box-shadow: 0 0 40px rgba(249,115,22,0.8), 0 0 60px rgba(249,115,22,0.3); }
+        @keyframes glow-pulse {
+          0%, 100% { box-shadow: 0 0 24px rgba(249,115,22,0.5); }
+          50% { box-shadow: 0 0 48px rgba(249,115,22,0.9), 0 0 80px rgba(249,115,22,0.2); }
         }
-        @keyframes float-up {
-          0% { opacity: 0; transform: translateY(30px); }
-          100% { opacity: 1; transform: translateY(0); }
+        @keyframes slide-in {
+          0% { opacity: 0; transform: translateY(-12px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes badge-pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.05); }
+        @keyframes counter-tick {
+          0% { transform: translateY(-8px); opacity: 0; }
+          100% { transform: translateY(0); opacity: 1; }
         }
-        .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
-        .float-up { animation: float-up 0.6s ease-out forwards; }
-        .badge-pulse { animation: badge-pulse 2s ease-in-out infinite; }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        .btn-glow { animation: glow-pulse 2s ease-in-out infinite; }
+        .feed-new { animation: slide-in 0.5s ease-out; }
+        .shimmer-text {
+          background: linear-gradient(90deg, #f97316 0%, #fbbf24 40%, #f97316 60%, #ef4444 100%);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmer 3s linear infinite;
+        }
+        .knife-float { animation: float 3s ease-in-out infinite; }
       `}</style>
 
-      {/* Header */}
-      <header className="border-b border-slate-800 bg-[#0a0e1a]/80 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-600 rounded-lg flex items-center justify-center font-bold text-white text-sm">
-              S2
-            </div>
-            <span className="font-bold text-white text-sm sm:text-base">Standoff 2 Коды</span>
+      {/* Sticky top bar */}
+      <div className="sticky top-0 z-50 bg-[#090c18]/90 backdrop-blur-md border-b border-white/5">
+        <div className="flex items-center justify-between px-4 h-12 max-w-lg mx-auto">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-xs font-black">S2</div>
+            <span className="text-sm font-bold tracking-tight">Standoff 2</span>
           </div>
-          <div className="badge-pulse px-3 py-1 bg-red-500/20 border border-red-500/40 rounded-full text-red-400 text-xs font-semibold">
-            Ограничено
+          <div className="flex items-center gap-1.5 bg-red-500/15 border border-red-500/30 rounded-full px-2.5 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+            <span className="text-red-400 text-xs font-semibold">Осталось {counter}</span>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Hero */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-12 sm:pb-20">
-        <div className="text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-orange-500/10 border border-orange-500/20 rounded-full mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-orange-400" />
-            <span className="text-orange-400 font-medium text-xs sm:text-sm">Эксклюзивное предложение</span>
-          </div>
+      <div className="max-w-lg mx-auto px-4 pt-8 pb-4 text-center">
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-balance">
-            Получи
-            {' '}
-            <span className="bg-gradient-to-r from-orange-400 to-red-500 bg-clip-text text-transparent">
-              промокод нож Butterfly "Gambit"
-            </span>
-            {' '}
-            в Standoff&nbsp;2
-          </h1>
-
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 text-pretty">
-            Разблокируй эксклюзивный промокод на боевой нож. Активируй прямо сейчас — коды ограничены.
-          </p>
-
-          <a
-            href="/sub"
-            onClick={() => trackClick()}
-            className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base sm:text-lg transition active:scale-95 w-full sm:w-auto"
-          >
-            Получить промо на нож
-            <ArrowRight className="w-5 h-5" />
-          </a>
-
-          <p className="text-slate-500 text-xs mt-4">
-            {"Нажимая кнопку, вы соглашаетесь с условиями использования"}
-          </p>
+        {/* Knife icon */}
+        <div className="knife-float inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500/20 to-red-600/10 border border-orange-500/20 mb-6 text-4xl">
+          🔪
         </div>
-      </section>
 
-      {/* Stats */}
-      <section className="border-y border-slate-800 bg-[#0d1120]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-          <div className="grid grid-cols-3 gap-4 text-center">
-            {[
-              { value: '10 000+', label: 'Активаций' },
-              { value: '98%', label: 'Довольных' },
-              { value: '60 сек', label: 'До получения' },
-            ].map((s, i) => (
-              <div key={i}>
-                <p className="text-xl sm:text-3xl font-bold text-orange-400">{s.value}</p>
-                <p className="text-slate-400 text-xs sm:text-sm mt-1">{s.label}</p>
-              </div>
-            ))}
-          </div>
+        <h1 className="text-[2rem] font-black leading-tight mb-3 tracking-tight">
+          <span className="shimmer-text">Butterfly "Gambit"</span>
+          <br />
+          <span className="text-white">в Standoff 2</span>
+        </h1>
+
+        <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-xs mx-auto">
+          Получи промокод на легендарный нож. Коды заканчиваются — успей забрать свой.
+        </p>
+
+        <a
+          href="/sub"
+          onClick={() => trackClick()}
+          className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
+        >
+          Получить промокод
+          <ArrowRight className="w-5 h-5" />
+        </a>
+
+        <p className="text-slate-600 text-xs mt-3">
+          Бесплатно · Занимает 1 минуту
+        </p>
+      </div>
+
+      {/* Social counter */}
+      <div className="max-w-lg mx-auto px-4 py-4">
+        <div className="flex items-center justify-center gap-2 bg-white/5 rounded-xl py-3 px-4">
+          <Users className="w-4 h-4 text-orange-400" />
+          <span className="text-sm text-slate-300">
+            <span className="text-white font-bold">1 243</span> человека получили сегодня
+          </span>
         </div>
-      </section>
+      </div>
 
-      {/* Features */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12 text-balance">
-          Почему выбирают нас
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-          {[
-            { icon: Sparkles, title: 'Butterfly "Gambit"', desc: 'Легендарный нож с уникальным дизайном' },
-            { icon: Zap, title: 'Мгновенно', desc: 'Активируй промокод и получи нож в игре' },
-            { icon: Shield, title: 'Проверено', desc: 'Работающие коды от проверенных источников' },
-          ].map((f, i) => (
+      {/* Live feed */}
+      <div className="max-w-lg mx-auto px-4 pb-8">
+        <p className="text-xs text-slate-500 uppercase tracking-widest mb-3 text-center font-semibold">
+          Получают прямо сейчас
+        </p>
+
+        <div className="space-y-2">
+          {feed.map((item) => (
             <div
-              key={i}
-              className="p-5 sm:p-6 bg-[#141828] border border-slate-700/50 rounded-xl hover:border-orange-500/40 transition"
+              key={item.id}
+              className={`flex items-center gap-3 bg-[#111525] border border-white/5 rounded-xl px-4 py-3 ${newItem === item.id ? 'feed-new border-orange-500/30' : ''}`}
             >
-              <div className="w-10 h-10 bg-orange-500/10 border border-orange-500/20 rounded-lg flex items-center justify-center mb-4">
-                <f.icon className="w-5 h-5 text-orange-400" />
+              {/* Avatar */}
+              <div className="w-9 h-9 flex-shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-xs font-bold">
+                {item.name.charAt(0)}
               </div>
-              <h3 className="font-semibold text-white mb-1.5">{f.title}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">{f.desc}</p>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-white truncate">{item.name}</p>
+                <p className="text-xs text-slate-500">{item.city}</p>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <p className="text-xs text-green-400 font-medium">+промокод</p>
+                <p className="text-xs text-slate-600">{item.ago}</p>
+              </div>
             </div>
           ))}
         </div>
-      </section>
+      </div>
 
       {/* Steps */}
-      <section className="bg-[#0d1120] py-12 sm:py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12">
-            Как получить нож
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="max-w-lg mx-auto px-4 pb-8">
+        <p className="text-xs text-slate-500 uppercase tracking-widest mb-4 text-center font-semibold">
+          Как это работает
+        </p>
+        <div className="space-y-3">
           {[
-            { step: '1', title: 'Получи промокод', desc: 'Заполни форму и получи уникальный код' },
-            { step: '2', title: 'Активируй в Standoff 2', desc: 'Введи код в разделе "Промокоды"' },
-            { step: '3', title: 'Butterfly в инвентаре', desc: 'Легендарный нож готов к использованию' },
-          ].map((item, i) => (
-              <div key={i} className="flex sm:flex-col items-start sm:items-center gap-4 sm:text-center">
-                <div className="w-11 h-11 flex-shrink-0 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center text-lg font-extrabold">
-                  {item.step}
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white mb-0.5">{item.title}</h3>
-                  <p className="text-slate-400 text-sm">{item.desc}</p>
-                </div>
+            { n: '1', text: 'Нажми "Получить промокод"' },
+            { n: '2', text: 'Выполни 2 простых задания' },
+            { n: '3', text: 'Получи код и активируй в Standoff 2' },
+          ].map((s) => (
+            <div key={s.n} className="flex items-center gap-4 bg-[#111525] rounded-xl px-4 py-3 border border-white/5">
+              <div className="w-8 h-8 flex-shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-sm font-black">
+                {s.n}
               </div>
-            ))}
-          </div>
+              <p className="text-sm text-slate-200 font-medium">{s.text}</p>
+            </div>
+          ))}
         </div>
-      </section>
+      </div>
 
-      {/* Final CTA */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
-        <div className="bg-gradient-to-r from-orange-500/10 to-red-600/10 border border-orange-500/30 rounded-2xl p-8 sm:p-12 text-center">
-          <h2 className="text-2xl sm:text-4xl font-bold mb-3 text-balance">
-            Получи свой промокод нож сейчас!
-          </h2>
-          <p className="text-slate-300 mb-8 text-sm sm:text-base text-pretty max-w-lg mx-auto">
-            Промокод на Butterfly "Gambit" ограничен. Активируй сейчас и получи легендарный нож.
-          </p>
-          <a
-            href="/sub"
-            onClick={() => trackClick()}
-            className="pulse-glow inline-flex items-center justify-center gap-2 px-7 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold rounded-xl text-base transition active:scale-95 w-full sm:w-auto"
-          >
-            Получить промо на нож
-            <ArrowRight className="w-5 h-5" />
-          </a>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800 py-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center text-slate-500 text-xs sm:text-sm">
-          <p>© 2024 Standoff 2 Коды. Все права защищены.</p>
-          <p className="mt-1">Сайт не является официальным ресурсом Axlebolt.</p>
-        </div>
-      </footer>
+      {/* Bottom CTA */}
+      <div className="max-w-lg mx-auto px-4 pb-10">
+        <a
+          href="/sub"
+          onClick={() => trackClick()}
+          className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
+        >
+          Получить промокод сейчас
+          <ArrowRight className="w-5 h-5" />
+        </a>
+        <p className="text-center text-slate-600 text-xs mt-3">
+          © 2024 · Не является официальным ресурсом Axlebolt
+        </p>
+      </div>
     </div>
   )
 }
