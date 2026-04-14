@@ -153,7 +153,9 @@ export default function PushSender() {
     }
   }
 
-  const canSend = form.title.trim() && form.body.trim() && !sending && !testing
+  const canSend = !!(form.title.trim() && form.body.trim())
+  const isSendDisabled = !canSend || sending || testing
+  const isTestDisabled = !canSend || testing || sending
 
   return (
     <div className="space-y-6">
@@ -363,7 +365,7 @@ export default function PushSender() {
               {/* Test button */}
               <button
                 onClick={handleSendTest}
-                disabled={!canSend || testing}
+                disabled={isTestDisabled}
                 className="flex-shrink-0 px-5 py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
                 style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', color: '#a0aec0' }}
                 title="Отправить тест только на последнее устройство"
@@ -379,9 +381,9 @@ export default function PushSender() {
               {/* Send all button */}
               <button
                 onClick={handleSend}
-                disabled={!canSend}
+                disabled={isSendDisabled}
                 className="flex-1 py-4 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
-                style={{ background: canSend ? 'linear-gradient(135deg, #ff6b35, #e94560)' : 'rgba(255,255,255,0.06)', boxShadow: canSend ? '0 8px 24px rgba(255,107,53,0.35)' : 'none' }}
+                style={{ background: !isSendDisabled ? 'linear-gradient(135deg, #ff6b35, #e94560)' : 'rgba(255,255,255,0.06)', boxShadow: !isSendDisabled ? '0 8px 24px rgba(255,107,53,0.35)' : 'none' }}
               >
                 {sending ? (
                   <><div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Отправка...</>

@@ -62,7 +62,7 @@ export async function POST(request: Request) {
             icon: '/icon-dark-32x32.png',
             image: image_url || undefined,
             actions,
-            data: { url: targetUrl || '/', actions },
+            data: { url: targetUrl, actions },
           })
         )
 
