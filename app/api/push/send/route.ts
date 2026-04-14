@@ -65,6 +65,15 @@ export async function POST(request: Request) {
       }
     }
 
+    // Save to history
+    await supabase.from('push_notifications').insert([{
+      title,
+      body: text,
+      action_url: url || null,
+      recipient_count: sent,
+      status: failed === subscriptions.length ? 'failed' : 'sent',
+    }])
+
     return NextResponse.json({ sent, failed })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
