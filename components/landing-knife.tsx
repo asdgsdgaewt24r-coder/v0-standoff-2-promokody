@@ -72,39 +72,6 @@ export default function LandingKnife() {
 
   return (
     <div className="min-h-screen bg-[#090c18] text-white overflow-x-hidden">
-      <style>{`
-        @keyframes glow-pulse {
-          0%, 100% { box-shadow: 0 0 24px rgba(249,115,22,0.5); }
-          50% { box-shadow: 0 0 48px rgba(249,115,22,0.9), 0 0 80px rgba(249,115,22,0.2); }
-        }
-        @keyframes slide-in {
-          0% { opacity: 0; transform: translateY(-12px) scale(0.97); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes counter-tick {
-          0% { transform: translateY(-8px); opacity: 0; }
-          100% { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes shimmer {
-          0% { background-position: -200% center; }
-          100% { background-position: 200% center; }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-6px); }
-        }
-        .btn-glow { animation: glow-pulse 2s ease-in-out infinite; }
-        .feed-new { animation: slide-in 0.5s ease-out; }
-        .shimmer-text {
-          background: linear-gradient(90deg, #f97316 0%, #fbbf24 40%, #f97316 60%, #ef4444 100%);
-          background-size: 200% auto;
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          animation: shimmer 3s linear infinite;
-        }
-        .knife-float { animation: float 3s ease-in-out infinite; }
-      `}</style>
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-50 bg-[#090c18]/90 backdrop-blur-md border-b border-white/5">

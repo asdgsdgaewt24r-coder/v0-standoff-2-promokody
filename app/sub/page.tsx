@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
@@ -275,10 +275,11 @@ export default function SubPage() {
     }
   }, [])
 
+  const supabase = useMemo(() => createClient(), [])
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const supabase = createClient()
         const [tasksRes, screenRes] = await Promise.all([
           supabase.from('sub_tasks').select('*').eq('is_active', true).order('position', { ascending: true }),
           supabase.from('sub_completion_screen').select('*').limit(1).single(),
@@ -293,7 +294,7 @@ export default function SubPage() {
       }
     }
     fetchData()
-  }, [])
+  }, [supabase])
 
   const startTimer = (seconds: number) => {
     setTimerReady(false)
@@ -425,10 +426,24 @@ export default function SubPage() {
   // Loading
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0a0e1a' }}>
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-full border-4 border-[#ff6b35]/20 border-t-[#ff6b35] animate-spin" />
-          <p className="text-white/40 text-sm">Загружаем...</p>
+      <div className="min-h-screen px-4 pt-6 pb-10" style={{ background: '#0a0e1a' }}>
+        {/* Header skeleton */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-7 w-28 rounded-xl bg-white/5 animate-pulse" />
+          <div className="h-7 w-20 rounded-full bg-white/5 animate-pulse" />
+        </div>
+        {/* Steps skeleton */}
+        <div className="flex items-center justify-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-full bg-white/10 animate-pulse" />
+          <div className="h-1 w-16 bg-white/5 animate-pulse rounded" />
+          <div className="w-10 h-10 rounded-full bg-white/5 animate-pulse" />
+        </div>
+        {/* Card skeleton */}
+        <div className="rounded-2xl p-5 space-y-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <div className="h-5 w-20 rounded-full bg-white/10 animate-pulse" />
+          <div className="h-7 w-3/4 rounded-lg bg-white/10 animate-pulse" />
+          <div className="h-4 w-full rounded bg-white/5 animate-pulse" />
+          <div className="h-14 w-full rounded-2xl bg-[#ff6b35]/20 animate-pulse mt-4" />
         </div>
       </div>
     )
