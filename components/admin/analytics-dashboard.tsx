@@ -28,8 +28,6 @@ interface AnalyticsRecord {
   os: string | null
   country: string | null
   city: string | null
-  referrer: string | null
-  landing_type: 'promo' | 'knife' | null
   created_at: string
 }
 
@@ -72,10 +70,9 @@ export default function AnalyticsDashboard() {
   const loadAnalytics = async () => {
     setLoading(true)
     try {
-      // Select only needed fields — no referrer/user_agent bloat
       let query = supabase
         .from('analytics')
-        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, device_type, browser, os, country, city, landing_type, created_at')
+        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, device_type, browser, os, country, city, created_at')
         .order('created_at', { ascending: false })
 
       const now = new Date()
