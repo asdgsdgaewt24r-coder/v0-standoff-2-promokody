@@ -51,29 +51,8 @@ export async function POST(request: Request) {
         void vapidPublicKey
 
         sent++
-
-        await supabase
-          .from('notification_delivery')
-          .insert([
-            {
-              push_subscription_id: sub.id,
-              title,
-              message,
-              status: 'sent',
-            },
-          ])
       } catch {
         failed++
-        await supabase
-          .from('notification_delivery')
-          .insert([
-            {
-              push_subscription_id: sub.id,
-              title,
-              message,
-              status: 'failed',
-            },
-          ])
       }
     }
 
