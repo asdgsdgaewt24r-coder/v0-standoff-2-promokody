@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
 import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
+import ReviewsEditor from '@/components/admin/reviews-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews'
 
 interface Analytics {
   event_type: string
@@ -368,6 +369,7 @@ export default function AdminPage() {
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
+            { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Settings },
@@ -402,6 +404,13 @@ export default function AdminPage() {
             <div className="border-t border-[#2a3f5f] pt-10">
               <CompletionScreenEditor />
             </div>
+          </div>
+        )}
+
+        {/* Reviews Tab */}
+        {activeTab === 'reviews' && (
+          <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+            <ReviewsEditor />
           </div>
         )}
 

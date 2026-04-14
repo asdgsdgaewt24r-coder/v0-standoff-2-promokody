@@ -106,6 +106,135 @@ function useConfetti(active: boolean) {
   return canvasRef
 }
 
+interface Review {
+  id: number
+  username: string
+  rating: number
+  text: string
+}
+
+function CompletionScreen({
+  completionScreen,
+  confettiRef,
+  router,
+}: {
+  completionScreen: CompletionScreen | null
+  confettiRef: React.RefObject<HTMLCanvasElement>
+  router: ReturnType<typeof useRouter>
+}) {
+  const [reviews, setReviews] = useState<Review[]>([])
+  const btnColor = completionScreen?.button_color ?? '#ff6b35'
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase
+      .from('reviews')
+      .select('id, username, rating, text')
+      .eq('is_visible', true)
+      .order('created_at', { ascending: false })
+      .limit(10)
+      .then(({ data }) => { if (data) setReviews(data) })
+  }, [])
+
+  return (
+    <div className="min-h-screen flex flex-col relative overflow-hidden" style={{ background: '#0a0e1a', paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <canvas ref={confettiRef} className="fixed inset-0 pointer-events-none z-50" />
+
+      {/* Glow background */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none" style={{ background: '#f59e0b' }} />
+      <div className="absolute bottom-0 right-0 w-60 h-60 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ background: btnColor }} />
+
+      <div className="relative z-10 flex flex-col px-5 pt-10 pb-8 flex-1">
+
+        {/* Header badge */}
+        <div className="flex items-center justify-center mb-6">
+          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold" style={{ background: 'rgba(34,197,94,0.15)', border: '1px solid rgba(34,197,94,0.3)', color: '#22c55e' }}>
+            <CheckCircle className="w-3.5 h-3.5" />
+            ВСЕ ЗАДАНИЯ ВЫПОЛНЕНЫ
+          </div>
+        </div>
+
+        {/* Game screenshot */}
+        <div className="w-full rounded-2xl overflow-hidden mb-5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+          <img
+            src={completionScreen?.image_url ?? '/gold-promo.png'}
+            alt="Промокод активирован +5000 Gold"
+            className="w-full object-cover"
+          />
+        </div>
+
+        {/* Stars */}
+        <div className="flex items-center justify-center gap-1 mb-3">
+          {[...Array(5)].map((_, i) => (
+            <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
+          ))}
+        </div>
+
+        {/* Title */}
+        <h1 className="text-center text-2xl font-extrabold text-white mb-2 leading-tight">
+          {completionScreen?.title ?? '5000 ГОЛДЫ ДЛЯ ТЕБЯ!'}
+        </h1>
+        <p className="text-center text-white/50 text-sm mb-6 leading-relaxed">
+          {completionScreen?.subtitle ?? 'Заработай 5.000G за 10 рублей. Сервис проверен — работает без проблем!'}
+        </p>
+
+        {/* CTA Button */}
+        <button
+          onClick={() => {
+            const url = completionScreen?.button_url ?? '/go'
+            if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
+            else router.push(url)
+          }}
+          className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-[0.97] transition-transform mb-2"
+          style={{ background: `linear-gradient(135deg, ${btnColor}, ${btnColor}cc)`, boxShadow: `0 16px 40px ${btnColor}50` }}
+        >
+          {completionScreen?.button_text ?? 'Получить 5000 голды'}
+        </button>
+
+        {completionScreen?.footer_text ? (
+          <p className="text-center text-white/25 text-xs">{completionScreen.footer_text}</p>
+        ) : (
+          <p className="text-center text-white/25 text-xs">Предложение действительно 24 часа</p>
+        )}
+
+        {/* Reviews */}
+        {reviews.length > 0 && (
+          <div className="mt-8">
+            <p className="text-white/40 text-xs font-semibold uppercase tracking-wider text-center mb-4">Отзывы получивших</p>
+            <div className="space-y-3">
+              {reviews.map(review => (
+                <div
+                  key={review.id}
+                  className="rounded-2xl px-4 py-3 flex items-start gap-3"
+                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}
+                >
+                  <div
+                    className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm"
+                    style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}
+                  >
+                    {review.username.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-white text-sm font-semibold truncate">{review.username}</span>
+                      <div className="flex gap-0.5 flex-shrink-0">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`w-3 h-3 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-white/10'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-white/50 text-xs leading-relaxed">{review.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function SubPage() {
   const router = useRouter()
   const [tasks, setTasks] = useState<SubTask[]>([])
@@ -308,54 +437,11 @@ export default function SubPage() {
   // All done screen
   if (allDone) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-5 relative overflow-hidden" style={{ background: '#0a0e1a' }}>
-        <canvas ref={confettiRef} className="fixed inset-0 pointer-events-none z-50" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full blur-3xl opacity-15 pointer-events-none" style={{ background: '#f59e0b' }} />
-
-        <div className="relative z-10 w-full max-w-sm text-center">
-          {completionScreen?.image_url ? (
-            <div className="w-28 h-28 mx-auto mb-6 rounded-3xl overflow-hidden">
-              <img src={completionScreen.image_url} alt="" className="w-full h-full object-cover" />
-            </div>
-          ) : (
-            <div className="relative flex items-center justify-center mb-8 mx-auto w-24 h-24">
-              <div className="absolute inset-0 rounded-full border-2 border-yellow-400/20 animate-ping" />
-              <div className="w-24 h-24 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                <Trophy className="w-11 h-11 text-white" />
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center justify-center gap-1 mb-4">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-            ))}
-          </div>
-
-          <h1 className="text-3xl font-bold text-white mb-3 leading-tight">
-            {completionScreen?.title ?? 'Все задания выполнены!'}
-          </h1>
-          <p className="text-white/50 mb-8 text-sm leading-relaxed">
-            {completionScreen?.subtitle ?? 'Отлично! Ты выполнил все задания.'}
-          </p>
-
-          <button
-            onClick={() => {
-              const url = completionScreen?.button_url ?? '/go'
-              if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
-              else router.push(url)
-            }}
-            className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-95 transition-transform"
-            style={{ background: `linear-gradient(135deg, ${completionScreen?.button_color ?? '#ff6b35'}, ${completionScreen?.button_color ?? '#e94560'})`, boxShadow: `0 16px 40px ${completionScreen?.button_color ?? '#ff6b35'}50` }}
-          >
-            {completionScreen?.button_text ?? 'Получить промокод'}
-          </button>
-
-          {completionScreen?.footer_text && (
-            <p className="text-white/30 text-xs mt-4">{completionScreen.footer_text}</p>
-          )}
-        </div>
-      </div>
+      <CompletionScreen
+        completionScreen={completionScreen}
+        confettiRef={confettiRef}
+        router={router}
+      />
     )
   }
 
