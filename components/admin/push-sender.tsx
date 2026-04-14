@@ -119,7 +119,41 @@ export default function PushSender() {
     }
   }
 
-  const canSend = form.title.trim() && form.body.trim() && !sending
+  const [testing, setTesting] = useState(false)
+
+  const handleSendTest = async () => {
+    if (!form.title.trim() || !form.body.trim()) return
+    setTesting(true)
+    setResult(null)
+    try {
+      const res = await fetch('/api/push/send-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: form.title,
+          body: form.body,
+          image_url: form.image_url || null,
+          action_url: form.action_url || null,
+          btn1_label: form.btn1_label || null,
+          btn1_url: form.btn1_url || null,
+          btn2_label: showBtn2 && form.btn2_label ? form.btn2_label : null,
+          btn2_url: showBtn2 && form.btn2_url ? form.btn2_url : null,
+        }),
+      })
+      const json = await res.json()
+      if (res.ok) {
+        setResult({ ok: true, message: 'Тест отправлен — проверь своё устройство' })
+      } else {
+        setResult({ ok: false, message: json.error ?? 'Ошибка теста' })
+      }
+    } catch {
+      setResult({ ok: false, message: 'Сетевая ошибка' })
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  const canSend = form.title.trim() && form.body.trim() && !sending && !testing
 
   return (
     <div className="space-y-6">
@@ -324,19 +358,38 @@ export default function PushSender() {
               </div>
             )}
 
-            {/* Send button */}
-            <button
-              onClick={handleSend}
-              disabled={!canSend}
-              className="w-full py-4 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
-              style={{ background: canSend ? 'linear-gradient(135deg, #ff6b35, #e94560)' : 'rgba(255,255,255,0.06)', boxShadow: canSend ? '0 8px 24px rgba(255,107,53,0.35)' : 'none' }}
-            >
-              {sending ? (
-                <><div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Отправка...</>
-              ) : (
-                <><Send className="w-4 h-4" /> Отправить {subCount > 0 ? `${subCount} подписчикам` : 'всем'}</>
-              )}
-            </button>
+            {/* Buttons */}
+            <div className="flex gap-3">
+              {/* Test button */}
+              <button
+                onClick={handleSendTest}
+                disabled={!canSend || testing}
+                className="flex-shrink-0 px-5 py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+                style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', color: '#a0aec0' }}
+                title="Отправить тест только на последнее устройство"
+              >
+                {testing ? (
+                  <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                ) : (
+                  <Bell className="w-4 h-4" />
+                )}
+                Тест
+              </button>
+
+              {/* Send all button */}
+              <button
+                onClick={handleSend}
+                disabled={!canSend}
+                className="flex-1 py-4 rounded-2xl font-bold text-white text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+                style={{ background: canSend ? 'linear-gradient(135deg, #ff6b35, #e94560)' : 'rgba(255,255,255,0.06)', boxShadow: canSend ? '0 8px 24px rgba(255,107,53,0.35)' : 'none' }}
+              >
+                {sending ? (
+                  <><div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Отправка...</>
+                ) : (
+                  <><Send className="w-4 h-4" /> Отправить {subCount > 0 ? `${subCount} подписчикам` : 'всем'}</>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
