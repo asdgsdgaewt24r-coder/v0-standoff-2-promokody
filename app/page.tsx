@@ -1,11 +1,12 @@
 import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
+import LandingKnife2 from '@/components/landing-knife2'
 import { createClient } from '@/lib/supabase/server'
 
 export const revalidate = 30 // re-fetch from Supabase at most every 30s
 
 export default async function Home() {
-  let landing: 'promo' | 'knife' = 'promo'
+  let landing: 'promo' | 'knife' | 'knife2' = 'promo'
 
   try {
     const supabase = await createClient()
@@ -19,5 +20,7 @@ export default async function Home() {
     // fallback to 'promo'
   }
 
-  return landing === 'knife' ? <LandingKnife /> : <LandingPromo />
+  if (landing === 'knife') return <LandingKnife />
+  if (landing === 'knife2') return <LandingKnife2 />
+  return <LandingPromo />
 }

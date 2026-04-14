@@ -51,7 +51,7 @@ export default function AdminPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
-  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife'>('promo')
+  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife' | 'knife2'>('promo')
   const [loading, setLoading] = useState(false)
   const [notificationForm, setNotificationForm] = useState({
     title: '',
@@ -259,7 +259,7 @@ export default function AdminPage() {
         .eq('id', 1)
 
       if (error) throw error
-      alert('Настройки сохранены!')
+      alert('Настройки сох��анены!')
     } catch (error) {
       console.error('[v0] Error updating settings:', error)
       alert('Ошибка сохранения настроек')
@@ -471,6 +471,26 @@ export default function AdminPage() {
                   <div>
                     <div className="font-bold">Премиум нож</div>
                     <div className="text-sm text-[#8892a0]">Темный геймерский лендинг</div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('knife2')}
+                style={{
+                  borderColor: activeLanding === 'knife2' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'knife2' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded border-2" style={{
+                    borderColor: activeLanding === 'knife2' ? '#ff6b35' : '#2a3f5f',
+                    backgroundColor: activeLanding === 'knife2' ? '#ff6b35' : 'transparent'
+                  }} />
+                  <div>
+                    <div className="font-bold">Премиум нож 2 (клон)</div>
+                    <div className="text-sm text-[#8892a0]">Копия лендинга с ножом</div>
                   </div>
                 </div>
               </div>
