@@ -197,7 +197,6 @@ export default function AdminPage() {
   }
 
   const sendNotification = async () => {
-    const supabase = createClient()
     if (!notificationForm.title || !notificationForm.body) {
       alert('Пожалуйста, заполните все поля')
       return
@@ -205,31 +204,18 @@ export default function AdminPage() {
 
     setLoading(true)
     try {
-      const { data: subscriptions } = await supabase
-        .from('push_subscriptions')
-        .select('*')
-
-      if (!subscriptions || subscriptions.length === 0) {
-        alert('Подписчики не найдены')
-        setLoading(false)
-        return
-      }
-
-      const { data: notification, error: notifError } = await supabase
-        .from('push_notifications')
-        .insert({
+      const res = await fetch('/api/push/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           title: notificationForm.title,
           body: notificationForm.body,
-          icon: notificationForm.icon,
-          recipient_count: subscriptions.length,
-        })
-        .select()
-        .single()
-
-      if (notifError) throw notifError
-
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error)
       setNotificationForm({ title: '', body: '', icon: '' })
-      alert(`Уведомление отправлено ${subscriptions.length} подписчикам!`)
+      alert(`Отправлено ${json.sent} из ${json.total} подписчиков`)
       loadDashboardData()
     } catch {
       alert('Ошибка отправки уведомления')
@@ -239,7 +225,6 @@ export default function AdminPage() {
   }
 
   const updateSettings = async () => {
-    const supabase = createClient()
     setLoading(true)
     try {
       const { error } = await supabase
@@ -451,7 +436,7 @@ export default function AdminPage() {
                     backgroundColor: activeLanding === 'promo' ? '#ff6b35' : 'transparent'
                   }} />
                   <div>
-                    <div className="font-bold">Промокоды (Яндекс Директ)</div>
+                    <div className="font-bold">Промокоды (Янд��кс Директ)</div>
                     <div className="text-sm text-[#8892a0]">Белый лендинг для рекламы</div>
                   </div>
                 </div>
