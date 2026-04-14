@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
 import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 import ReviewsEditor from '@/components/admin/reviews-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion'
 
 interface Analytics {
   event_type: string
@@ -369,6 +369,7 @@ export default function AdminPage() {
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
+            { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
@@ -398,14 +399,10 @@ export default function AdminPage() {
         {activeTab === 'analytics' && <AnalyticsDashboard />}
 
         {/* Tasks Tab */}
-        {activeTab === 'tasks' && (
-          <div className="space-y-12">
-            <TasksEditor />
-            <div className="border-t border-[#2a3f5f] pt-10">
-              <CompletionScreenEditor />
-            </div>
-          </div>
-        )}
+        {activeTab === 'tasks' && <TasksEditor />}
+
+        {/* Completion Screen Tab */}
+        {activeTab === 'completion' && <CompletionScreenEditor />}
 
         {/* Reviews Tab */}
         {activeTab === 'reviews' && (
