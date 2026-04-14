@@ -111,7 +111,7 @@ export default function PushSender() {
       } else {
         setResult({ ok: false, message: json.error ?? 'Ошибка отправки' })
       }
-    } catch (err) {
+    } catch {
       setResult({ ok: false, message: 'Сетевая ошибка. Попробуй ещё раз.' })
     } finally {
       setSending(false)
