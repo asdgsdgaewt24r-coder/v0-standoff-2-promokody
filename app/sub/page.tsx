@@ -22,7 +22,7 @@ interface SubTask {
   is_verify_task: boolean
 }
 
-interface CompletionScreen {
+interface CompletionScreenData {
   title: string
   subtitle: string
   button_text: string
@@ -118,7 +118,7 @@ function CompletionScreen({
   confettiRef,
   router,
 }: {
-  completionScreen: CompletionScreen | null
+  completionScreen: CompletionScreenData | null
   confettiRef: React.RefObject<HTMLCanvasElement>
   router: ReturnType<typeof useRouter>
 }) {
@@ -253,7 +253,7 @@ export default function SubPage() {
   const promoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle')
   const [verifyState, setVerifyState] = useState<null | 'first_fail' | 'retried' | 'done'>(null)
-  const [completionScreen, setCompletionScreen] = useState<CompletionScreen | null>(null)
+  const [completionScreen, setCompletionScreen] = useState<CompletionScreenData | null>(null)
   const confettiRef = useConfetti(allDone)
 
   useEffect(() => {
