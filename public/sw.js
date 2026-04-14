@@ -30,13 +30,23 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close()
 
   const notifData = event.notification.data || {}
-  let urlToOpen = notifData.url || '/'
   const clickedAction = event.action
 
-  // If a button was clicked, find its URL from data.actions
-  if (clickedAction && notifData.actions && notifData.actions.length > 0) {
-    const match = notifData.actions.find((a) => a.action === clickedAction)
-    if (match?.url) urlToOpen = match.url
+  // Determine URL to open
+  let urlToOpen = self.location.origin
+
+  if (clickedAction) {
+    // Button clicked — find URL from data.actions array
+    const actions = notifData.actions || []
+    const match = actions.find((a) => a.action === clickedAction)
+    if (match && match.url) {
+      urlToOpen = match.url
+    } else {
+      urlToOpen = notifData.url || self.location.origin
+    }
+  } else {
+    // Main notification body clicked
+    urlToOpen = notifData.url || self.location.origin
   }
 
   // Ensure absolute URL
@@ -44,5 +54,16 @@ self.addEventListener('notificationclick', (event) => {
     urlToOpen = new URL(urlToOpen, self.location.origin).href
   }
 
-  event.waitUntil(clients.openWindow(urlToOpen))
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      // If page already open — focus it
+      for (const client of clientList) {
+        if (client.url === urlToOpen && 'focus' in client) {
+          return client.focus()
+        }
+      }
+      // Otherwise open new tab
+      return clients.openWindow(urlToOpen)
+    })
+  )
 })
