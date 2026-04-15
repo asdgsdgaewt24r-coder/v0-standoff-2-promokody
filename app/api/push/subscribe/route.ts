@@ -14,6 +14,13 @@ export async function POST(request: Request) {
 
     const supabase = await createClient()
 
+    // Delete any old subscriptions with the same p256dh key (same browser, different domain/endpoint)
+    await supabase
+      .from('push_subscriptions')
+      .delete()
+      .eq('p256dh', subscription.keys.p256dh)
+      .neq('endpoint', subscription.endpoint)
+
     // Upsert by endpoint to prevent duplicates
     const { error } = await supabase
       .from('push_subscriptions')
