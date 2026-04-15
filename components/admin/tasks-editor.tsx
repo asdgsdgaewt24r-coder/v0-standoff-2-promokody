@@ -207,8 +207,16 @@ function TaskCard({
                 value={task.button_url}
                 onChange={(e) => onUpdate(task.id, 'button_url', e.target.value)}
                 className="w-full px-3 py-2.5 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white text-sm placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35] transition-colors"
-                placeholder="https://t.me/..."
+                placeholder="https://t.me/link1 | https://t.me/link2 | https://t.me/link3"
               />
+              <p className="text-[10px] text-[#8892a0]/60 mt-1.5">
+                Для рандомизации разделяй ссылки через <span className="text-[#ff6b35] font-mono font-bold">|</span> — при каждом нажатии будет открываться случайная ссылка.
+              </p>
+              {task.button_url.includes('|') && (
+                <div className="mt-2 px-3 py-2 rounded-lg text-xs" style={{ background: 'rgba(255,107,53,0.08)', border: '1px solid rgba(255,107,53,0.2)', color: '#ff6b35' }}>
+                  Рандомизация активна — {task.button_url.split('|').filter(u => u.trim()).length} ссылок
+                </div>
+              )}
             </div>
 
             {/* Button Color */}

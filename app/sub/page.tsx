@@ -378,13 +378,20 @@ export default function SubPage() {
     }
   }
 
+  const pickUrl = (raw: string): string => {
+    const urls = raw.split('|').map(u => u.trim()).filter(Boolean)
+    if (urls.length === 0) return raw
+    return urls[Math.floor(Math.random() * urls.length)]
+  }
+
   const handleTaskButton = () => {
     const task = tasks[currentIndex]
     if (task.is_push_task) {
       handlePushTask()
       return
     }
-    window.open(task.button_url, '_blank', 'noopener,noreferrer')
+    const url = pickUrl(task.button_url)
+    window.open(url, '_blank', 'noopener,noreferrer')
     if (task.is_verify_task) {
       if (verifyState === 'first_fail') setVerifyState('retried')
       return
