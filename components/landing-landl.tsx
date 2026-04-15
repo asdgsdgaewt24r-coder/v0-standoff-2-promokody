@@ -16,11 +16,11 @@ export default function LandingLandl() {
       <header className="border-b border-[#1e1e1e] bg-[#0d0d0d]/95 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm" style={{ background: 'linear-gradient(135deg, #f5a623, #e8870a)' }}>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm" style={{ background: 'linear-gradient(135deg, #f5a623, #e8870a)' }}>
               S2
             </div>
             <div>
-              <span className="text-sm sm:text-base font-semibold text-white">Standoff 2 Hub</span>
+              <span className="text-sm sm:text-base font-semibold text-white">SO2 Top</span>
               <p className="text-xs text-[#666] hidden sm:block leading-none">Игровой портал</p>
             </div>
           </div>
@@ -252,10 +252,10 @@ export default function LandingLandl() {
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-[#0d0d0d] text-sm" style={{ background: 'linear-gradient(135deg, #f5a623, #e8870a)' }}>
                   S2
                 </div>
-                <span className="font-semibold text-white text-sm">Standoff 2 Hub</span>
+                <span className="font-semibold text-white text-sm">SO2 Top</span>
               </div>
               <p className="text-xs leading-relaxed">
-                Информационный портал для игроков Standoff 2. Не является официальным ресурсом Axlebolt.
+                Информационный портал для игроков Standoff 2. Не является ��фициальным ресурсом Axlebolt.
               </p>
             </div>
 
@@ -293,7 +293,7 @@ export default function LandingLandl() {
           </div>
 
           <div className="border-t border-[#1a1a1a] pt-6 text-center text-xs">
-            <p>© 2024 Standoff 2 Hub. Все права защищены.</p>
+            <p>© 2024 SO2 Top. Все права защищены.</p>
             <p className="mt-1 text-[#3a3a3a]">
               Standoff 2 — торговая марка Axlebolt. Сайт не связан с Axlebolt.
             </p>
