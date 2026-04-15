@@ -42,10 +42,16 @@ function generateInitialFeed(): FeedItem[] {
 
 export default function LandingKnife() {
   const { trackClick } = useAnalytics('knife')
-  const [feed, setFeed] = useState<FeedItem[]>(generateInitialFeed)
-  const [counter, setCounter] = useState(randomBetween(74, 89))
+  const [feed, setFeed] = useState<FeedItem[]>([])
+  const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
   const idRef = useRef(100)
+
+  // Init random values only on client to avoid hydration mismatch
+  useEffect(() => {
+    setFeed(generateInitialFeed())
+    setCounter(randomBetween(74, 89))
+  }, [])
 
   // Live feed — add new item every 5-10 sec
   useEffect(() => {
