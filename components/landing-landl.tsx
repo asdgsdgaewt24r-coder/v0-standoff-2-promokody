@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Crosshair, Swords, Users, TrendingUp, Bell, ChevronRight, Star, Zap, Shield, MapPin, Mail } from 'lucide-react'
+import { Crosshair, Swords, Users, TrendingUp, Bell, ChevronRight, Zap, Shield, MapPin, Mail } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
 export default function LandingLandl() {
@@ -175,37 +175,6 @@ export default function LandingLandl() {
                   </div>
                   <p className="text-[#666] text-xs leading-relaxed">{f.desc}</p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section className="py-10 sm:py-14 border-t" style={{ borderColor: '#1a1a1a' }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <h2 className="text-xl sm:text-2xl font-black text-center uppercase tracking-widest mb-8">Отзывы игроков</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            {[
-              { name: 'Арсений', text: 'Гайды по тактике реально работают. Поднялся с золота до алмаза за месяц.', stars: 5 },
-              { name: 'Виктория', text: 'Всегда знаю о новых ивентах и успеваю фармить награды. Очень полезный ресурс.', stars: 5 },
-              { name: 'Дмитрий', text: 'Разборы оружия — огонь. Сменил стиль игры после их советов по снайперкам.', stars: 5 },
-            ].map((r, i) => (
-              <div key={i} className="p-4 rounded-xl border" style={{ background: '#111', borderColor: '#1a1a1a' }}>
-                <div className="flex items-center gap-2.5 mb-3">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0" style={{ background: '#1a0a0a', color: '#e63946', border: '1px solid #2d0a0e' }}>
-                    {r.name[0].toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-bold text-white text-xs truncate">{r.name}</p>
-                    <div className="flex gap-0.5 mt-0.5">
-                      {[...Array(r.stars)].map((_, j) => (
-                        <Star key={j} className="w-2.5 h-2.5 fill-current" style={{ color: '#e63946' }} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[#777] text-xs leading-relaxed">{r.text}</p>
               </div>
             ))}
           </div>
