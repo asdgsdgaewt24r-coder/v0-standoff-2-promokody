@@ -134,7 +134,7 @@ export default function LandingLandl() {
             {[
               { val: '38K+', label: 'Участников', icon: Users },
               { val: '1 200+', label: 'Материалов', icon: Swords },
-              { val: '4.9', label: 'Рейтинг', icon: Star },
+              { val: '4.9', label: 'Рейтинг', icon: TrendingUp },
               { val: '24/7', label: 'Обновления', icon: Zap },
             ].map(({ val, label, icon: Icon }, i) => (
               <div key={i} className="flex flex-col items-center gap-1">
