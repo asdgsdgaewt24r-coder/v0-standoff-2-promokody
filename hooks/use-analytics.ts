@@ -4,7 +4,7 @@ import { useEffect, useRef, useCallback } from 'react'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'
-  landing_type?: 'promo' | 'knife'
+  landing_type?: 'promo' | 'knife' | 'knife2' | 'landl'
 }
 
 // Get or create session ID
@@ -44,7 +44,7 @@ function getUTMParams(): Record<string, string | null> {
   }
 }
 
-export function useAnalytics(landingType: 'promo' | 'knife') {
+export function useAnalytics(landingType: 'promo' | 'knife' | 'knife2' | 'landl') {
   const tracked = useRef(false)
 
   const trackEvent = useCallback(async (data: AnalyticsData) => {
