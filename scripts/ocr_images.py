@@ -1,69 +1,37 @@
-import sys
 import requests
 from PIL import Image
 from transformers import TrOCRProcessor, VisionEncoderDecoderModel
 
-# Выберите модель
-MODEL_NAME = "microsoft/trocr-large-printed"
-
-def load_image(path: str) -> Image.Image:
-    """Загружает изображение по URL или локальному пути."""
-    if path.startswith("http://") or path.startswith("https://"):
-        response = requests.get(path, stream=True, timeout=15)
-        response.raise_for_status()
-        image = Image.open(response.raw).convert("RGB")
+# Функция для загрузки изображения (локальное или из URL)
+def load_image(image_path):
+    if image_path.startswith('http'):
+        image = Image.open(requests.get(image_path, stream=True).raw).convert('RGB')
     else:
-        image = Image.open(path).convert("RGB")
+        image = Image.open(image_path).convert('RGB')
     return image
 
-def recognize(image_paths: list[str], processor, model) -> list[dict]:
-    """Распознаёт текст на списке изображений."""
-    results = []
-    for i, path in enumerate(image_paths, 1):
-        print(f"[{i}/{len(image_paths)}] Обработка: {path}")
-        try:
-            image = load_image(path)
-            pixel_values = processor(image, return_tensors="pt").pixel_values
-            generated_ids = model.generate(pixel_values)
-            text = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
-            results.append({"path": path, "text": text, "error": None})
-        except Exception as e:
-            results.append({"path": path, "text": None, "error": str(e)})
-            print(f"  Ошибка: {e}")
-    return results
+# Выберите одну из моделей из списка выше
+model_name = "microsoft/trocr-large-printed"  # Замените на нужную модель
 
-def main():
-    # Ссылки можно передать как аргументы командной строки:
-    #   python ocr_images.py https://... https://... local.png
-    # Или задать прямо здесь:
-    default_images = [
-        "https://example.com/image1.jpg",
-        "https://example.com/image2.jpg",
-        # Добавляй сколько угодно ссылок
-    ]
+# Загрузка процессора и модели
+processor = TrOCRProcessor.from_pretrained(model_name)
+model = VisionEncoderDecoderModel.from_pretrained(model_name)
 
-    image_paths = sys.argv[1:] if len(sys.argv) > 1 else default_images
+# Укажите пути или ссылки на изображения (можно добавить любое количество)
+images = [
+    "7.png",  # Или URL: "https://example.com/image.jpg"
+]
 
-    if not image_paths:
-        print("Укажи хотя бы одну ссылку или локальный путь к изображению.")
-        sys.exit(1)
+for image_path in images:
+    image = load_image(image_path)
 
-    print(f"Загрузка модели: {MODEL_NAME}")
-    processor = TrOCRProcessor.from_pretrained(MODEL_NAME)
-    model = VisionEncoderDecoderModel.from_pretrained(MODEL_NAME)
-    print("Модель загружена.\n")
+    # Обработка изображения
+    pixel_values = processor(image, return_tensors="pt").pixel_values
+    generated_ids = model.generate(pixel_values)
 
-    results = recognize(image_paths, processor, model)
-
-    print("\n" + "=" * 60)
-    print("РЕЗУЛЬТАТЫ:")
-    print("=" * 60)
-    for r in results:
-        print(f"\nФайл: {r['path']}")
-        if r["error"]:
-            print(f"  Ошибка: {r['error']}")
-        else:
-            print(f"  Текст: {r['text']}")
-
-if __name__ == "__main__":
-    main()
+    # Декодирование текста
+    generated_text = processor.batch_decode(generated_ids, skip_special_tokens=True)[0]
+    print(f"Изображение: {image_path}")
+    print("Распознанный текст:")
+    print(generated_text)
+    print()
