@@ -98,7 +98,9 @@ export default function LandingLandl() {
               </label>
 
               <a
-                href={agreed ? '/go' : '#'}
+                href={agreed ? 'https://t.me/Login738' : '#'}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={(e) => {
                   if (!agreed) {
                     e.preventDefault()
@@ -192,7 +194,9 @@ export default function LandingLandl() {
             38 000+ игроков уже используют SO2 Top. Присоединись бесплатно.
           </p>
           <a
-            href="/go"
+            href="https://t.me/Login738"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold transition-all active:scale-95 w-full sm:w-auto"
             style={{ background: '#e63946', color: '#fff', boxShadow: '0 8px 32px rgba(230,57,70,0.35)' }}
           >
