@@ -1,170 +1,213 @@
-'use client'
-
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Shield } from 'lucide-react'
 
-export default function PrivacyPolicy() {
-  return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <Link 
-          href="/"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-8"
-        >
-          <ArrowLeft size={20} />
-          Вернуться на главную
-        </Link>
+export const metadata = {
+  title: 'Политика конфиденциальности — SO2 Top',
+  description: 'Политика конфиденциальности информационного портала SO2 Top',
+}
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">
-          Политика конфиденциальности
-        </h1>
-
-        <div className="prose prose-gray max-w-none space-y-6 text-gray-700">
-          <p className="text-sm text-gray-500">
-            Дата последнего обновления: {new Date().toLocaleDateString('ru-RU')}
+const sections = [
+  {
+    title: '1. Общие положения',
+    content: (
+      <>
+        <p>
+          Настоящая Политика конфиденциальности (далее — «Политика») распространяется на все сведения,
+          которые портал SO2 Top (<a href="https://ghrso2sa.org" className="hover:underline" style={{ color: '#e63946' }}>ghrso2sa.org</a>) получает
+          от посетителей в ходе использования ресурса. Продолжая работу с сайтом, вы выражаете согласие
+          с положениями настоящей Политики в полном объёме.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: '2. Категории собираемых сведений',
+    content: (
+      <>
+        <p className="mb-3">В рамках работы платформы могут фиксироваться следующие данные:</p>
+        <ul className="space-y-2 pl-4">
+          {[
+            'Технические параметры: IP-адрес, версия браузера, тип операционной системы, источник перехода.',
+            'Поведенческая активность: посещаемые разделы, длительность сессии, взаимодействие с элементами.',
+            'Файлы cookies: временные данные, хранящиеся в браузере для обеспечения корректной работы сервиса.',
+            'Контактные реквизиты: адрес электронной почты, если пользователь обращался самостоятельно.',
+          ].map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#e63946' }} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+  },
+  {
+    title: '3. Назначение обработки данных',
+    content: (
+      <>
+        <p className="mb-3">Полученные сведения задействованы исключительно в следующих целях:</p>
+        <ul className="space-y-2 pl-4">
+          {[
+            'Поддержание стабильности и защищённости платформы.',
+            'Мониторинг посещаемости и совершенствование материалов.',
+            'Обработка запросов и обращений пользователей.',
+            'Выполнение требований действующего законодательства.',
+          ].map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#e63946' }} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+  },
+  {
+    title: '4. Передача сведений третьим сторонам',
+    content: (
+      <p>
+        Персональные данные не реализуются и не передаются сторонним организациям, за исключением
+        ситуаций, предусмотренных законодательством, либо в случаях технической необходимости
+        (например, облачная инфраструктура). Все привлекаемые подрядчики обязаны соблюдать режим
+        конфиденциальности в полном объёме.
+      </p>
+    ),
+  },
+  {
+    title: '5. Использование cookies',
+    content: (
+      <p>
+        Сайт применяет cookies для сохранения настроек интерфейса и сбора статистики. Пользователь
+        вправе деактивировать cookies через параметры браузера — однако это может ограничить
+        доступность отдельных функций ресурса.
+      </p>
+    ),
+  },
+  {
+    title: '6. Права пользователей',
+    content: (
+      <>
+        <p className="mb-3">Каждый пользователь вправе:</p>
+        <ul className="space-y-2 pl-4">
+          {[
+            'Запросить перечень хранящихся данных о себе.',
+            'Добиться исправления либо полного удаления своих данных.',
+            'Отозвать ранее выданное согласие на обработку данных.',
+            'Направить жалобу в уполномоченный контролирующий орган.',
+          ].map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: '#e63946' }} />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+  },
+  {
+    title: '7. Защита данных',
+    content: (
+      <p>
+        Для обеспечения сохранности информации применяется комплекс технических и организационных мер:
+        защищённое HTTPS-соединение, разграничение прав доступа к серверам, периодический аудит
+        системы безопасности. Вместе с тем ни один интернет-сервис не может гарантировать
+        абсолютную защиту от всех угроз.
+      </p>
+    ),
+  },
+  {
+    title: '8. Актуализация Политики',
+    content: (
+      <p>
+        Администрация оставляет за собой право корректировать положения настоящей Политики.
+        Действующая редакция всегда размещена на этой странице с указанием даты последнего
+        пересмотра.
+      </p>
+    ),
+  },
+  {
+    title: '9. Контактные данные',
+    content: (
+      <>
+        <p className="mb-3">По вопросам, связанным с обработкой персональных данных, обращайтесь:</p>
+        <div className="p-4 rounded-xl border space-y-2" style={{ background: '#111', borderColor: '#1f1f1f' }}>
+          <p><span className="text-[#555]">Email:</span>{' '}
+            <a href="mailto:privacy@ghrso2sa.org" className="hover:underline" style={{ color: '#e63946' }}>privacy@ghrso2sa.org</a>
           </p>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">1. Общие положения</h2>
-            <p>
-              Настоящая Политика конфиденциальности (далее — Политика) определяет порядок обработки 
-              и защиты персональных данных пользователей сайта standoff-2-promokody.vercel.app 
-              (далее — Сайт).
-            </p>
-            <p>
-              Используя Сайт, вы соглашаетесь с условиями настоящей Политики. Если вы не согласны 
-              с условиями Политики, пожалуйста, не используйте Сайт.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">2. Какие данные мы собираем</h2>
-            <p>Мы можем собирать следующие категории данных:</p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li>
-                <strong>Технические данные:</strong> IP-адрес, тип браузера, операционная система, 
-                разрешение экрана, информация об устройстве.
-              </li>
-              <li>
-                <strong>Данные об использовании:</strong> страницы, которые вы посещаете, время 
-                посещения, источник перехода.
-              </li>
-              <li>
-                <strong>Cookies и аналогичные технологии:</strong> для улучшения работы Сайта и 
-                анализа его использования.
-              </li>
-            </ul>
-            <p className="mt-4">
-              <strong>Мы НЕ собираем:</strong> имена, адреса электронной почты, номера телефонов 
-              или другие персональные данные, позволяющие идентифицировать вас лично, если вы 
-              сами их не предоставите.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">3. Цели обработки данных</h2>
-            <p>Собранные данные используются для:</p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li>Обеспечения функционирования Сайта</li>
-              <li>Анализа посещаемости и улучшения качества контента</li>
-              <li>Предотвращения мошенничества и обеспечения безопасности</li>
-              <li>Соблюдения требований законодательства</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">4. Передача данных третьим лицам</h2>
-            <p>
-              Мы не продаём и не передаём ваши персональные данные третьим лицам, за исключением 
-              следующих случаев:
-            </p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li>С вашего явного согласия</li>
-              <li>По требованию законодательства РФ</li>
-              <li>
-                Для использования сервисов аналитики (Яндекс.Метрика, Google Analytics) — 
-                в обезличенном виде
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">5. Cookies</h2>
-            <p>
-              Сайт использует файлы cookies для корректной работы и сбора статистики. 
-              Вы можете отключить cookies в настройках браузера, однако это может повлиять 
-              на функциональность Сайта.
-            </p>
-            <p>Мы используем следующие типы cookies:</p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li><strong>Необходимые:</strong> для базовой работы Сайта</li>
-              <li><strong>Аналитические:</strong> для сбора статистики посещаемости</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">6. Безопасность данных</h2>
-            <p>
-              Мы принимаем необходимые технические и организационные меры для защиты ваших данных 
-              от несанкционированного доступа, изменения, раскрытия или уничтожения.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">7. Ваши права</h2>
-            <p>В соответствии с законодательством РФ вы имеете право:</p>
-            <ul className="list-disc pl-6 space-y-2">
-              <li>Получить информацию об обработке ваших персональных данных</li>
-              <li>Требовать уточнения, блокирования или уничтожения данных</li>
-              <li>Отозвать согласие на обработку персональных данных</li>
-            </ul>
-            <p className="mt-4">
-              Для реализации своих прав вы можете связаться с нами по электронной почте: {' '}
-              <a href="mailto:support@standoff2codes.ru" className="text-blue-600 hover:underline">
-                support@standoff2codes.ru
-              </a>
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">8. Изменения в Политике</h2>
-            <p>
-              Мы оставляем за собой право вносить изменения в настоящую Политику. Актуальная версия 
-              всегда доступна на данной странице. Рекомендуем периодически проверять Политику на 
-              наличие обновлений.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-4">9. Контактная информация</h2>
-            <p>По всем вопросам, связанным с обработкой персональных данных:</p>
-            <ul className="list-none space-y-2 mt-4">
-              <li>
-                <strong>Email:</strong>{' '}
-                <a href="mailto:support@standoff2codes.ru" className="text-blue-600 hover:underline">
-                  support@standoff2codes.ru
-                </a>
-              </li>
-              <li>
-                <strong>Telegram:</strong>{' '}
-                <a href="https://t.me/standoff2codes" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                  @standoff2codes
-                </a>
-              </li>
-            </ul>
-          </section>
+          <p><span className="text-[#555]">Сайт:</span>{' '}
+            <a href="https://ghrso2sa.org" className="hover:underline" style={{ color: '#e63946' }}>ghrso2sa.org</a>
+          </p>
         </div>
+      </>
+    ),
+  },
+]
 
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <Link 
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            Вернуться на главную
+export default function PrivacyPage() {
+  return (
+    <div className="min-h-screen text-white" style={{ background: '#0a0a0a', fontFamily: 'system-ui, sans-serif' }}>
+
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b" style={{ background: 'rgba(10,10,10,0.97)', borderColor: '#1f1f1f', backdropFilter: 'blur(8px)' }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-[10px]" style={{ background: '#e63946', color: '#fff' }}>
+              SO2
+            </div>
+            <span className="font-bold text-white text-sm">SO2 Top</span>
+          </Link>
+          <Link href="/" className="flex items-center gap-1.5 text-xs text-[#555] hover:text-white transition-colors">
+            <ArrowLeft className="w-3.5 h-3.5" />
+            На главную
           </Link>
         </div>
-      </div>
+      </header>
+
+      {/* Content */}
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+
+        <div className="mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-5 border" style={{ background: 'rgba(230,57,70,0.1)', borderColor: 'rgba(230,57,70,0.3)', color: '#e63946' }}>
+            <Shield className="w-3 h-3" />
+            Правовой документ
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-black uppercase tracking-tight mb-3 text-balance">
+            Политика конфиденциальности
+          </h1>
+          <p className="text-[#555] text-sm">Последнее обновление: 1 января 2025 года</p>
+        </div>
+
+        <div className="space-y-8 text-sm text-[#888] leading-relaxed">
+          {sections.map((s, i) => (
+            <section key={i} className="border-b pb-8" style={{ borderColor: '#141414' }}>
+              <h2 className="text-white font-bold text-sm mb-4 uppercase tracking-widest" style={{ color: '#ccc' }}>{s.title}</h2>
+              {s.content}
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-10">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all active:scale-95"
+            style={{ background: '#e63946', color: '#fff' }}
+          >
+            <ArrowLeft className="w-4 h-4" />
+            На главную
+          </Link>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t py-6 mt-4" style={{ background: '#080808', borderColor: '#141414' }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#333]">
+          <p>© 2025 SO2 Top. Все права защищены.</p>
+          <div className="flex gap-4">
+            <Link href="/privacy" className="transition-colors" style={{ color: '#e63946' }}>Конфиденциальность</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Условия использования</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

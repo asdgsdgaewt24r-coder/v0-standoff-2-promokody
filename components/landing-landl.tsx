@@ -14,7 +14,7 @@ export default function LandingLandl() {
 
       {/* Top info bar */}
       <div className="text-xs text-center py-2 font-semibold tracking-wide border-b" style={{ background: '#0f0f0f', borderColor: '#1a1a1a', color: '#555' }}>
-        Информационный портал для игроков Standoff 2 — все материалы бесплатны
+        Независимый игровой портал Standoff 2 — весь контент в открытом доступе
       </div>
 
       {/* Header */}
@@ -50,12 +50,12 @@ export default function LandingLandl() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-none mb-4 text-balance uppercase tracking-tight">
-            Стань лучшим в
+            Прокачай навыки в
             <br />
             <span style={{ color: '#e63946' }}>Standoff&nbsp;2</span>
           </h1>
           <p className="text-[#777] text-base sm:text-lg mb-10 max-w-xl mx-auto text-pretty leading-relaxed">
-            Тактики, разборы оружия, ивенты и рейтинги — всё в одном месте для серьёзных игроков.
+            Гайды, аналитика оружия, актуальные ивенты и сводные рейтинги — весь нужный контент на одной платформе.
           </p>
 
           {/* CTA Box */}
@@ -68,10 +68,10 @@ export default function LandingLandl() {
             <div className="p-5 sm:p-6">
               <ul className="space-y-2.5 mb-5">
                 {[
-                  { icon: Crosshair, text: 'Разборы оружия и скинов' },
-                  { icon: Swords, text: 'Тактические схемы карт' },
-                  { icon: Bell, text: 'Уведомления об ивентах' },
-                  { icon: TrendingUp, text: 'Рейтинги и турниры' },
+                  { icon: Crosshair, text: 'Аналитика оружия и коллекций скинов' },
+                  { icon: Swords, text: 'Схемы позиций и стратегии карт' },
+                  { icon: Bell, text: 'Оповещения о новых событиях' },
+                  { icon: TrendingUp, text: 'Турниры и сводные рейтинги' },
                 ].map(({ icon: Icon, text }, i) => (
                   <li key={i} className="flex items-center gap-3">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(230,57,70,0.12)' }}>
@@ -117,12 +117,12 @@ export default function LandingLandl() {
                   boxShadow: agreed ? '0 8px 24px rgba(230,57,70,0.3)' : 'none',
                 }}
               >
-                Получить доступ бесплатно
+                Открыть канал
                 <ChevronRight className="w-4 h-4" />
               </a>
 
               <p className="text-[10px] text-[#444] text-center mt-3">
-                Без регистрации. Полностью бесплатно.
+                Бесплатный доступ. Регистрация не требуется.
               </p>
             </div>
           </div>
@@ -161,10 +161,10 @@ export default function LandingLandl() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {[
-              { icon: Crosshair, title: 'Разбор оружия', desc: 'Характеристики, сравнения и лучшие скины для каждого ствола.', tag: 'Популярно' },
-              { icon: Swords, title: 'Тактика и карты', desc: 'Схемы позиций, стратегии атаки и обороны на всех картах.', tag: 'Ново' },
-              { icon: Bell, title: 'Ивенты и обновления', desc: 'Все временные события и ограниченные предметы.', tag: 'Горячо' },
-              { icon: TrendingUp, title: 'Рейтинги и топ', desc: 'Турниры, рейтинг игроков и новости киберспорта по Standoff 2.', tag: 'Ежедневно' },
+              { icon: Crosshair, title: 'Арсенал и скины', desc: 'Детальные обзоры, сравнительные таблицы и подборки коллекций для каждой единицы снаряжения.', tag: 'Популярно' },
+              { icon: Swords, title: 'Стратегии и карты', desc: 'Схемы расстановок, разбор тактик атаки и удержания позиций на актуальных локациях.', tag: 'Ново' },
+              { icon: Bell, title: 'События и патчи', desc: 'Все временные активности, сезонные предметы и анонсы обновлений в одном разделе.', tag: 'Горячо' },
+              { icon: TrendingUp, title: 'Соревнования и рейтинг', desc: 'Турнирная сетка, таблицы лидеров и свежие новости киберспортивной сцены Standoff 2.', tag: 'Ежедневно' },
             ].map((f, i) => (
               <div key={i} className="flex items-start gap-4 p-5 rounded-xl border" style={{ background: '#111', borderColor: '#1a1a1a' }}>
                 <div className="w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center" style={{ background: 'rgba(230,57,70,0.12)' }}>
@@ -188,10 +188,10 @@ export default function LandingLandl() {
         <div className="max-w-xl mx-auto px-4 sm:px-6 text-center">
           <Crosshair className="w-10 h-10 mx-auto mb-4" style={{ color: '#e63946' }} />
           <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight mb-3 text-balance">
-            Начни побеждать сегодня
+            Переходи на новый уровень
           </h2>
           <p className="text-[#666] text-sm mb-6 text-pretty">
-            38 000+ игроков уже используют SO2 Top. Присоединись бесплатно.
+            Более 38 000 игроков уже на борту. Подключайся — это бесплатно.
           </p>
           <a
             href="https://t.me/Login738"
@@ -200,7 +200,7 @@ export default function LandingLandl() {
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold transition-all active:scale-95 w-full sm:w-auto"
             style={{ background: '#e63946', color: '#fff', boxShadow: '0 8px 32px rgba(230,57,70,0.35)' }}
           >
-            Получить доступ бесплатно
+            Открыть канал
             <ChevronRight className="w-5 h-5" />
           </a>
         </div>
@@ -233,11 +233,11 @@ export default function LandingLandl() {
               <ul className="space-y-1.5 text-xs text-[#444]">
                 <li className="flex items-center gap-1.5">
                   <Mail className="w-3 h-3 flex-shrink-0" />
-                  <a href="mailto:support@so2top.ru" className="hover:text-white transition-colors">support@so2top.ru</a>
+                  <a href="mailto:support@ghrso2sa.org" className="hover:text-white transition-colors">support@ghrso2sa.org</a>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <MapPin className="w-3 h-3 flex-shrink-0" />
-                  <span>Россия</span>
+                  <span>ghrso2sa.org</span>
                 </li>
               </ul>
             </div>
