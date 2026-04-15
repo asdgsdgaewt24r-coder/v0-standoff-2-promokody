@@ -52,7 +52,7 @@ export default function AdminPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
-  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife' | 'knife2'>('promo')
+  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife' | 'knife2' | 'landl'>('promo')
   const [loading, setLoading] = useState(false)
   const [notificationForm, setNotificationForm] = useState({
     title: '',
@@ -478,6 +478,26 @@ export default function AdminPage() {
                   <div>
                     <div className="font-bold">Премиум нож 2 (клон)</div>
                     <div className="text-sm text-[#8892a0]">Копия лендинга с ножом</div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('landl')}
+                style={{
+                  borderColor: activeLanding === 'landl' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'landl' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded border-2" style={{
+                    borderColor: activeLanding === 'landl' ? '#ff6b35' : '#2a3f5f',
+                    backgroundColor: activeLanding === 'landl' ? '#ff6b35' : 'transparent'
+                  }} />
+                  <div>
+                    <div className="font-bold">Landl</div>
+                    <div className="text-sm text-[#8892a0]">Тёмный лендинг Standoff 2 Hub</div>
                   </div>
                 </div>
               </div>
