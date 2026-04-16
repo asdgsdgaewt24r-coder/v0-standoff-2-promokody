@@ -51,12 +51,13 @@ function generateInitialFeed(): FeedItem[] {
 }
 
 export default function LandingKnifeDirect() {
-  const { trackClick } = useAnalytics('knife111')
+  useAnalytics('knife111')
   const [feed, setFeed] = useState<FeedItem[]>([])
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
   const [promoCode, setPromoCode] = useState<string>('')
   const idRef = useRef(100)
+  const clickedRef = useRef(false)
 
   // Init random values only on client to avoid hydration mismatch
   useEffect(() => {
@@ -79,14 +80,16 @@ export default function LandingKnifeDirect() {
     }
   }, [])
 
-  const handleCopy = () => {
-    // Fire-and-forget click tracking, works even across the upcoming navigation
+  // Fire click event exactly once — regardless of how many times user taps.
+  // The native <a> below handles navigation, so we don't need window.location.
+  const handleRevealClick = () => {
+    if (clickedRef.current) return
+    clickedRef.current = true
     try {
       const payload = JSON.stringify({ event_type: 'click', landing_type: 'knife111' })
       if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
         navigator.sendBeacon('/api/analytics', new Blob([payload], { type: 'application/json' }))
       } else {
-        // Best-effort async track; keepalive lets the request survive the redirect
         fetch('/api/analytics', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -95,8 +98,6 @@ export default function LandingKnifeDirect() {
         }).catch(() => {})
       }
     } catch {}
-    trackClick()
-    window.location.href = '/sub'
   }
 
   // Live feed — add new item every 5-10 sec
@@ -215,17 +216,22 @@ export default function LandingKnifeDirect() {
               )}
             </div>
 
-            {/* Reveal button */}
-            <button
-              type="button"
-              onClick={handleCopy}
-              disabled={!promoCode}
+            {/* Reveal button — native <a> guarantees one navigation, click dedup via ref */}
+            <a
+              href="/sub"
+              onClick={handleRevealClick}
               aria-label="Посмотреть промокод"
-              className="btn-glow w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-all disabled:opacity-50"
-              style={{ background: 'linear-gradient(90deg, #f97316, #dc2626)' }}
+              aria-disabled={!promoCode}
+              tabIndex={promoCode ? 0 : -1}
+              className="btn-glow w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-all select-none"
+              style={{
+                background: 'linear-gradient(90deg, #f97316, #dc2626)',
+                pointerEvents: promoCode ? 'auto' : 'none',
+                opacity: promoCode ? 1 : 0.5,
+              }}
             >
               ПОСМОТРЕТЬ ПРОМОКОД 👀
-            </button>
+            </a>
 
             <p className="text-center text-slate-500 text-xs mt-3">
               Активируй код в игре Standoff 2
