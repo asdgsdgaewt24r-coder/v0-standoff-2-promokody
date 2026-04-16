@@ -10,12 +10,17 @@ export async function GET() {
   }
 }
 
+const ALLOWED_SETTINGS = new Set(['redirect_url', 'active_landing'])
+
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json()
-    const keys = Object.keys(body)
+    const keys = Object.keys(body).filter((k) => ALLOWED_SETTINGS.has(k))
+    if (keys.length === 0) {
+      return NextResponse.json({ error: 'No valid fields' }, { status: 400 })
+    }
     const fields = keys.map((k, i) => `${k} = $${i + 1}`).join(', ')
-    const values = [...Object.values(body)]
+    const values = keys.map((k) => body[k])
     await pool.query(`UPDATE site_settings SET ${fields} WHERE id = 1`, values)
     return NextResponse.json({ success: true })
   } catch {

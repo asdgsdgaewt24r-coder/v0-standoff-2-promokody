@@ -1,10 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+}
+
+export const runtime = 'nodejs'
 import { writeFile, mkdir } from 'fs/promises'
 import { join } from 'path'
 import { existsSync } from 'fs'
+import pool from '@/lib/db'
 
 export async function POST(request: NextRequest) {
   try {
+    // Auth check — only admin can upload
+    const token = request.cookies.get('admin_session')?.value
+    if (!token) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    const { rows } = await pool.query(
+      `SELECT id FROM admin_sessions WHERE token = $1 AND expires_at > NOW() LIMIT 1`,
+      [token]
+    )
+    if (!rows.length) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const formData = await request.formData()
     const file = formData.get('file') as File
 
