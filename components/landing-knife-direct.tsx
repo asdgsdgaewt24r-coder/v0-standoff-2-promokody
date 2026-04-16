@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
-import { Users, Copy, Check } from 'lucide-react'
+import { Users, Copy } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
 const PROMO_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -56,7 +56,6 @@ export default function LandingKnifeDirect() {
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
   const [promoCode, setPromoCode] = useState<string>('')
-  const [copied, setCopied] = useState(false)
   const idRef = useRef(100)
 
   // Init random values only on client to avoid hydration mismatch
@@ -80,27 +79,8 @@ export default function LandingKnifeDirect() {
     }
   }, [])
 
-  const handleCopy = async () => {
-    if (!promoCode) {
-      window.location.href = '/sub'
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(promoCode)
-    } catch {
-      // Fallback for older browsers
-      const ta = document.createElement('textarea')
-      ta.value = promoCode
-      document.body.appendChild(ta)
-      ta.select()
-      document.execCommand('copy')
-      document.body.removeChild(ta)
-    }
-    setCopied(true)
-    // Redirect to /sub after showing "Copied" state briefly
-    setTimeout(() => {
-      window.location.href = '/sub'
-    }, 600)
+  const handleCopy = () => {
+    window.location.href = '/sub'
   }
 
   // Live feed — add new item every 5-10 sec
@@ -226,23 +206,10 @@ export default function LandingKnifeDirect() {
               disabled={!promoCode}
               aria-label="Скопировать промокод"
               className="btn-glow w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-all disabled:opacity-50"
-              style={{
-                background: copied
-                  ? 'linear-gradient(90deg, #16a34a, #22c55e)'
-                  : 'linear-gradient(90deg, #f97316, #dc2626)',
-              }}
+              style={{ background: 'linear-gradient(90deg, #f97316, #dc2626)' }}
             >
-              {copied ? (
-                <>
-                  <Check className="w-5 h-5" />
-                  Скопировано!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-5 h-5" />
-                  Скопировать промокод
-                </>
-              )}
+              <Copy className="w-5 h-5" />
+              Скопировать промокод
             </button>
 
             <p className="text-center text-slate-500 text-xs mt-3">
