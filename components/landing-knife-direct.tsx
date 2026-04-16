@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
-import { Users, Copy } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
 const PROMO_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -194,22 +194,21 @@ export default function LandingKnifeDirect() {
               </p>
               {promoCode && (
                 <p className="text-[10px] text-orange-300/70 mt-2 tracking-wider uppercase">
-                  Последние символы скрыты — нажми «Скопировать»
+                  Последние символы скрыты — нажми «Посмотреть»
                 </p>
               )}
             </div>
 
-            {/* Copy button */}
+            {/* Reveal button */}
             <button
               type="button"
               onClick={handleCopy}
               disabled={!promoCode}
-              aria-label="Скопировать промокод"
+              aria-label="Посмотреть промокод"
               className="btn-glow w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-all disabled:opacity-50"
               style={{ background: 'linear-gradient(90deg, #f97316, #dc2626)' }}
             >
-              <Copy className="w-5 h-5" />
-              Скопировать промокод
+              ПОСМОТРЕТЬ ПРОМОКОД 👀
             </button>
 
             <p className="text-center text-slate-500 text-xs mt-3">
