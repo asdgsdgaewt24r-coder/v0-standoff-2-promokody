@@ -27,13 +27,6 @@ interface SubTask {
   is_verify_task: boolean
 }
 
-const IMAGE_POSITIONS = [
-  { label: 'Сверху', value: 'top' },
-  { label: 'По центру', value: 'center' },
-  { label: 'Снизу', value: 'bottom' },
-  { label: 'Слева', value: 'left' },
-  { label: 'Справа', value: 'right' },
-]
 
 const IMAGE_FITS = [
   { label: 'Заполнить', value: 'cover', desc: 'Обрезает края, заполняет область' },
@@ -195,127 +188,215 @@ function TaskCard({
                 <Image className="w-3.5 h-3.5" /> Картинка задания
               </label>
 
-              {/* Upload area */}
+              {/* Hidden file input — always mounted so ref is stable */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f) }}
+              />
+
               {!task.image_url ? (
+                /* ── Drop zone ── */
                 <div
                   onDrop={handleDrop}
                   onDragOver={(e) => e.preventDefault()}
                   onClick={() => fileInputRef.current?.click()}
-                  className="relative flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed border-[#2a3f5f] hover:border-[#ff6b35] transition-colors cursor-pointer"
-                  style={{ background: 'rgba(15,52,96,0.3)' }}
+                  className="flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all group"
+                  style={{ background: 'rgba(15,52,96,0.25)', borderColor: 'rgba(42,63,95,1)' }}
+                  onMouseEnter={e => (e.currentTarget.style.borderColor = '#ff6b35')}
+                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(42,63,95,1)')}
                 >
                   {uploading ? (
-                    <div className="w-6 h-6 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
+                    <>
+                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(255,107,53,0.15)' }}>
+                        <div className="w-5 h-5 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
+                      </div>
+                      <p className="text-sm text-[#8892a0]">Загружаем...</p>
+                    </>
                   ) : (
-                    <Upload className="w-6 h-6 text-[#8892a0]" />
+                    <>
+                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center transition-all" style={{ background: 'rgba(255,107,53,0.1)' }}>
+                        <Upload className="w-5 h-5 text-[#ff6b35]" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-medium text-white/70">Нажми или перетащи фото</p>
+                        <p className="text-xs text-[#8892a0]/60 mt-0.5">JPEG, PNG, WebP, GIF — макс. 10 МБ</p>
+                      </div>
+                    </>
                   )}
-                  <p className="text-sm text-[#8892a0]">
-                    {uploading ? 'Загрузка...' : 'Нажми или перетащи фото'}
-                  </p>
-                  <p className="text-xs text-[#8892a0]/60">JPEG, PNG, WebP, GIF — макс. 10 МБ</p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f) }}
-                  />
                 </div>
               ) : (
-                <div className="rounded-xl overflow-hidden border border-[#2a3f5f]" style={{ background: '#0f1929' }}>
-                  {/* Preview */}
-                  <div className="relative w-full h-40 overflow-hidden">
-                    <img
-                      src={task.image_url}
-                      alt="preview"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
-                        objectPosition: task.image_position || 'center',
-                        transform: `scale(${(task.image_scale || 100) / 100})`,
-                        transformOrigin: task.image_position || 'center',
-                      }}
-                    />
-                    <button
-                      onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center hover:bg-red-500/80 transition-colors"
-                    >
-                      <X className="w-3.5 h-3.5 text-white" />
-                    </button>
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs transition-colors"
-                    >
-                      <Upload className="w-3 h-3" /> Заменить
-                    </button>
-                  </div>
+                /* ── Editor + Preview ── */
+                <div className="space-y-4">
 
-                  {/* Image controls */}
-                  <div className="p-3 space-y-3">
-                    {/* Scale */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="flex items-center gap-1.5 text-xs text-[#8892a0]">
-                          <ZoomIn className="w-3.5 h-3.5" /> Масштаб
-                        </label>
-                        <span className="text-xs font-mono text-[#ff6b35]">{task.image_scale || 100}%</span>
+                  {/* Two-column: controls left, preview right */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                    {/* Controls */}
+                    <div className="space-y-4 p-4 rounded-2xl" style={{ background: 'rgba(15,52,96,0.35)', border: '1px solid rgba(42,63,95,0.8)' }}>
+
+                      {/* Scale slider */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Масштаб</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sm font-bold tabular-nums" style={{ color: '#ff6b35' }}>{task.image_scale || 100}</span>
+                            <span className="text-xs text-[#8892a0]">%</span>
+                          </div>
+                        </div>
+                        <div className="relative">
+                          <input
+                            type="range" min={50} max={200} step={1}
+                            value={task.image_scale || 100}
+                            onChange={(e) => onUpdate(task.id, 'image_scale', Number(e.target.value))}
+                            className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                            style={{ accentColor: '#ff6b35' }}
+                          />
+                          <div className="flex justify-between mt-1">
+                            <span className="text-[10px] text-[#8892a0]/50">50%</span>
+                            <span className="text-[10px] text-[#8892a0]/50">100%</span>
+                            <span className="text-[10px] text-[#8892a0]/50">200%</span>
+                          </div>
+                        </div>
+                        {/* Quick presets */}
+                        <div className="flex gap-1.5 mt-2">
+                          {[75, 100, 125, 150].map(v => (
+                            <button
+                              key={v}
+                              onClick={() => onUpdate(task.id, 'image_scale', v)}
+                              className="flex-1 py-1 rounded-lg text-[11px] font-semibold transition-all"
+                              style={{
+                                background: (task.image_scale || 100) === v ? 'rgba(255,107,53,0.25)' : 'rgba(255,255,255,0.05)',
+                                border: `1px solid ${(task.image_scale || 100) === v ? 'rgba(255,107,53,0.6)' : 'rgba(255,255,255,0.07)'}`,
+                                color: (task.image_scale || 100) === v ? '#ff6b35' : '#8892a0',
+                              }}
+                            >{v}%</button>
+                          ))}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <ZoomOut className="w-3.5 h-3.5 text-[#8892a0] flex-shrink-0" />
-                        <input
-                          type="range" min={50} max={200} step={5}
-                          value={task.image_scale || 100}
-                          onChange={(e) => onUpdate(task.id, 'image_scale', Number(e.target.value))}
-                          className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer"
-                          style={{ accentColor: '#ff6b35' }}
-                        />
-                        <ZoomIn className="w-3.5 h-3.5 text-[#8892a0] flex-shrink-0" />
+
+                      {/* Position grid */}
+                      <div>
+                        <span className="text-xs font-semibold text-white/60 uppercase tracking-wider block mb-2">Позиция</span>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { label: '↖', value: 'top left' },
+                            { label: '↑', value: 'top' },
+                            { label: '↗', value: 'top right' },
+                            { label: '←', value: 'left' },
+                            { label: '●', value: 'center' },
+                            { label: '→', value: 'right' },
+                            { label: '↙', value: 'bottom left' },
+                            { label: '↓', value: 'bottom' },
+                            { label: '↘', value: 'bottom right' },
+                          ].map((pos) => {
+                            const active = (task.image_position || 'center') === pos.value
+                            return (
+                              <button
+                                key={pos.value}
+                                onClick={() => onUpdate(task.id, 'image_position', pos.value)}
+                                className="py-1.5 rounded-lg text-sm font-bold transition-all"
+                                style={{
+                                  background: active ? 'rgba(255,107,53,0.25)' : 'rgba(255,255,255,0.04)',
+                                  border: `1px solid ${active ? 'rgba(255,107,53,0.6)' : 'rgba(255,255,255,0.07)'}`,
+                                  color: active ? '#ff6b35' : '#8892a0',
+                                }}
+                              >{pos.label}</button>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Fit mode */}
+                      <div>
+                        <span className="text-xs font-semibold text-white/60 uppercase tracking-wider block mb-2">Режим</span>
+                        <div className="flex flex-col gap-1.5">
+                          {IMAGE_FITS.map((fit) => {
+                            const active = (task.image_fit || 'cover') === fit.value
+                            return (
+                              <button
+                                key={fit.value}
+                                onClick={() => onUpdate(task.id, 'image_fit', fit.value)}
+                                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all"
+                                style={{
+                                  background: active ? 'rgba(255,107,53,0.15)' : 'rgba(255,255,255,0.03)',
+                                  border: `1px solid ${active ? 'rgba(255,107,53,0.4)' : 'rgba(255,255,255,0.06)'}`,
+                                }}
+                              >
+                                <div className="w-2 h-2 rounded-full flex-shrink-0 transition-all" style={{ background: active ? '#ff6b35' : 'rgba(255,255,255,0.2)' }} />
+                                <div>
+                                  <p className="text-xs font-semibold" style={{ color: active ? '#ff6b35' : 'rgba(255,255,255,0.6)' }}>{fit.label}</p>
+                                  <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>{fit.desc}</p>
+                                </div>
+                              </button>
+                            )
+                          })}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Position */}
-                    <div>
-                      <label className="flex items-center gap-1.5 text-xs text-[#8892a0] mb-1.5">
-                        <Move className="w-3.5 h-3.5" /> Позиция
-                      </label>
-                      <div className="flex gap-1.5 flex-wrap">
-                        {IMAGE_POSITIONS.map((pos) => (
-                          <button
-                            key={pos.value}
-                            onClick={() => onUpdate(task.id, 'image_position', pos.value)}
-                            className="px-2.5 py-1 rounded-lg text-xs font-medium transition-all"
-                            style={{
-                              background: (task.image_position || 'center') === pos.value ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.05)',
-                              border: `1px solid ${(task.image_position || 'center') === pos.value ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.08)'}`,
-                              color: (task.image_position || 'center') === pos.value ? '#ff6b35' : '#8892a0',
-                            }}
-                          >
-                            {pos.label}
-                          </button>
-                        ))}
+                    {/* Phone preview */}
+                    <div className="flex flex-col items-center gap-2">
+                      <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Предпросмотр</span>
+                      {/* Phone shell */}
+                      <div
+                        className="relative w-48 rounded-3xl overflow-hidden shadow-2xl"
+                        style={{ background: '#0a1628', border: '2px solid rgba(255,255,255,0.1)' }}
+                      >
+                        {/* Status bar */}
+                        <div className="flex items-center justify-between px-4 py-2" style={{ background: 'rgba(255,255,255,0.03)' }}>
+                          <span className="text-[9px] text-white/30 font-medium">9:41</span>
+                          <div className="flex gap-0.5">
+                            <div className="w-1 h-1 rounded-full bg-white/20" />
+                            <div className="w-1 h-1 rounded-full bg-white/20" />
+                            <div className="w-1 h-1 rounded-full bg-white/20" />
+                          </div>
+                        </div>
+                        {/* Card */}
+                        <div className="mx-2 mb-2 rounded-2xl overflow-hidden" style={{ background: '#0d2137' }}>
+                          {/* Image */}
+                          <div className="relative w-full overflow-hidden" style={{ height: 100 }}>
+                            <img
+                              src={task.image_url}
+                              alt="preview"
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
+                                objectPosition: task.image_position || 'center',
+                                transform: `scale(${(task.image_scale || 100) / 100})`,
+                                transformOrigin: task.image_position || 'center',
+                                transition: 'all 0.2s ease',
+                              }}
+                            />
+                          </div>
+                          {/* Text skeleton */}
+                          <div className="p-2.5 space-y-1.5">
+                            <div className="h-2 rounded-full w-3/4" style={{ background: 'rgba(255,255,255,0.15)' }} />
+                            <div className="h-1.5 rounded-full w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+                            <div className="h-1.5 rounded-full w-2/3" style={{ background: 'rgba(255,255,255,0.07)' }} />
+                            <div className="mt-2 h-6 rounded-xl w-full" style={{ background: task.button_color || '#ff6b35', opacity: 0.85 }} />
+                          </div>
+                        </div>
                       </div>
-                    </div>
-
-                    {/* Fit */}
-                    <div>
-                      <label className="text-xs text-[#8892a0] mb-1.5 block">Режим отображения</label>
-                      <div className="flex gap-1.5">
-                        {IMAGE_FITS.map((fit) => (
-                          <button
-                            key={fit.value}
-                            onClick={() => onUpdate(task.id, 'image_fit', fit.value)}
-                            title={fit.desc}
-                            className="flex-1 py-1.5 rounded-lg text-xs font-medium transition-all"
-                            style={{
-                              background: (task.image_fit || 'cover') === fit.value ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.05)',
-                              border: `1px solid ${(task.image_fit || 'cover') === fit.value ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.08)'}`,
-                              color: (task.image_fit || 'cover') === fit.value ? '#ff6b35' : '#8892a0',
-                            }}
-                          >
-                            {fit.label}
-                          </button>
-                        ))}
+                      {/* Actions */}
+                      <div className="flex gap-2 mt-1">
+                        <button
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                          style={{ background: 'rgba(255,107,53,0.15)', border: '1px solid rgba(255,107,53,0.3)', color: '#ff6b35' }}
+                        >
+                          <Upload className="w-3 h-3" /> Заменить
+                        </button>
+                        <button
+                          onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                          style={{ background: 'rgba(233,69,96,0.12)', border: '1px solid rgba(233,69,96,0.25)', color: '#e94560' }}
+                        >
+                          <X className="w-3 h-3" /> Удалить
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -323,7 +404,7 @@ function TaskCard({
               )}
 
               {uploadError && (
-                <p className="text-xs text-red-400">{uploadError}</p>
+                <p className="text-xs text-red-400 mt-1">{uploadError}</p>
               )}
             </div>
 
