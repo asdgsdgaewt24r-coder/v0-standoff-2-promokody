@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readFile } from 'fs/promises'
 import { join, extname } from 'path'
 import { existsSync } from 'fs'
+import { getUploadsDir } from '@/lib/ensure-uploads'
 
 export const runtime = 'nodejs'
 
@@ -25,7 +26,7 @@ export async function GET(
       return NextResponse.json({ error: 'Invalid filename' }, { status: 400 })
     }
 
-    const filePath = join(process.cwd(), 'public', 'uploads', filename)
+    const filePath = join(getUploadsDir(), filename)
 
     if (!existsSync(filePath)) {
       return NextResponse.json({ error: 'File not found' }, { status: 404 })

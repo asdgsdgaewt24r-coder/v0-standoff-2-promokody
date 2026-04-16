@@ -229,79 +229,135 @@ function TaskCard({
                 </div>
               ) : (
                 /* ── Editor + Preview ── */
-                <div className="space-y-4">
+                <div className="rounded-2xl overflow-hidden" style={{ background: 'rgba(15,52,96,0.25)', border: '1px solid rgba(42,63,95,0.8)' }}>
+                  <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-0">
 
-                  {/* Two-column: controls left, preview right */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* ═══ LEFT: Big preview ═══ */}
+                    <div className="p-4 lg:p-6 flex flex-col gap-3 min-w-0" style={{ background: 'rgba(10,22,40,0.4)' }}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Как увидит пользователь</span>
+                        <span className="text-[10px] text-white/40">Превью обновляется в реальном времени</span>
+                      </div>
 
-                    {/* Controls */}
-                    <div className="space-y-4 p-4 rounded-2xl" style={{ background: 'rgba(15,52,96,0.35)', border: '1px solid rgba(42,63,95,0.8)' }}>
-
-                      {/* Scale slider */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Масштаб</span>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold tabular-nums" style={{ color: '#ff6b35' }}>{task.image_scale || 100}</span>
-                            <span className="text-xs text-[#8892a0]">%</span>
-                          </div>
-                        </div>
-                        <div className="relative">
-                          <input
-                            type="range" min={50} max={200} step={1}
-                            value={task.image_scale || 100}
-                            onChange={(e) => onUpdate(task.id, 'image_scale', Number(e.target.value))}
-                            className="w-full h-2 rounded-full appearance-none cursor-pointer"
-                            style={{ accentColor: '#ff6b35' }}
+                      {/* Big preview card — mimics real task card */}
+                      <div className="rounded-2xl overflow-hidden mx-auto w-full max-w-md" style={{ background: '#0d2137', border: '1px solid rgba(255,255,255,0.06)' }}>
+                        {/* Image */}
+                        <div className="relative w-full overflow-hidden" style={{ height: 200 }}>
+                          <img
+                            src={task.image_url}
+                            alt="preview"
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
+                              objectPosition: task.image_position || 'center',
+                              transform: `scale(${(task.image_scale || 100) / 100})`,
+                              transformOrigin: task.image_position || 'center',
+                              transition: 'all 0.15s ease',
+                            }}
                           />
-                          <div className="flex justify-between mt-1">
-                            <span className="text-[10px] text-[#8892a0]/50">50%</span>
-                            <span className="text-[10px] text-[#8892a0]/50">100%</span>
-                            <span className="text-[10px] text-[#8892a0]/50">200%</span>
-                          </div>
+                          {task.badge_text && (
+                            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold" style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>
+                              {task.badge_text}
+                            </div>
+                          )}
                         </div>
-                        {/* Quick presets */}
-                        <div className="flex gap-1.5 mt-2">
-                          {[75, 100, 125, 150].map(v => (
-                            <button
-                              key={v}
-                              onClick={() => onUpdate(task.id, 'image_scale', v)}
-                              className="flex-1 py-1 rounded-lg text-[11px] font-semibold transition-all"
-                              style={{
-                                background: (task.image_scale || 100) === v ? 'rgba(255,107,53,0.25)' : 'rgba(255,255,255,0.05)',
-                                border: `1px solid ${(task.image_scale || 100) === v ? 'rgba(255,107,53,0.6)' : 'rgba(255,255,255,0.07)'}`,
-                                color: (task.image_scale || 100) === v ? '#ff6b35' : '#8892a0',
-                              }}
-                            >{v}%</button>
-                          ))}
+                        {/* Content */}
+                        <div className="p-4 space-y-2">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ background: 'rgba(255,107,53,0.15)', color: '#ff6b35' }}>
+                            <Tag className="w-2.5 h-2.5" />
+                            Шаг 1
+                          </div>
+                          <h3 className="text-base font-bold text-white truncate">{task.title || 'Название задания'}</h3>
+                          <p className="text-xs text-white/60 line-clamp-2">{task.description || 'Описание задания появится тут'}</p>
+                          <button
+                            className="w-full mt-2 py-2.5 rounded-xl text-sm font-bold transition-all"
+                            style={{ background: task.button_color || '#ff6b35', color: '#fff' }}
+                          >
+                            {task.button_text || 'Кнопка действия'}
+                          </button>
                         </div>
                       </div>
 
-                      {/* Position grid */}
+                      {/* Action buttons under preview */}
+                      <div className="flex gap-2 justify-center mt-1">
+                        <button
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105"
+                          style={{ background: 'rgba(255,107,53,0.2)', border: '1px solid rgba(255,107,53,0.4)', color: '#ff6b35' }}
+                        >
+                          <Upload className="w-4 h-4" /> Заменить фото
+                        </button>
+                        <button
+                          onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105"
+                          style={{ background: 'rgba(233,69,96,0.15)', border: '1px solid rgba(233,69,96,0.3)', color: '#e94560' }}
+                        >
+                          <X className="w-4 h-4" /> Удалить
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* ═══ RIGHT: Controls ═══ */}
+                    <div className="p-4 lg:p-5 space-y-5 lg:border-l border-t lg:border-t-0" style={{ borderColor: 'rgba(42,63,95,0.8)' }}>
+
+                      {/* Scale */}
                       <div>
-                        <span className="text-xs font-semibold text-white/60 uppercase tracking-wider block mb-2">Позиция</span>
+                        <div className="flex items-center justify-between mb-2.5">
+                          <label className="text-sm font-semibold text-white">Масштаб</label>
+                          <div className="flex items-center gap-1 px-2 py-0.5 rounded-md" style={{ background: 'rgba(255,107,53,0.15)' }}>
+                            <span className="text-sm font-bold tabular-nums" style={{ color: '#ff6b35' }}>{task.image_scale || 100}%</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range" min={50} max={200} step={1}
+                          value={task.image_scale || 100}
+                          onChange={(e) => onUpdate(task.id, 'image_scale', Number(e.target.value))}
+                          className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                          style={{ accentColor: '#ff6b35' }}
+                        />
+                        <div className="flex gap-1.5 mt-2">
+                          {[75, 100, 125, 150].map(v => {
+                            const active = (task.image_scale || 100) === v
+                            return (
+                              <button
+                                key={v}
+                                onClick={() => onUpdate(task.id, 'image_scale', v)}
+                                className="flex-1 py-1.5 rounded-md text-xs font-bold transition-all"
+                                style={{
+                                  background: active ? '#ff6b35' : 'rgba(255,255,255,0.05)',
+                                  color: active ? '#fff' : 'rgba(255,255,255,0.5)',
+                                }}
+                              >{v}%</button>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Position — human labels */}
+                      <div>
+                        <label className="text-sm font-semibold text-white block mb-2.5">Позиция на картинке</label>
                         <div className="grid grid-cols-3 gap-1.5">
                           {[
-                            { label: '↖', value: 'top left' },
-                            { label: '↑', value: 'top' },
-                            { label: '↗', value: 'top right' },
-                            { label: '←', value: 'left' },
-                            { label: '●', value: 'center' },
-                            { label: '→', value: 'right' },
-                            { label: '↙', value: 'bottom left' },
-                            { label: '↓', value: 'bottom' },
-                            { label: '↘', value: 'bottom right' },
+                            { label: 'В. лево', value: 'top left' },
+                            { label: 'Верх', value: 'top' },
+                            { label: 'В. право', value: 'top right' },
+                            { label: 'Лево', value: 'left' },
+                            { label: 'Центр', value: 'center' },
+                            { label: 'Право', value: 'right' },
+                            { label: 'Н. лево', value: 'bottom left' },
+                            { label: 'Низ', value: 'bottom' },
+                            { label: 'Н. право', value: 'bottom right' },
                           ].map((pos) => {
                             const active = (task.image_position || 'center') === pos.value
                             return (
                               <button
                                 key={pos.value}
                                 onClick={() => onUpdate(task.id, 'image_position', pos.value)}
-                                className="py-1.5 rounded-lg text-sm font-bold transition-all"
+                                className="py-2 rounded-md text-[11px] font-semibold transition-all"
                                 style={{
-                                  background: active ? 'rgba(255,107,53,0.25)' : 'rgba(255,255,255,0.04)',
-                                  border: `1px solid ${active ? 'rgba(255,107,53,0.6)' : 'rgba(255,255,255,0.07)'}`,
-                                  color: active ? '#ff6b35' : '#8892a0',
+                                  background: active ? '#ff6b35' : 'rgba(255,255,255,0.05)',
+                                  color: active ? '#fff' : 'rgba(255,255,255,0.55)',
                                 }}
                               >{pos.label}</button>
                             )
@@ -311,7 +367,7 @@ function TaskCard({
 
                       {/* Fit mode */}
                       <div>
-                        <span className="text-xs font-semibold text-white/60 uppercase tracking-wider block mb-2">Режим</span>
+                        <label className="text-sm font-semibold text-white block mb-2.5">Режим отображения</label>
                         <div className="flex flex-col gap-1.5">
                           {IMAGE_FITS.map((fit) => {
                             const active = (task.image_fit || 'cover') === fit.value
@@ -319,84 +375,23 @@ function TaskCard({
                               <button
                                 key={fit.value}
                                 onClick={() => onUpdate(task.id, 'image_fit', fit.value)}
-                                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all"
+                                className="flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all"
                                 style={{
                                   background: active ? 'rgba(255,107,53,0.15)' : 'rgba(255,255,255,0.03)',
-                                  border: `1px solid ${active ? 'rgba(255,107,53,0.4)' : 'rgba(255,255,255,0.06)'}`,
+                                  border: `1px solid ${active ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.06)'}`,
                                 }}
                               >
-                                <div className="w-2 h-2 rounded-full flex-shrink-0 transition-all" style={{ background: active ? '#ff6b35' : 'rgba(255,255,255,0.2)' }} />
-                                <div>
-                                  <p className="text-xs font-semibold" style={{ color: active ? '#ff6b35' : 'rgba(255,255,255,0.6)' }}>{fit.label}</p>
-                                  <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>{fit.desc}</p>
+                                <div className="w-4 h-4 rounded-full flex-shrink-0 mt-0.5 flex items-center justify-center" style={{ background: active ? '#ff6b35' : 'transparent', border: active ? 'none' : '1.5px solid rgba(255,255,255,0.25)' }}>
+                                  {active && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold" style={{ color: active ? '#fff' : 'rgba(255,255,255,0.75)' }}>{fit.label}</p>
+                                  <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.4)' }}>{fit.desc}</p>
                                 </div>
                               </button>
                             )
                           })}
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Phone preview */}
-                    <div className="flex flex-col items-center gap-2">
-                      <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Предпросмотр</span>
-                      {/* Phone shell */}
-                      <div
-                        className="relative w-48 rounded-3xl overflow-hidden shadow-2xl"
-                        style={{ background: '#0a1628', border: '2px solid rgba(255,255,255,0.1)' }}
-                      >
-                        {/* Status bar */}
-                        <div className="flex items-center justify-between px-4 py-2" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                          <span className="text-[9px] text-white/30 font-medium">9:41</span>
-                          <div className="flex gap-0.5">
-                            <div className="w-1 h-1 rounded-full bg-white/20" />
-                            <div className="w-1 h-1 rounded-full bg-white/20" />
-                            <div className="w-1 h-1 rounded-full bg-white/20" />
-                          </div>
-                        </div>
-                        {/* Card */}
-                        <div className="mx-2 mb-2 rounded-2xl overflow-hidden" style={{ background: '#0d2137' }}>
-                          {/* Image */}
-                          <div className="relative w-full overflow-hidden" style={{ height: 100 }}>
-                            <img
-                              src={task.image_url}
-                              alt="preview"
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
-                                objectPosition: task.image_position || 'center',
-                                transform: `scale(${(task.image_scale || 100) / 100})`,
-                                transformOrigin: task.image_position || 'center',
-                                transition: 'all 0.2s ease',
-                              }}
-                            />
-                          </div>
-                          {/* Text skeleton */}
-                          <div className="p-2.5 space-y-1.5">
-                            <div className="h-2 rounded-full w-3/4" style={{ background: 'rgba(255,255,255,0.15)' }} />
-                            <div className="h-1.5 rounded-full w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                            <div className="h-1.5 rounded-full w-2/3" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                            <div className="mt-2 h-6 rounded-xl w-full" style={{ background: task.button_color || '#ff6b35', opacity: 0.85 }} />
-                          </div>
-                        </div>
-                      </div>
-                      {/* Actions */}
-                      <div className="flex gap-2 mt-1">
-                        <button
-                          onClick={() => fileInputRef.current?.click()}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                          style={{ background: 'rgba(255,107,53,0.15)', border: '1px solid rgba(255,107,53,0.3)', color: '#ff6b35' }}
-                        >
-                          <Upload className="w-3 h-3" /> Заменить
-                        </button>
-                        <button
-                          onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                          style={{ background: 'rgba(233,69,96,0.12)', border: '1px solid rgba(233,69,96,0.25)', color: '#e94560' }}
-                        >
-                          <X className="w-3 h-3" /> Удалить
-                        </button>
                       </div>
                     </div>
                   </div>
