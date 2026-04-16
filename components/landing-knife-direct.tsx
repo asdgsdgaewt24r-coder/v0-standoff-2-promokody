@@ -51,7 +51,7 @@ function generateInitialFeed(): FeedItem[] {
 }
 
 export default function LandingKnifeDirect() {
-  useAnalytics('knife-direct')
+  useAnalytics('knife111')
   const [feed, setFeed] = useState<FeedItem[]>([])
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)

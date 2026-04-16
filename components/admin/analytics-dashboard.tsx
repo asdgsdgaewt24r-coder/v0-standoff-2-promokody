@@ -149,26 +149,39 @@ export default function AnalyticsDashboard() {
       .slice(0, 5)
   }, [data])
 
-  // Landing type stats
+  // Landing type stats — all known landings
   const landingStats = useMemo(() => {
-    const promo = { visits: 0, clicks: 0 }
-    const knife = { visits: 0, clicks: 0 }
-    
-    data.forEach(d => {
-      if (d.landing_type === 'promo') {
-        if (d.event_type === 'visit') promo.visits++
-        if (d.event_type === 'click') promo.clicks++
-      } else if (d.landing_type === 'knife') {
-        if (d.event_type === 'visit') knife.visits++
-        if (d.event_type === 'click') knife.clicks++
-      }
-    })
-
-    return {
-      promo: { ...promo, conversion: promo.visits > 0 ? ((promo.clicks / promo.visits) * 100).toFixed(1) : '0' },
-      knife: { ...knife, conversion: knife.visits > 0 ? ((knife.clicks / knife.visits) * 100).toFixed(1) : '0' },
+    const init = () => ({ visits: 0, clicks: 0 })
+    const stats: Record<string, { visits: number; clicks: number }> = {
+      promo: init(),
+      knife: init(),
+      knife2: init(),
+      landl: init(),
+      knife111: init(),
     }
+    data.forEach(d => {
+      const key = d.landing_type
+      if (!key || !(key in stats)) return
+      if (d.event_type === 'visit') stats[key].visits++
+      if (d.event_type === 'click') stats[key].clicks++
+    })
+    const withConversion = Object.fromEntries(
+      Object.entries(stats).map(([k, v]) => [
+        k,
+        { ...v, conversion: v.visits > 0 ? ((v.clicks / v.visits) * 100).toFixed(1) : '0' },
+      ])
+    ) as Record<string, { visits: number; clicks: number; conversion: string }>
+    return withConversion
   }, [data])
+
+  // Labels for landing cards
+  const landingLabels: Record<string, string> = {
+    promo: 'Promo (белый)',
+    knife: 'Knife (темный)',
+    knife2: 'Knife 2',
+    landl: 'Landl (Standoff Hub)',
+    knife111: 'Премиум нож (промокод)',
+  }
 
   // Daily stats for chart
   const dailyStats = useMemo(() => {
@@ -323,46 +336,34 @@ export default function AnalyticsDashboard() {
         </div>
       </div>
 
-      {/* Landing comparison */}
-      <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Сравнение лендингов</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-[#0f3460] rounded-lg p-4">
-            <h4 className="font-semibold text-white mb-2">Promo (белый)</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Визиты</span>
-                <span className="text-white">{landingStats.promo.visits}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Клики</span>
-                <span className="text-white">{landingStats.promo.clicks}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Конверсия</span>
-                <span className="text-[#ff6b35] font-bold">{landingStats.promo.conversion}%</span>
-              </div>
-            </div>
-          </div>
-          <div className="bg-[#0f3460] rounded-lg p-4">
-            <h4 className="font-semibold text-white mb-2">Knife (темный)</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Визиты</span>
-                <span className="text-white">{landingStats.knife.visits}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Клики</span>
-                <span className="text-white">{landingStats.knife.clicks}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#8892a0]">Конверсия</span>
-                <span className="text-[#ff6b35] font-bold">{landingStats.knife.conversion}%</span>
-              </div>
-            </div>
+        {/* Landing comparison */}
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-white mb-4">Сравнение лендингов</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Object.entries(landingLabels).map(([key, label]) => {
+              const s = landingStats[key]
+              return (
+                <div key={key} className="bg-[#0f3460] rounded-lg p-4">
+                  <h4 className="font-semibold text-white mb-2">{label}</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-[#8892a0]">Визиты</span>
+                      <span className="text-white">{s.visits}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#8892a0]">Клики</span>
+                      <span className="text-white">{s.clicks}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#8892a0]">Конверсия</span>
+                      <span className="text-[#ff6b35] font-bold">{s.conversion}%</span>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
-      </div>
 
       {/* Device, Browser, UTM, Country stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
