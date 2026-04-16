@@ -4,7 +4,7 @@ import LandingKnife2 from '@/components/landing-knife2'
 import LandingLandl from '@/components/landing-landl'
 import pool from '@/lib/db'
 
-export const revalidate = 30
+export const dynamic = 'force-dynamic'
 
 export default async function Home() {
   let landing: 'promo' | 'knife' | 'knife2' | 'landl' = 'promo'
