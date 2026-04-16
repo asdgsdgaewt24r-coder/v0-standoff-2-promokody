@@ -34,24 +34,47 @@ export async function POST(request: Request) {
 
     let sent = 0
     let failed = 0
+    const expiredEndpoints: string[] = []
 
-    for (const sub of subscriptions) {
-      try {
-        await webpush.sendNotification(
-          { endpoint: sub.endpoint, keys: { auth: sub.auth, p256dh: sub.p256dh } },
-          JSON.stringify({
-            title,
-            body: text,
-            icon: '/icon-dark-32x32.png',
-            image: image_url || undefined,
-            actions,
-            data: { url: targetUrl, actions },
-          })
+    const payload = JSON.stringify({
+      title,
+      body: text,
+      icon: '/icon-dark-32x32.png',
+      image: image_url || undefined,
+      actions,
+      data: { url: targetUrl, actions },
+    })
+
+    // Send in parallel batches of 50 to avoid overwhelming the server
+    const BATCH_SIZE = 50
+    for (let i = 0; i < subscriptions.length; i += BATCH_SIZE) {
+      const batch = subscriptions.slice(i, i + BATCH_SIZE)
+      const results = await Promise.allSettled(
+        batch.map((sub) =>
+          webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { auth: sub.auth, p256dh: sub.p256dh } },
+            payload
+          )
         )
-        sent++
-      } catch {
-        failed++
-      }
+      )
+      results.forEach((res, idx) => {
+        if (res.status === 'fulfilled') {
+          sent++
+        } else {
+          failed++
+          // Collect dead subscriptions for cleanup (410 Gone, 404 Not Found)
+          const err = res.reason as { statusCode?: number }
+          if (err?.statusCode === 410 || err?.statusCode === 404) {
+            expiredEndpoints.push(batch[idx].endpoint)
+          }
+        }
+      })
+    }
+
+    // Clean up dead subscriptions in background (don't block response)
+    if (expiredEndpoints.length > 0) {
+      pool.query(`DELETE FROM push_subscriptions WHERE endpoint = ANY($1)`, [expiredEndpoints])
+        .catch((e) => console.error('[push] cleanup failed:', e))
     }
 
     // Save to history

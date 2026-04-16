@@ -59,7 +59,8 @@ export async function POST(request: NextRequest) {
       request.headers.get('cf-ipcity') ||
       null
 
-    await pool.query(
+    // Fire-and-forget — don't block client response on DB write
+    pool.query(
       `INSERT INTO analytics
         (visitor_id, event_type, utm_source, utm_medium, utm_campaign, utm_content,
          device_type, browser, os, country, city, referrer, page_url, session_id, landing_type)
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
         session_id || null,
         landing_type || null,
       ]
-    )
+    ).catch((e) => console.error('[analytics] write failed:', e))
 
     return NextResponse.json({ success: true })
   } catch {

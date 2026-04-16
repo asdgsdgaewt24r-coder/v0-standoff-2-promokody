@@ -4,7 +4,12 @@ import pool from '@/lib/db'
 export async function GET() {
   try {
     const { rows } = await pool.query(`SELECT * FROM sub_tasks ORDER BY position ASC`)
-    return NextResponse.json(rows)
+    return NextResponse.json(rows, {
+      headers: {
+        // Cache for 10s on CDN, allow stale-while-revalidate for 30s
+        'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
+      },
+    })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
