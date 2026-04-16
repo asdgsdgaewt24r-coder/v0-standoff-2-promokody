@@ -1,9 +1,10 @@
-import LandingKnife from '@/components/landing-knife'
+import LandingKnifeDirect from '@/components/landing-knife-direct'
 
 export const metadata = {
-  title: 'Премиум нож',
+  title: 'Butterfly "Gambit" — Промокод в Standoff 2',
+  description: 'Получи бесплатный промокод на легендарный нож Butterfly "Gambit" в Standoff 2. Занимает 1 минуту.',
 }
 
 export default function KnifePage() {
-  return <LandingKnife />
+  return <LandingKnifeDirect />
 }
