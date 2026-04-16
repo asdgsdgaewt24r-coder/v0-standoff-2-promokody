@@ -14,7 +14,7 @@ CREATE INDEX IF NOT EXISTS idx_analytics_event_created ON analytics(event_type, 
 CREATE INDEX IF NOT EXISTS idx_push_subscriptions_endpoint ON push_subscriptions(endpoint);
 
 -- Push notifications history: sorted by date in admin
-CREATE INDEX IF NOT EXISTS idx_push_notifications_created_at ON push_notifications(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_push_notifications_sent_at ON push_notifications(sent_at DESC);
 
 -- Sub-tasks: ordered by position, filtered by is_active on public page
 CREATE INDEX IF NOT EXISTS idx_sub_tasks_position ON sub_tasks(position);
@@ -30,8 +30,7 @@ CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires_at ON admin_sessions(expir
 -- Admin login attempts: rate limiting lookups
 CREATE INDEX IF NOT EXISTS idx_admin_login_attempts_ip ON admin_login_attempts(ip_address, attempted_at DESC);
 
--- Short links: slug is the primary lookup
-CREATE INDEX IF NOT EXISTS idx_short_links_slug ON short_links(slug);
+-- short_links.code is already UNIQUE → PostgreSQL created a unique index automatically, no need to add
 
 -- Update query planner statistics
 ANALYZE;

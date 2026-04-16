@@ -11,7 +11,7 @@ DELETE FROM admin_login_attempts WHERE attempted_at < NOW() - INTERVAL '7 days';
 DELETE FROM analytics WHERE created_at < NOW() - INTERVAL '90 days';
 
 -- Delete push notifications history older than 180 days
-DELETE FROM push_notifications WHERE created_at < NOW() - INTERVAL '180 days';
+DELETE FROM push_notifications WHERE sent_at < NOW() - INTERVAL '180 days';
 
 -- Reclaim space and update stats
 VACUUM ANALYZE analytics;
