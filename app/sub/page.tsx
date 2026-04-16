@@ -10,6 +10,9 @@ interface SubTask {
   title: string
   description: string
   image_url: string | null
+  image_position: string
+  image_scale: number
+  image_fit: string
   button_text: string
   button_url: string
   button_color: string
@@ -592,19 +595,27 @@ export default function SubPage() {
               </div>
             )}
 
-            {/* Image */}
-            {task.image_url && (
-              <div className="px-5 pt-4">
-                <div
-                  className="rounded-2xl overflow-hidden flex items-center justify-center"
-                  style={{ height: 160, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
-                >
-                  <img
-                    src={task.image_url}
-                    alt={task.title}
-                    className="w-full h-full object-contain p-4"
-                    onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }}
-                  />
+          {/* Image */}
+          {task.image_url && (
+            <div className="px-5 pt-4">
+              <div
+                className="rounded-2xl overflow-hidden"
+                style={{ height: 180, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
+              >
+                <img
+                  src={task.image_url}
+                  alt={task.title}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
+                    objectPosition: task.image_position || 'center',
+                    transform: `scale(${(task.image_scale || 100) / 100})`,
+                    transformOrigin: task.image_position || 'center',
+                  }}
+                  onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }}
+                />
+
                 </div>
               </div>
             )}

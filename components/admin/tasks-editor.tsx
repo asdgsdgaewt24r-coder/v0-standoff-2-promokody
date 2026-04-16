@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell, ShieldCheck,
-  ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
+  ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer,
+  Upload, X, ZoomIn, ZoomOut, Move
 } from 'lucide-react'
 
 interface SubTask {
@@ -12,6 +13,9 @@ interface SubTask {
   title: string
   description: string
   image_url: string | null
+  image_position: string
+  image_scale: number
+  image_fit: string
   button_text: string
   button_url: string
   button_color: string
@@ -22,6 +26,20 @@ interface SubTask {
   is_push_task: boolean
   is_verify_task: boolean
 }
+
+const IMAGE_POSITIONS = [
+  { label: 'Сверху', value: 'top' },
+  { label: 'По центру', value: 'center' },
+  { label: 'Снизу', value: 'bottom' },
+  { label: 'Слева', value: 'left' },
+  { label: 'Справа', value: 'right' },
+]
+
+const IMAGE_FITS = [
+  { label: 'Заполнить', value: 'cover', desc: 'Обрезает края, заполняет область' },
+  { label: 'Вписать', value: 'contain', desc: 'Показывает всю картинку' },
+  { label: 'Растянуть', value: 'fill', desc: 'Растягивает до размеров блока' },
+]
 
 const PRESET_COLORS = [
   { label: 'Оранжевый', value: '#ff6b35' },
@@ -54,6 +72,35 @@ function TaskCard({
   saving: string | null
 }) {
   const [expanded, setExpanded] = useState(true)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileUpload = async (file: File) => {
+    setUploading(true)
+    setUploadError(null)
+    const formData = new FormData()
+    formData.append('file', file)
+    try {
+      const res = await fetch('/api/upload', { method: 'POST', body: formData })
+      const data = await res.json()
+      if (data.url) {
+        onUpdate(task.id, 'image_url', data.url)
+      } else {
+        setUploadError(data.error || 'Ошибка загрузки')
+      }
+    } catch {
+      setUploadError('Ошибка загрузки')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    const file = e.dataTransfer.files[0]
+    if (file) handleFileUpload(file)
+  }
 
   return (
     <div className={`rounded-xl border transition-all duration-200 ${task.is_active ? 'border-[#2a3f5f] bg-[#16213e]' : 'border-[#1a2847] bg-[#0f1929] opacity-60'}`}>
@@ -142,30 +189,149 @@ function TaskCard({
               />
             </div>
 
-            {/* Image URL */}
-            <div className="sm:col-span-2">
-              <label className="flex items-center gap-1.5 text-xs font-medium text-[#8892a0] mb-1.5">
-                <Image className="w-3.5 h-3.5" /> URL картинки
+            {/* Image Upload */}
+            <div className="sm:col-span-2 space-y-3">
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[#8892a0]">
+                <Image className="w-3.5 h-3.5" /> Картинка задания
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={task.image_url || ''}
-                  onChange={(e) => onUpdate(task.id, 'image_url', e.target.value || null)}
-                  className="flex-1 px-3 py-2.5 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white text-sm placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35] transition-colors"
-                  placeholder="https://example.com/image.png"
-                />
-                {task.image_url && (
-                  <div className="w-10 h-10 rounded-lg bg-[#0f3460] border border-[#2a3f5f] flex items-center justify-center overflow-hidden flex-shrink-0">
+
+              {/* Upload area */}
+              {!task.image_url ? (
+                <div
+                  onDrop={handleDrop}
+                  onDragOver={(e) => e.preventDefault()}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="relative flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed border-[#2a3f5f] hover:border-[#ff6b35] transition-colors cursor-pointer"
+                  style={{ background: 'rgba(15,52,96,0.3)' }}
+                >
+                  {uploading ? (
+                    <div className="w-6 h-6 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Upload className="w-6 h-6 text-[#8892a0]" />
+                  )}
+                  <p className="text-sm text-[#8892a0]">
+                    {uploading ? 'Загрузка...' : 'Нажми или перетащи фото'}
+                  </p>
+                  <p className="text-xs text-[#8892a0]/60">JPEG, PNG, WebP, GIF — макс. 10 МБ</p>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f) }}
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl overflow-hidden border border-[#2a3f5f]" style={{ background: '#0f1929' }}>
+                  {/* Preview */}
+                  <div className="relative w-full h-40 overflow-hidden">
                     <img
                       src={task.image_url}
-                      alt=""
-                      className="w-full h-full object-contain p-1"
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                      alt="preview"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
+                        objectPosition: task.image_position || 'center',
+                        transform: `scale(${(task.image_scale || 100) / 100})`,
+                        transformOrigin: task.image_position || 'center',
+                      }}
+                    />
+                    <button
+                      onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center hover:bg-red-500/80 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5 text-white" />
+                    </button>
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs transition-colors"
+                    >
+                      <Upload className="w-3 h-3" /> Заменить
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f) }}
                     />
                   </div>
-                )}
-              </div>
+
+                  {/* Image controls */}
+                  <div className="p-3 space-y-3">
+                    {/* Scale */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="flex items-center gap-1.5 text-xs text-[#8892a0]">
+                          <ZoomIn className="w-3.5 h-3.5" /> Масштаб
+                        </label>
+                        <span className="text-xs font-mono text-[#ff6b35]">{task.image_scale || 100}%</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <ZoomOut className="w-3.5 h-3.5 text-[#8892a0] flex-shrink-0" />
+                        <input
+                          type="range" min={50} max={200} step={5}
+                          value={task.image_scale || 100}
+                          onChange={(e) => onUpdate(task.id, 'image_scale', Number(e.target.value))}
+                          className="flex-1 h-1.5 rounded-full appearance-none cursor-pointer"
+                          style={{ accentColor: '#ff6b35' }}
+                        />
+                        <ZoomIn className="w-3.5 h-3.5 text-[#8892a0] flex-shrink-0" />
+                      </div>
+                    </div>
+
+                    {/* Position */}
+                    <div>
+                      <label className="flex items-center gap-1.5 text-xs text-[#8892a0] mb-1.5">
+                        <Move className="w-3.5 h-3.5" /> Позиция
+                      </label>
+                      <div className="flex gap-1.5 flex-wrap">
+                        {IMAGE_POSITIONS.map((pos) => (
+                          <button
+                            key={pos.value}
+                            onClick={() => onUpdate(task.id, 'image_position', pos.value)}
+                            className="px-2.5 py-1 rounded-lg text-xs font-medium transition-all"
+                            style={{
+                              background: (task.image_position || 'center') === pos.value ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.05)',
+                              border: `1px solid ${(task.image_position || 'center') === pos.value ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.08)'}`,
+                              color: (task.image_position || 'center') === pos.value ? '#ff6b35' : '#8892a0',
+                            }}
+                          >
+                            {pos.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Fit */}
+                    <div>
+                      <label className="text-xs text-[#8892a0] mb-1.5 block">Режим отображения</label>
+                      <div className="flex gap-1.5">
+                        {IMAGE_FITS.map((fit) => (
+                          <button
+                            key={fit.value}
+                            onClick={() => onUpdate(task.id, 'image_fit', fit.value)}
+                            title={fit.desc}
+                            className="flex-1 py-1.5 rounded-lg text-xs font-medium transition-all"
+                            style={{
+                              background: (task.image_fit || 'cover') === fit.value ? 'rgba(255,107,53,0.2)' : 'rgba(255,255,255,0.05)',
+                              border: `1px solid ${(task.image_fit || 'cover') === fit.value ? 'rgba(255,107,53,0.5)' : 'rgba(255,255,255,0.08)'}`,
+                              color: (task.image_fit || 'cover') === fit.value ? '#ff6b35' : '#8892a0',
+                            }}
+                          >
+                            {fit.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {uploadError && (
+                <p className="text-xs text-red-400">{uploadError}</p>
+              )}
             </div>
 
             {/* Button Text */}
@@ -457,6 +623,9 @@ export default function TasksEditor() {
           title: task.title,
           description: task.description,
           image_url: task.image_url,
+          image_position: task.image_position,
+          image_scale: task.image_scale,
+          image_fit: task.image_fit,
           button_text: task.button_text,
           button_url: task.button_url,
           button_color: task.button_color,
@@ -561,6 +730,9 @@ export default function TasksEditor() {
           is_push_task: false,
           is_verify_task: false,
           image_url: null,
+          image_position: 'center',
+          image_scale: 100,
+          image_fit: 'cover',
         }),
       })
       const data = await res.json()
