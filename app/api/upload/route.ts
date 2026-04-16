@@ -7,10 +7,10 @@ export const config = {
 }
 
 export const runtime = 'nodejs'
-import { writeFile, mkdir } from 'fs/promises'
+import { writeFile } from 'fs/promises'
 import { join } from 'path'
-import { existsSync } from 'fs'
 import pool from '@/lib/db'
+import { ensureUploadsDir } from '@/lib/ensure-uploads'
 
 export async function POST(request: NextRequest) {
   try {
@@ -44,10 +44,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File too large. Max 10MB.' }, { status: 400 })
     }
 
-    const uploadsDir = join(process.cwd(), 'public', 'uploads')
-    if (!existsSync(uploadsDir)) {
-      await mkdir(uploadsDir, { recursive: true })
-    }
+    const uploadsDir = await ensureUploadsDir()
 
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
@@ -59,7 +56,7 @@ export async function POST(request: NextRequest) {
     await writeFile(filePath, buffer)
 
     const url = `/uploads/${fileName}`
-    return NextResponse.json({ url })
+    return NextResponse.json({ url, filename: fileName })
   } catch (error) {
     console.error('Upload error:', error)
     return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
