@@ -106,9 +106,8 @@ module.exports = {
     env: {
       NODE_ENV: 'production',
       PORT: 3000,
-      NEXT_PUBLIC_SUPABASE_URL: '...',
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: '...',
-      SUPABASE_SERVICE_ROLE_KEY: '...',
+      DATABASE_URL: 'postgresql://user:password@localhost:5432/myapp_db',
+      DATABASE_SSL: 'false',
       NEXT_PUBLIC_VAPID_PUBLIC_KEY: '...',
       VAPID_PRIVATE_KEY: '...',
       VAPID_EMAIL: 'mailto:admin@yourdomain.com',

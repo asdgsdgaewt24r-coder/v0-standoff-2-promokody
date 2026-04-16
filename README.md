@@ -14,9 +14,9 @@ A modern gaming website for sharing exclusive Standoff 2 promo codes with analyt
 ## Tech Stack
 
 - **Frontend**: Next.js 16 with React 19
-- **Database**: Supabase PostgreSQL
+- **Database**: PostgreSQL (собственный сервер, через `pg`)
 - **Styling**: Tailwind CSS v4
-- **Authentication**: Supabase Auth
+- **Authentication**: Custom JWT (bcrypt + sessions)
 - **Analytics**: Custom event tracking
 
 ## Setup Instructions
@@ -25,18 +25,16 @@ A modern gaming website for sharing exclusive Standoff 2 promo codes with analyt
 
 Make sure you have these environment variables set in your Vercel project:
 
-- `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Your Supabase anonymous key
-- `SUPABASE_SERVICE_ROLE_KEY` - Your Supabase service role key
+- `DATABASE_URL` - PostgreSQL connection string: `postgresql://user:password@host:5432/dbname`
+- `DATABASE_SSL` - Set to `true` if your server uses SSL, `false` for local server
 
 ### 2. Database Setup
 
-Run the SQL migration to create all necessary tables:
+Run the migration script to create all necessary tables:
 
-1. Go to your Supabase project dashboard
-2. Open the SQL Editor
-3. Copy the contents of `/scripts/001_create_tables.sql`
-4. Execute the SQL
+```bash
+DATABASE_URL=postgresql://... node scripts/001_create_tables.js
+```
 
 The migration will create:
 - `site_settings` - Configuration table
