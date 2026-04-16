@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-}
-
 export const runtime = 'nodejs'
 import { writeFile } from 'fs/promises'
 import { join } from 'path'

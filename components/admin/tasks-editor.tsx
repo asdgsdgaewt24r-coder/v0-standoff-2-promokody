@@ -249,13 +249,6 @@ function TaskCard({
                     >
                       <Upload className="w-3 h-3" /> Заменить
                     </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f) }}
-                    />
                   </div>
 
                   {/* Image controls */}
