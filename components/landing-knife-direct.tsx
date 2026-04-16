@@ -1,8 +1,18 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
-import { ArrowRight, Users } from 'lucide-react'
+import { Users, Copy, Check } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
+
+const PROMO_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+
+function generatePromoCode(length = 12): string {
+  let code = ''
+  for (let i = 0; i < length; i++) {
+    code += PROMO_CHARS[Math.floor(Math.random() * PROMO_CHARS.length)]
+  }
+  return code
+}
 
 const NAMES = [
   'Алексей К.', 'Данил М.', 'Иван П.', 'Артём С.', 'Никита В.',
@@ -41,17 +51,37 @@ function generateInitialFeed(): FeedItem[] {
 }
 
 export default function LandingKnifeDirect() {
-  const { trackClick } = useAnalytics('knife-direct')
+  useAnalytics('knife-direct')
   const [feed, setFeed] = useState<FeedItem[]>([])
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
+  const [promoCode, setPromoCode] = useState<string>('')
+  const [copied, setCopied] = useState(false)
   const idRef = useRef(100)
 
   // Init random values only on client to avoid hydration mismatch
   useEffect(() => {
     setFeed(generateInitialFeed())
     setCounter(randomBetween(74, 89))
+    setPromoCode(generatePromoCode(12))
   }, [])
+
+  const handleCopy = async () => {
+    if (!promoCode) return
+    try {
+      await navigator.clipboard.writeText(promoCode)
+    } catch {
+      // Fallback for older browsers
+      const ta = document.createElement('textarea')
+      ta.value = promoCode
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   // Live feed — add new item every 5-10 sec
   useEffect(() => {
@@ -111,18 +141,68 @@ export default function LandingKnifeDirect() {
           Получи промокод на легендарный нож. Коды заканчиваются — успей забрать свой.
         </p>
 
-        <a
-          href="/sub"
-          onClick={() => trackClick()}
-          className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
-        >
-          Получить промокод
-          <ArrowRight className="w-5 h-5" />
-        </a>
+        {/* ═══ Promo code card ═══ */}
+        <div className="relative">
+          {/* Glow */}
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-orange-500 via-yellow-400 to-red-600 rounded-3xl blur-md opacity-70 animate-pulse" aria-hidden />
+          <div className="relative rounded-3xl p-5 bg-gradient-to-br from-[#1a1326] via-[#0f1220] to-[#1a0f1a] border border-orange-500/40">
 
-        <p className="text-slate-600 text-xs mt-3">
-          Бесплатно · Занимает 1 минуту
-        </p>
+            {/* Label */}
+            <div className="flex items-center justify-center gap-2 mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+              <p className="text-xs font-bold uppercase tracking-[0.2em] bg-gradient-to-r from-orange-400 to-yellow-300 bg-clip-text text-transparent">
+                Ваш личный промокод
+              </p>
+              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            </div>
+
+            {/* Code */}
+            <div
+              className="relative rounded-2xl py-4 px-2 mb-4 text-center overflow-hidden"
+              style={{ background: 'linear-gradient(135deg, #0a0612 0%, #1a0f0a 100%)', border: '1px dashed rgba(251,146,60,0.35)' }}
+            >
+              <p
+                className="font-mono font-black tracking-[0.15em] text-white select-all break-all"
+                style={{
+                  fontSize: 'clamp(18px, 6.5vw, 28px)',
+                  textShadow: '0 0 20px rgba(251,146,60,0.55), 0 0 40px rgba(251,146,60,0.25)',
+                }}
+              >
+                {promoCode || '••••••••••••'}
+              </p>
+            </div>
+
+            {/* Copy button */}
+            <button
+              type="button"
+              onClick={handleCopy}
+              disabled={!promoCode}
+              aria-label="Скопировать промокод"
+              className="btn-glow w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base active:scale-95 transition-all disabled:opacity-50"
+              style={{
+                background: copied
+                  ? 'linear-gradient(90deg, #16a34a, #22c55e)'
+                  : 'linear-gradient(90deg, #f97316, #dc2626)',
+              }}
+            >
+              {copied ? (
+                <>
+                  <Check className="w-5 h-5" />
+                  Скопировано!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-5 h-5" />
+                  Скопировать промокод
+                </>
+              )}
+            </button>
+
+            <p className="text-center text-slate-500 text-xs mt-3">
+              Активируй код в игре Standoff 2
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Social counter */}
@@ -171,9 +251,9 @@ export default function LandingKnifeDirect() {
         </p>
         <div className="space-y-3">
           {[
-            { n: '1', text: 'Нажми "Получить промокод"' },
-            { n: '2', text: 'Выполни 2 простых задания' },
-            { n: '3', text: 'Получи код и активируй в Standoff 2' },
+            { n: '1', text: 'Скопируй свой промокод выше' },
+            { n: '2', text: 'Открой Standoff 2 на телефоне' },
+            { n: '3', text: 'Введи код в настройках и получи нож' },
           ].map((s) => (
             <div key={s.n} className="flex items-center gap-4 bg-[#111525] rounded-xl px-4 py-3 border border-white/5">
               <div className="w-8 h-8 flex-shrink-0 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-sm font-black">
@@ -185,17 +265,9 @@ export default function LandingKnifeDirect() {
         </div>
       </div>
 
-      {/* Bottom CTA */}
+      {/* Footer */}
       <div className="max-w-lg mx-auto px-4 pb-10">
-        <a
-          href="/sub"
-          onClick={() => trackClick()}
-          className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
-        >
-          Получить промокод сейчас
-          <ArrowRight className="w-5 h-5" />
-        </a>
-        <p className="text-center text-slate-600 text-xs mt-3">
+        <p className="text-center text-slate-600 text-xs">
           © 2024 · Не является официальным ресурсом Axlebolt
         </p>
       </div>
