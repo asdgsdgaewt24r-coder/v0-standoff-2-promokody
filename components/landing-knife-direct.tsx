@@ -63,7 +63,21 @@ export default function LandingKnifeDirect() {
   useEffect(() => {
     setFeed(generateInitialFeed())
     setCounter(randomBetween(74, 89))
-    setPromoCode(generatePromoCode(12))
+
+    // Persist per-visitor promo — same visitor sees the same code on reload
+    let stored: string | null = null
+    try {
+      stored = localStorage.getItem('knife111_promo')
+    } catch {}
+    if (stored && /^[A-Z0-9]{12}$/.test(stored)) {
+      setPromoCode(stored)
+    } else {
+      const fresh = generatePromoCode(12)
+      setPromoCode(fresh)
+      try {
+        localStorage.setItem('knife111_promo', fresh)
+      } catch {}
+    }
   }, [])
 
   const handleCopy = async () => {
@@ -162,14 +176,41 @@ export default function LandingKnifeDirect() {
               style={{ background: 'linear-gradient(135deg, #0a0612 0%, #1a0f0a 100%)', border: '1px dashed rgba(251,146,60,0.35)' }}
             >
               <p
-                className="font-mono font-black tracking-[0.15em] text-white select-all break-all"
+                className="font-mono font-black tracking-[0.15em] text-white break-all inline-flex items-center justify-center flex-wrap gap-x-0"
                 style={{
                   fontSize: 'clamp(18px, 6.5vw, 28px)',
                   textShadow: '0 0 20px rgba(251,146,60,0.55), 0 0 40px rgba(251,146,60,0.25)',
                 }}
               >
-                {promoCode || '••••••••••••'}
+                <span className="select-all">
+                  {promoCode ? promoCode.slice(0, -3) : '•••••••••'}
+                </span>
+                {/* Spoiler — last 3 chars, can't be revealed */}
+                <span
+                  aria-label="Скрытая часть промокода"
+                  title="Скопируйте промокод, чтобы увидеть полный"
+                  className="relative inline-block ml-0.5 px-1 rounded-md cursor-not-allowed select-none"
+                  style={{
+                    background: 'linear-gradient(90deg, rgba(251,146,60,0.35), rgba(220,38,38,0.35))',
+                    color: 'transparent',
+                    textShadow: 'none',
+                    filter: 'blur(6px)',
+                    userSelect: 'none',
+                    WebkitUserSelect: 'none',
+                    pointerEvents: 'none',
+                  }}
+                  onCopy={(e) => e.preventDefault()}
+                  onCut={(e) => e.preventDefault()}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  {promoCode ? promoCode.slice(-3) : '•••'}
+                </span>
               </p>
+              {promoCode && (
+                <p className="text-[10px] text-orange-300/70 mt-2 tracking-wider uppercase">
+                  Последние символы скрыты — нажми «Скопировать»
+                </p>
+              )}
             </div>
 
             {/* Copy button */}
