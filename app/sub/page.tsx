@@ -409,6 +409,7 @@ export default function SubPage() {
     newCompleted.add(task.id)
     setCompleted(newCompleted)
     setTaskDone(false)
+    setShowSuccess(false)
     setTimerLeft(null)
     setTimerReady(false)
     setVerifyState(null)
