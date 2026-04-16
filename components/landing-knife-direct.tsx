@@ -51,7 +51,7 @@ function generateInitialFeed(): FeedItem[] {
 }
 
 export default function LandingKnifeDirect() {
-  useAnalytics('knife111')
+  const { trackClick } = useAnalytics('knife111')
   const [feed, setFeed] = useState<FeedItem[]>([])
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
@@ -80,6 +80,22 @@ export default function LandingKnifeDirect() {
   }, [])
 
   const handleCopy = () => {
+    // Fire-and-forget click tracking, works even across the upcoming navigation
+    try {
+      const payload = JSON.stringify({ event_type: 'click', landing_type: 'knife111' })
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        navigator.sendBeacon('/api/analytics', new Blob([payload], { type: 'application/json' }))
+      } else {
+        // Best-effort async track; keepalive lets the request survive the redirect
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {})
+      }
+    } catch {}
+    trackClick()
     window.location.href = '/sub'
   }
 
