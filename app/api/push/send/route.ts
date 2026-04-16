@@ -57,17 +57,15 @@ export async function POST(request: Request) {
     // Save to history
     await pool.query(
       `INSERT INTO push_notifications
-        (title, body, image_url, action_url, btn1_label, btn1_url, btn2_label, btn2_url, recipient_count, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        (title, body, image_url, action_url, btn1_label, btn2_label, recipient_count, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [
         title,
         text,
         image_url || null,
         targetUrl,
         btn1_label || null,
-        btn1_url || null,
         btn2_label || null,
-        btn2_url || null,
         sent,
         failed > 0 && sent === 0 ? 'failed' : 'sent',
       ]
