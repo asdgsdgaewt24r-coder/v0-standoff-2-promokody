@@ -81,7 +81,10 @@ export default function LandingKnifeDirect() {
   }, [])
 
   const handleCopy = async () => {
-    if (!promoCode) return
+    if (!promoCode) {
+      window.location.href = '/sub'
+      return
+    }
     try {
       await navigator.clipboard.writeText(promoCode)
     } catch {
@@ -94,7 +97,10 @@ export default function LandingKnifeDirect() {
       document.body.removeChild(ta)
     }
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    // Redirect to /sub after showing "Copied" state briefly
+    setTimeout(() => {
+      window.location.href = '/sub'
+    }, 600)
   }
 
   // Live feed — add new item every 5-10 sec
