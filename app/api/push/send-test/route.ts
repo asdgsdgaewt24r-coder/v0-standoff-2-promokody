@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import webpush from 'web-push'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 export const runtime = 'nodejs'
 
@@ -8,7 +8,7 @@ const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || ''
 
 if (vapidPrivateKey) {
-  webpush.setVapidDetails('mailto:support@so2golda.info', vapidPublicKey, vapidPrivateKey)
+  webpush.setVapidDetails('mailto:support@ghrso2sa.org', vapidPublicKey, vapidPrivateKey)
 }
 
 export async function POST(request: Request) {
@@ -26,41 +26,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing title or message' }, { status: 400 })
     }
 
-    const supabase = await createClient()
+    // Get only the most recent subscription
+    const { rows } = await pool.query(
+      `SELECT * FROM push_subscriptions ORDER BY created_at DESC LIMIT 1`
+    )
 
-    // Get only the most recent subscription (yours)
-    const { data: subscriptions, error: fetchError } = await supabase
-      .from('push_subscriptions')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(1)
-
-    if (fetchError) {
-      return NextResponse.json({ error: fetchError.message }, { status: 500 })
-    }
-
-    if (!subscriptions || subscriptions.length === 0) {
+    if (!rows || rows.length === 0) {
       return NextResponse.json({ error: 'No subscriptions found' }, { status: 404 })
     }
 
-    const sub = subscriptions[0]
-    const subscription = {
-      endpoint: sub.endpoint,
-      keys: {
-        auth: sub.auth,
-        p256dh: sub.p256dh,
-      },
-    }
-
+    const sub = rows[0]
     await webpush.sendNotification(
-      subscription,
+      { endpoint: sub.endpoint, keys: { auth: sub.auth, p256dh: sub.p256dh } },
       JSON.stringify({
         title: `[ТЕСТ] ${title}`,
         body: text,
         icon: '/icon-dark-32x32.png',
         image: image_url || undefined,
         actions,
-            data: { url: targetUrl, actions },
+        data: { url: targetUrl, actions },
       })
     )
 

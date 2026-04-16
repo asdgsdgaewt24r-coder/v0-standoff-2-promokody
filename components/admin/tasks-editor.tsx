@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import {
   Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell, ShieldCheck,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer
@@ -438,13 +437,9 @@ export default function TasksEditor() {
   const loadTasks = async () => {
     setLoading(true)
     try {
-      const supabase = createClient()
-      const { data, error } = await supabase
-        .from('sub_tasks')
-        .select('*')
-        .order('position', { ascending: true })
-      if (error) throw error
-      setTasks(data || [])
+      const res = await fetch('/api/sub-tasks')
+      const data = await res.json()
+      setTasks(Array.isArray(data) ? data : [])
     } catch {
       // silent
     } finally {
@@ -455,10 +450,10 @@ export default function TasksEditor() {
   const saveTask = async (task: SubTask) => {
     setSaving(task.id)
     try {
-      const supabase = createClient()
-      const { error } = await supabase
-        .from('sub_tasks')
-        .update({
+      await fetch(`/api/sub-tasks/${task.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           title: task.title,
           description: task.description,
           image_url: task.image_url,
@@ -472,10 +467,8 @@ export default function TasksEditor() {
           timer_seconds: task.timer_seconds,
           is_push_task: task.is_push_task,
           is_verify_task: task.is_verify_task,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', task.id)
-      if (error) throw error
+        }),
+      })
     } catch {
       // silent
     } finally {
@@ -503,8 +496,7 @@ export default function TasksEditor() {
   const handleDelete = async (id: string) => {
     if (!confirm('Удалить это задание?')) return
     try {
-      const supabase = createClient()
-      await supabase.from('sub_tasks').delete().eq('id', id)
+      await fetch(`/api/sub-tasks/${id}`, { method: 'DELETE' })
       setTasks((prev) => prev.filter((t) => t.id !== id))
     } catch {
       // silent
@@ -520,10 +512,13 @@ export default function TasksEditor() {
     const updated = newTasks.map((t, i) => ({ ...t, position: i + 1 }))
     setTasks(updated)
 
-    const supabase = createClient()
     await Promise.all(
       updated.slice(index - 1, index + 1).map((t) =>
-        supabase.from('sub_tasks').update({ position: t.position }).eq('id', t.id)
+        fetch(`/api/sub-tasks/${t.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ position: t.position }),
+        })
       )
     )
   }
@@ -535,21 +530,24 @@ export default function TasksEditor() {
     const updated = newTasks.map((t, i) => ({ ...t, position: i + 1 }))
     setTasks(updated)
 
-    const supabase = createClient()
     await Promise.all(
       updated.slice(index, index + 2).map((t) =>
-        supabase.from('sub_tasks').update({ position: t.position }).eq('id', t.id)
+        fetch(`/api/sub-tasks/${t.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ position: t.position }),
+        })
       )
     )
   }
 
   const handleAdd = async () => {
     try {
-      const supabase = createClient()
       const maxPos = tasks.length > 0 ? Math.max(...tasks.map((t) => t.position)) : 0
-      const { data, error } = await supabase
-        .from('sub_tasks')
-        .insert({
+      const res = await fetch('/api/sub-tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           position: maxPos + 1,
           title: 'Новое задание',
           description: 'Описание нового задания',
@@ -562,11 +560,11 @@ export default function TasksEditor() {
           timer_seconds: 15,
           is_push_task: false,
           is_verify_task: false,
-        })
-        .select()
-        .single()
-      if (error) throw error
-      setTasks((prev) => [...prev, data])
+          image_url: null,
+        }),
+      })
+      const data = await res.json()
+      if (data?.id) setTasks((prev) => [...prev, data])
     } catch {
       // silent
     } finally {

@@ -1,29 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 export async function POST(request: NextRequest) {
   try {
     const token = request.cookies.get('admin_session')?.value
 
     if (token) {
-      const supabase = await createClient()
-      
-      // Delete session from DB
-      await supabase
-        .from('admin_sessions')
-        .delete()
-        .eq('token', token)
+      await pool.query(`DELETE FROM admin_sessions WHERE token = $1`, [token])
     }
 
-    // Clear cookie
     const response = NextResponse.json({ success: true })
     response.cookies.delete('admin_session')
-
     return response
   } catch {
-    return NextResponse.json(
-      { error: 'Ошибка выхода' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Ошибка выхода' }, { status: 500 })
   }
 }

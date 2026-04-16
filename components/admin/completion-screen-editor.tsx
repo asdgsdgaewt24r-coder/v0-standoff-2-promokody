@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { Save, Trophy, ChevronRight, Loader2, CheckCircle, ImageIcon, Link, Type, AlignLeft, Palette } from 'lucide-react'
 
 interface CompletionScreen {
@@ -40,31 +39,44 @@ export default function CompletionScreenEditor() {
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    const fetch = async () => {
-      const supabase = createClient()
-      const { data } = await supabase.from('sub_completion_screen').select('*').limit(1).single()
-      if (data) setForm(data)
-      setLoading(false)
+    const load = async () => {
+      try {
+        const res = await fetch('/api/completion-screen')
+        const data = await res.json()
+        if (data?.id) setForm(data)
+      } catch {
+        // silent
+      } finally {
+        setLoading(false)
+      }
     }
-    fetch()
+    load()
   }, [])
 
   const handleSave = async () => {
     setSaving(true)
-    const supabase = createClient()
-    await supabase.from('sub_completion_screen').update({
-      title: form.title,
-      subtitle: form.subtitle,
-      button_text: form.button_text,
-      button_url: form.button_url,
-      button_color: form.button_color,
-      footer_text: form.footer_text,
-      image_url: form.image_url || null,
-      updated_at: new Date().toISOString(),
-    }).eq('id', form.id)
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2500)
+    try {
+      await fetch('/api/completion-screen', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: form.id,
+          title: form.title,
+          subtitle: form.subtitle,
+          button_text: form.button_text,
+          button_url: form.button_url,
+          button_color: form.button_color,
+          footer_text: form.footer_text,
+          image_url: form.image_url || null,
+        }),
+      })
+    } catch {
+      // silent
+    } finally {
+      setSaving(false)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
+    }
   }
 
   const set = (field: keyof CompletionScreen, value: string) =>

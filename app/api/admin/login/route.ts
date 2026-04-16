@@ -1,97 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
 
 export async function POST(request: NextRequest) {
   try {
     const { username, password } = await request.json()
-    
+
     if (!username || !password) {
-      return NextResponse.json(
-        { error: 'Логин и пароль обязательны' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Логин и пароль обязательны' }, { status: 400 })
     }
 
-    const supabase = await createClient()
     const ip = request.headers.get('x-forwarded-for') || 'unknown'
     const userAgent = request.headers.get('user-agent') || 'unknown'
 
     // Find user
-    const { data: user, error: userError } = await supabase
-      .from('admin_users')
-      .select('*')
-      .eq('username', username)
-      .single()
+    const { rows } = await pool.query(
+      `SELECT * FROM admin_users WHERE username = $1 LIMIT 1`,
+      [username]
+    )
+    const user = rows[0]
 
-    if (userError || !user) {
-      // Log failed attempt
-      await supabase.from('admin_login_attempts').insert({
-        username,
-        success: false,
-        ip_address: ip,
-      })
-      
-      return NextResponse.json(
-        { error: 'Неверный логин или пароль' },
-        { status: 401 }
+    if (!user) {
+      await pool.query(
+        `INSERT INTO admin_login_attempts (username, success, ip_address) VALUES ($1, false, $2)`,
+        [username, ip]
       )
+      return NextResponse.json({ error: 'Неверный логин или пароль' }, { status: 401 })
     }
 
     // Verify password
     const isValid = await bcrypt.compare(password, user.password_hash)
-    
+
     if (!isValid) {
-      // Log failed attempt
-      await supabase.from('admin_login_attempts').insert({
-        username,
-        success: false,
-        ip_address: ip,
-      })
-      
-      return NextResponse.json(
-        { error: 'Неверный логин или пароль' },
-        { status: 401 }
+      await pool.query(
+        `INSERT INTO admin_login_attempts (username, success, ip_address) VALUES ($1, false, $2)`,
+        [username, ip]
       )
+      return NextResponse.json({ error: 'Неверный логин или пароль' }, { status: 401 })
     }
 
     // Create session token
     const token = randomBytes(32).toString('hex')
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
 
-    // Save session to DB
-    const { error: sessionError } = await supabase
-      .from('admin_sessions')
-      .insert({
-        user_id: user.id,
-        token,
-        expires_at: expiresAt.toISOString(),
-        ip_address: ip,
-        user_agent: userAgent,
-      })
+    await pool.query(
+      `INSERT INTO admin_sessions (user_id, token, expires_at, ip_address, user_agent)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [user.id, token, expiresAt.toISOString(), ip, userAgent]
+    )
 
-    if (sessionError) {
-      return NextResponse.json(
-        { error: 'Ошибка создания сессии' },
-        { status: 500 }
-      )
-    }
+    await pool.query(`UPDATE admin_users SET last_login = NOW() WHERE id = $1`, [user.id])
 
-    // Update last login
-    await supabase
-      .from('admin_users')
-      .update({ last_login: new Date().toISOString() })
-      .eq('id', user.id)
+    await pool.query(
+      `INSERT INTO admin_login_attempts (username, success, ip_address) VALUES ($1, true, $2)`,
+      [username, ip]
+    )
 
-    // Log successful attempt
-    await supabase.from('admin_login_attempts').insert({
-      username,
-      success: true,
-      ip_address: ip,
-    })
-
-    // Create response with cookie
     const response = NextResponse.json({
       success: true,
       user: { id: user.id, username: user.username },
@@ -107,9 +72,6 @@ export async function POST(request: NextRequest) {
 
     return response
   } catch {
-    return NextResponse.json(
-      { error: 'Внутренняя ошибка сервера' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Внутренняя ошибка сервера' }, { status: 500 })
   }
 }

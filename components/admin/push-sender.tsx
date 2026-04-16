@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useState, useEffect } from 'react'
 import {
   Send, Bell, Image, Link, Plus, Trash2, Eye, EyeOff,
   ExternalLink, Users, Clock, CheckCircle, AlertCircle, ChevronDown, ChevronUp
@@ -52,30 +51,29 @@ export default function PushSender() {
   const [showBtn2, setShowBtn2] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(true)
 
-  const supabase = useMemo(() => createClient(), [])
-
   useEffect(() => {
     fetchHistory()
     fetchSubCount()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase])
+  }, [])
 
   const fetchSubCount = async () => {
-    const { count } = await supabase.from('push_subscriptions').select('*', { count: 'exact', head: true })
-    setSubCount(count ?? 0)
+    try {
+      const res = await fetch('/api/push/count')
+      const data = await res.json()
+      setSubCount(data.count ?? 0)
+    } catch {
+      setSubCount(0)
+    }
   }
 
   const fetchHistory = async () => {
     setHistoryLoading(true)
     try {
-      const { data, error } = await supabase
-        .from('push_notifications')
-        .select('id, title, body, image_url, action_url, btn1_label, btn2_label, recipient_count, sent_at, status')
-        .order('sent_at', { ascending: false })
-        .limit(10)
-      if (!error) setHistory(data ?? [])
+      const res = await fetch('/api/push/history')
+      const data = await res.json()
+      setHistory(Array.isArray(data) ? data : [])
     } catch {
-      // таблица может не существовать
+      // silent
     } finally {
       setHistoryLoading(false)
     }

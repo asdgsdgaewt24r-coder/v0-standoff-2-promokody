@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
 
 interface SubTask {
@@ -126,14 +125,12 @@ function CompletionScreen({
   const btnColor = completionScreen?.button_color ?? '#ff6b35'
 
   useEffect(() => {
-    const supabase = createClient()
-    supabase
-      .from('reviews')
-      .select('id, username, rating, text')
-      .eq('is_visible', true)
-      .order('created_at', { ascending: false })
-      .limit(10)
-      .then(({ data }) => { if (data) setReviews(data) })
+    fetch('/api/reviews')
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data)) setReviews(data.filter((r: Review) => r.is_visible !== false).slice(0, 10))
+      })
+      .catch(() => {})
   }, [])
 
   return (
@@ -275,18 +272,15 @@ export default function SubPage() {
     }
   }, [])
 
-  const supabase = useMemo(() => createClient(), [])
-
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [tasksRes, screenRes] = await Promise.all([
-          supabase.from('sub_tasks').select('*').eq('is_active', true).order('position', { ascending: true }),
-          supabase.from('sub_completion_screen').select('*').limit(1).single(),
+          fetch('/api/sub-tasks').then(r => r.json()),
+          fetch('/api/completion-screen').then(r => r.json()),
         ])
-        if (tasksRes.error) throw tasksRes.error
-        setTasks(tasksRes.data || [])
-        if (screenRes.data) setCompletionScreen(screenRes.data)
+        setTasks(Array.isArray(tasksRes) ? tasksRes.filter((t: SubTask) => t.is_active) : [])
+        if (screenRes?.id) setCompletionScreen(screenRes)
       } catch {
         // silent
       } finally {
@@ -294,7 +288,7 @@ export default function SubPage() {
       }
     }
     fetchData()
-  }, [supabase])
+  }, [])
 
   const startTimer = (seconds: number) => {
     setTimerReady(false)

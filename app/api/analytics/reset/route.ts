@@ -1,19 +1,9 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 export async function POST() {
   try {
-    const supabase = await createClient()
-
-    const { error } = await supabase
-      .from('analytics')
-      .delete()
-      .gte('created_at', '2000-01-01')
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
+    await pool.query(`DELETE FROM analytics WHERE created_at >= '2000-01-01'`)
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

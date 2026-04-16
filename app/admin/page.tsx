@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useEffect, useState } from 'react'
 import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
@@ -83,18 +82,17 @@ export default function AdminPage() {
     }
   }
 
-  const supabase = useMemo(() => createClient(), [])
-
   const loadDashboardData = async () => {
     try {
-      // Load analytics
-      const { data: analyticsData } = await supabase
-        .from('analytics')
-        .select('event_type')
-        .order('created_at', { ascending: false })
+      const [analyticsRes, notifRes, settingsRes, countRes] = await Promise.all([
+        fetch('/api/analytics/list?range=all').then(r => r.json()),
+        fetch('/api/push/history').then(r => r.json()),
+        fetch('/api/site-settings').then(r => r.json()),
+        fetch('/api/push/count').then(r => r.json()),
+      ])
 
-      if (analyticsData) {
-        const grouped = analyticsData.reduce(
+      if (Array.isArray(analyticsRes)) {
+        const grouped = analyticsRes.reduce(
           (acc: Record<string, number>, item: { event_type: string }) => {
             acc[item.event_type] = (acc[item.event_type] || 0) + 1
             return acc
@@ -109,46 +107,14 @@ export default function AdminPage() {
         )
       }
 
-      // Load notifications
-      const { data: notifData } = await supabase
-        .from('push_notifications')
-        .select('id, title, body, sent_at, recipient_count')
-        .order('sent_at', { ascending: false })
-        .limit(10)
+      if (Array.isArray(notifRes)) setNotifications(notifRes)
 
-      if (notifData) {
-        setNotifications(notifData)
+      if (settingsRes?.redirect_url !== undefined) {
+        setRedirectUrl(settingsRes.redirect_url)
+        setActiveLanding(settingsRes.active_landing || 'promo')
       }
 
-      // Load settings
-      const { data: settingsData } = await supabase
-        .from('site_settings')
-        .select('redirect_url, active_landing')
-        .eq('id', 1)
-        .maybeSingle()
-
-      if (settingsData) {
-        setRedirectUrl(settingsData.redirect_url)
-        setActiveLanding(settingsData.active_landing || 'promo')
-      }
-
-      // Load subscription count
-      const { count } = await supabase
-        .from('push_subscriptions')
-        .select('*', { count: 'exact', head: true })
-
-      setSubscriptionCount(count || 0)
-
-      // Load login attempts
-      const { data: attemptsData } = await supabase
-        .from('admin_login_attempts')
-        .select('*')
-        .order('attempted_at', { ascending: false })
-        .limit(20)
-
-      if (attemptsData) {
-        setLoginAttempts(attemptsData)
-      }
+      setSubscriptionCount(countRes?.count || 0)
     } catch {
       // silent
     }
@@ -227,15 +193,12 @@ export default function AdminPage() {
   const updateSettings = async () => {
     setLoading(true)
     try {
-      const { error } = await supabase
-        .from('site_settings')
-        .update({ 
-          redirect_url: redirectUrl,
-          active_landing: activeLanding
-        })
-        .eq('id', 1)
-
-      if (error) throw error
+      const res = await fetch('/api/site-settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ redirect_url: redirectUrl, active_landing: activeLanding }),
+      })
+      if (!res.ok) throw new Error()
       alert('Настройки сохранены!')
     } catch {
       alert('Ошибка сохранения настроек')

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 export const runtime = 'nodejs'
 
@@ -12,16 +12,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing subscription endpoint' }, { status: 400 })
     }
 
-    const supabase = await createClient()
-
-    const { error } = await supabase
-      .from('push_subscriptions')
-      .delete()
-      .eq('endpoint', endpoint)
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
+    await pool.query(`DELETE FROM push_subscriptions WHERE endpoint = $1`, [endpoint])
 
     return NextResponse.json({ success: true })
   } catch {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 export async function GET(request: NextRequest) {
   try {
@@ -9,33 +9,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ authenticated: false })
     }
 
-    const supabase = await createClient()
+    const { rows } = await pool.query(
+      `SELECT s.*, u.id as user_id, u.username
+       FROM admin_sessions s
+       JOIN admin_users u ON u.id = s.user_id
+       WHERE s.token = $1 AND s.expires_at > NOW()
+       LIMIT 1`,
+      [token]
+    )
 
-    // Find valid session
-    const { data: session, error } = await supabase
-      .from('admin_sessions')
-      .select('*, admin_users(*)')
-      .eq('token', token)
-      .gt('expires_at', new Date().toISOString())
-      .single()
-
-    if (error || !session) {
+    if (!rows.length) {
       const response = NextResponse.json({ authenticated: false })
       response.cookies.delete('admin_session')
       return response
     }
 
+    const session = rows[0]
     return NextResponse.json({
       authenticated: true,
-      user: {
-        id: session.admin_users.id,
-        username: session.admin_users.username,
-      },
+      user: { id: session.user_id, username: session.username },
     })
   } catch {
-    return NextResponse.json(
-      { authenticated: false },
-      { status: 500 }
-    )
+    return NextResponse.json({ authenticated: false }, { status: 500 })
   }
 }

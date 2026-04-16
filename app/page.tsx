@@ -2,21 +2,16 @@ import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
 import LandingLandl from '@/components/landing-landl'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
-export const revalidate = 30 // re-fetch from Supabase at most every 30s
+export const revalidate = 30
 
 export default async function Home() {
   let landing: 'promo' | 'knife' | 'knife2' | 'landl' = 'promo'
 
   try {
-    const supabase = await createClient()
-    const { data } = await supabase
-      .from('site_settings')
-      .select('active_landing')
-      .eq('id', 1)
-      .maybeSingle()
-    if (data?.active_landing) landing = data.active_landing
+    const { rows } = await pool.query(`SELECT active_landing FROM site_settings WHERE id = 1 LIMIT 1`)
+    if (rows[0]?.active_landing) landing = rows[0].active_landing
   } catch {
     // fallback to 'promo'
   }

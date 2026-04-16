@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import {
   BarChart3,
   TrendingUp,
@@ -45,12 +44,10 @@ export default function AnalyticsDashboard() {
   const [resetting, setResetting] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
 
-  const supabase = useMemo(() => createClient(), [])
-
   useEffect(() => {
     loadAnalytics()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateRange, supabase])
+  }, [dateRange])
 
   const resetAnalytics = async () => {
     if (!confirmReset) {
@@ -75,24 +72,9 @@ export default function AnalyticsDashboard() {
   const loadAnalytics = async () => {
     setLoading(true)
     try {
-      let query = supabase
-        .from('analytics')
-        .select('id, visitor_id, event_type, utm_source, utm_medium, utm_campaign, utm_content, device_type, browser, os, country, city, referrer, page_url, session_id, landing_type, created_at')
-        .order('created_at', { ascending: false })
-
-      const now = new Date()
-      if (dateRange === '24h') {
-        query = query.gte('created_at', new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString())
-      } else if (dateRange === '7d') {
-        query = query.gte('created_at', new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString())
-      } else if (dateRange === '30d') {
-        query = query.gte('created_at', new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString())
-      }
-
-      const { data: records, error } = await query.limit(5000)
-
-      if (error) throw error
-      setData(records || [])
+      const res = await fetch(`/api/analytics/list?range=${dateRange}`)
+      const records = await res.json()
+      setData(Array.isArray(records) ? records : [])
     } catch {
       // silent
     } finally {

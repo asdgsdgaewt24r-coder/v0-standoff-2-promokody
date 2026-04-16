@@ -1,33 +1,24 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 export default function GoPage() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
     const trackAndRedirect = async () => {
-      const supabase = createClient()
       const defaultUrl = 'https://t.me/standoff2codes'
-      
-      try {
-        // Get redirect URL from settings
-        const { data: settings } = await supabase
-          .from('site_settings')
-          .select('redirect_url')
-          .eq('id', 1)
-          .single()
 
+      try {
+        const res = await fetch('/api/site-settings')
+        const settings = await res.json()
         const redirectUrl = settings?.redirect_url || defaultUrl
 
-        // Redirect after short delay (tracking handled by landing page)
         setTimeout(() => {
           window.location.href = redirectUrl
         }, 100)
       } catch {
         setError(true)
-        // Redirect anyway if settings fetch fails
         setTimeout(() => {
           window.location.href = defaultUrl
         }, 500)

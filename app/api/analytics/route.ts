@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 function getDeviceType(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
   const ua = userAgent.toLowerCase()
@@ -32,9 +32,9 @@ function getOS(userAgent: string): string {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { 
-      visitor_id, 
-      event_type, 
+    const {
+      visitor_id,
+      event_type,
       utm_source,
       utm_medium,
       utm_campaign,
@@ -49,10 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid event type' }, { status: 400 })
     }
 
-    const supabase = await createClient()
     const userAgent = request.headers.get('user-agent') || ''
-    
-    // Support Vercel geo headers, Cloudflare (CF-IPCountry), or plain fallback
     const country =
       request.headers.get('x-vercel-ip-country') ||
       request.headers.get('cf-ipcountry') ||
@@ -62,27 +59,29 @@ export async function POST(request: NextRequest) {
       request.headers.get('cf-ipcity') ||
       null
 
-    const { error } = await supabase.from('analytics').insert({
-      visitor_id: visitor_id || `visitor_${Math.random().toString(36).substr(2, 9)}`,
-      event_type,
-      utm_source: utm_source || null,
-      utm_medium: utm_medium || null,
-      utm_campaign: utm_campaign || null,
-      utm_content: utm_content || null,
-      device_type: getDeviceType(userAgent),
-      browser: getBrowser(userAgent),
-      os: getOS(userAgent),
-      country,
-      city,
-      referrer: referrer || null,
-      page_url: page_url || null,
-      session_id: session_id || null,
-      landing_type: landing_type || null,
-    })
-
-    if (error) {
-      return NextResponse.json({ error: 'Failed to record analytics' }, { status: 500 })
-    }
+    await pool.query(
+      `INSERT INTO analytics
+        (visitor_id, event_type, utm_source, utm_medium, utm_campaign, utm_content,
+         device_type, browser, os, country, city, referrer, page_url, session_id, landing_type)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [
+        visitor_id || `visitor_${Math.random().toString(36).substr(2, 9)}`,
+        event_type,
+        utm_source || null,
+        utm_medium || null,
+        utm_campaign || null,
+        utm_content || null,
+        getDeviceType(userAgent),
+        getBrowser(userAgent),
+        getOS(userAgent),
+        country,
+        city,
+        referrer || null,
+        page_url || null,
+        session_id || null,
+        landing_type || null,
+      ]
+    )
 
     return NextResponse.json({ success: true })
   } catch {

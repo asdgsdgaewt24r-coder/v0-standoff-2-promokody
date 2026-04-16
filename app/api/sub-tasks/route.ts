@@ -1,0 +1,26 @@
+import { NextRequest, NextResponse } from 'next/server'
+import pool from '@/lib/db'
+
+export async function GET() {
+  try {
+    const { rows } = await pool.query(`SELECT * FROM sub_tasks ORDER BY position ASC`)
+    return NextResponse.json(rows)
+  } catch {
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { rows } = await pool.query(
+      `INSERT INTO sub_tasks (title, description, image_url, button_text, button_url, button_color, badge_text, is_active, timer_enabled, timer_seconds, is_push_task, is_verify_task, position)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,(SELECT COALESCE(MAX(position),0)+1 FROM sub_tasks))
+       RETURNING *`,
+      [body.title, body.description, body.image_url, body.button_text, body.button_url, body.button_color, body.badge_text, body.is_active, body.timer_enabled, body.timer_seconds, body.is_push_task, body.is_verify_task]
+    )
+    return NextResponse.json(rows[0])
+  } catch {
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}

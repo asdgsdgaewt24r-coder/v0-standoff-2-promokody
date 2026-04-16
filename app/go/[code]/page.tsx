@@ -1,5 +1,5 @@
 import { redirect, notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import pool from '@/lib/db'
 
 interface Props {
   params: Promise<{ code: string }>
@@ -7,26 +7,20 @@ interface Props {
 
 export default async function GoPage({ params }: Props) {
   const { code } = await params
-  const supabase = await createClient()
 
-  const { data: link } = await supabase
-    .from('short_links')
-    .select('id, target_url, clicks')
-    .eq('code', code)
-    .maybeSingle()
+  const { rows } = await pool.query(
+    `SELECT id, target_url, clicks FROM short_links WHERE code = $1`,
+    [code]
+  )
+  const link = rows[0]
 
   if (!link) {
     notFound()
   }
 
-  // Increment click counter — fire and forget, don't block redirect
-  supabase
-    .from('short_links')
-    .update({ clicks: link.clicks + 1 })
-    .eq('id', link.id)
-    .then(() => {})
+  // Increment click counter — fire and forget
+  pool.query(`UPDATE short_links SET clicks = clicks + 1 WHERE id = $1`, [link.id])
 
-  // Ensure absolute URL and redirect — must NOT be inside try/catch
   const target = link.target_url.startsWith('http')
     ? link.target_url
     : `https://${link.target_url}`

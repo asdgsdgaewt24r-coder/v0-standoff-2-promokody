@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { Star, Plus, Trash2, Eye, EyeOff, Save, Loader2 } from 'lucide-react'
 
 interface Review {
@@ -23,8 +22,6 @@ export default function ReviewsEditor() {
   const [newReview, setNewReview] = useState({ username: '', text: '', rating: 5 })
   const [showAddForm, setShowAddForm] = useState(false)
 
-  const supabase = createClient()
-
   useEffect(() => {
     loadReviews()
   }, [])
@@ -32,11 +29,9 @@ export default function ReviewsEditor() {
   const loadReviews = async () => {
     setLoading(true)
     try {
-      const { data } = await supabase
-        .from('reviews')
-        .select('*')
-        .order('created_at', { ascending: false })
-      if (data) setReviews(data)
+      const res = await fetch('/api/reviews')
+      const data = await res.json()
+      if (Array.isArray(data)) setReviews(data)
     } catch {
       // silent
     } finally {
@@ -47,10 +42,11 @@ export default function ReviewsEditor() {
   const toggleVisible = async (review: Review) => {
     setSaving(review.id)
     try {
-      await supabase
-        .from('reviews')
-        .update({ is_visible: !review.is_visible })
-        .eq('id', review.id)
+      await fetch(`/api/reviews/${review.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_visible: !review.is_visible }),
+      })
       setReviews(prev => prev.map(r => r.id === review.id ? { ...r, is_visible: !r.is_visible } : r))
     } catch {
       // silent
@@ -62,7 +58,7 @@ export default function ReviewsEditor() {
   const deleteReview = async (id: number) => {
     setDeleting(id)
     try {
-      await supabase.from('reviews').delete().eq('id', id)
+      await fetch(`/api/reviews/${id}`, { method: 'DELETE' })
       setReviews(prev => prev.filter(r => r.id !== id))
     } catch {
       // silent
@@ -75,12 +71,13 @@ export default function ReviewsEditor() {
     if (!newReview.username.trim() || !newReview.text.trim()) return
     setAdding(true)
     try {
-      const { data } = await supabase
-        .from('reviews')
-        .insert({ username: newReview.username, text: newReview.text, rating: newReview.rating })
-        .select()
-        .single()
-      if (data) setReviews(prev => [data, ...prev])
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newReview),
+      })
+      const data = await res.json()
+      if (data?.id) setReviews(prev => [data, ...prev])
       setNewReview({ username: '', text: '', rating: 5 })
       setShowAddForm(false)
     } catch {

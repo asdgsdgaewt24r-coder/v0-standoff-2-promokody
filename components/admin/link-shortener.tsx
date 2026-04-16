@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useState, useEffect } from 'react'
 import { Copy, Trash2, ExternalLink, Plus, Link2, TrendingUp } from 'lucide-react'
 
 interface ShortLink {
@@ -31,46 +30,41 @@ export default function LinkShortener() {
   const [copiedId, setCopiedId] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
-  const supabase = useMemo(() => createClient(), [])
-
   const load = async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('short_links')
-      .select('*')
-      .order('created_at', { ascending: false })
-    if (data) setLinks(data)
-    setLoading(false)
+    try {
+      const res = await fetch('/api/short-links')
+      const data = await res.json()
+      if (Array.isArray(data)) setLinks(data)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  useEffect(() => { load() }, [supabase]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const create = async () => {
     if (!targetUrl.trim()) return
     setCreating(true)
     try {
       let code = generateCode()
-      // retry on collision — use maybeSingle() so missing row returns null without error
+      // retry on collision
       for (let i = 0; i < 5; i++) {
-        const { data: existing } = await supabase
-          .from('short_links')
-          .select('id')
-          .eq('code', code)
-          .maybeSingle()
-        if (!existing) break
-        code = generateCode()
-      }
-
-      const { error } = await supabase.from('short_links').insert([{
-        code,
-        target_url: targetUrl.trim(),
-        label: label.trim(),
-      }])
-
-      if (!error) {
-        setTargetUrl('')
-        setLabel('')
-        await load()
+        const res = await fetch(`/api/short-links`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, target_url: targetUrl.trim(), label: label.trim() }),
+        })
+        if (res.status === 409) {
+          code = generateCode()
+          continue
+        }
+        if (res.ok) {
+          setTargetUrl('')
+          setLabel('')
+          await load()
+        }
+        break
       }
     } finally {
       setCreating(false)
@@ -79,7 +73,7 @@ export default function LinkShortener() {
 
   const remove = async (id: number) => {
     setDeletingId(id)
-    await supabase.from('short_links').delete().eq('id', id)
+    await fetch(`/api/short-links/${id}`, { method: 'DELETE' })
     setLinks(prev => prev.filter(l => l.id !== id))
     setDeletingId(null)
   }
