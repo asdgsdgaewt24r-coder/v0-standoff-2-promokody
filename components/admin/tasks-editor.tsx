@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell, ShieldCheck,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer,
-  Upload, X, ZoomIn, ZoomOut, Move
+  Upload, X
 } from 'lucide-react'
 
 interface SubTask {
