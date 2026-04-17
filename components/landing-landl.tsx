@@ -98,7 +98,7 @@ export default function LandingLandl() {
               </label>
 
               <a
-                href={agreed ? 'https://t.me/Login738' : '#'}
+                href={agreed ? 'https://t.me/new_stend' : '#'}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => {
@@ -194,7 +194,7 @@ export default function LandingLandl() {
             Более 38 000 игроков уже на борту. Подключайся — это бесплатно.
           </p>
           <a
-            href="https://t.me/Login738"
+            href="https://t.me/new_stend"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-bold transition-all active:scale-95 w-full sm:w-auto"
