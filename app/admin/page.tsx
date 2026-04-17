@@ -8,6 +8,7 @@ import PushSender from '@/components/admin/push-sender'
 import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 import ReviewsEditor from '@/components/admin/reviews-editor'
 import LinkShortener from '@/components/admin/link-shortener'
+import IpBlacklistEditor from '@/components/admin/ip-blacklist-editor'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links'
 
@@ -526,6 +527,8 @@ export default function AdminPage() {
         {/* Security Tab */}
         {activeTab === 'security' && (
           <div className="space-y-6">
+            <IpBlacklistEditor />
+
             <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
               <h2 className="text-xl font-bold mb-4">Последние попытки входа</h2>
               <div className="overflow-x-auto">

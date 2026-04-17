@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { getIpFromRequest } from '@/lib/get-client-ip'
 
 function getDeviceType(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
   const ua = userAgent.toLowerCase()
@@ -58,13 +59,14 @@ export async function POST(request: NextRequest) {
       request.headers.get('x-vercel-ip-city') ||
       request.headers.get('cf-ipcity') ||
       null
+    const ipAddress = getIpFromRequest(request)
 
     // Fire-and-forget — don't block client response on DB write
     pool.query(
       `INSERT INTO analytics
         (visitor_id, event_type, utm_source, utm_medium, utm_campaign, utm_content,
-         device_type, browser, os, country, city, referrer, page_url, session_id, landing_type)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+         device_type, browser, os, country, city, referrer, page_url, session_id, landing_type, ip_address)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [
         visitor_id || `visitor_${Math.random().toString(36).substr(2, 9)}`,
         event_type,
@@ -81,6 +83,7 @@ export async function POST(request: NextRequest) {
         page_url || null,
         session_id || null,
         landing_type || null,
+        ipAddress,
       ]
     ).catch((e) => console.error('[analytics] write failed:', e))
 
