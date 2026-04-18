@@ -738,8 +738,6 @@ export default function TasksEditor() {
       setTasks((prev) => prev.filter((t) => t.id !== id))
     } catch {
       // silent
-    } finally {
-      setDeleting(null)
     }
   }
 
@@ -808,8 +806,6 @@ export default function TasksEditor() {
       if (data?.id) setTasks((prev) => [...prev, data])
     } catch {
       // silent
-    } finally {
-      setAdding(false)
     }
   }
 

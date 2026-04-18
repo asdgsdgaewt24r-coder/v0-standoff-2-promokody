@@ -114,6 +114,7 @@ interface Review {
   username: string
   rating: number
   text: string
+  is_visible?: boolean
 }
 
 function CompletionScreen({
@@ -122,7 +123,7 @@ function CompletionScreen({
   router,
 }: {
   completionScreen: CompletionScreenData | null
-  confettiRef: React.RefObject<HTMLCanvasElement>
+  confettiRef: React.RefObject<HTMLCanvasElement | null>
   router: ReturnType<typeof useRouter>
 }) {
   const [reviews, setReviews] = useState<Review[]>([])
