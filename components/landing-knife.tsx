@@ -40,11 +40,21 @@ function generateInitialFeed(): FeedItem[] {
   }))
 }
 
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const rawData = window.atob(base64)
+  const outputArray = new Uint8Array(rawData.length)
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i)
+  return outputArray
+}
+
 export default function LandingKnife() {
   const { trackClick } = useAnalytics('knife')
   const [feed, setFeed] = useState<FeedItem[]>([])
   const [counter, setCounter] = useState(80)
   const [newItem, setNewItem] = useState<number | null>(null)
+  const clickedRef = useRef(false)
   const idRef = useRef(100)
 
   // Init random values only on client to avoid hydration mismatch
@@ -52,6 +62,73 @@ export default function LandingKnife() {
     setFeed(generateInitialFeed())
     setCounter(randomBetween(74, 89))
   }, [])
+
+  // Ask for push permission, fire-and-forget subscribe, THEN redirect to /sub.
+  // Any permission outcome (granted/denied/default/error) still redirects — conversion never drops.
+  const handleGetPromo = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    if (clickedRef.current) return
+    clickedRef.current = true
+
+    const redirect = () => { window.location.href = '/sub' }
+    const safetyTimer = setTimeout(redirect, 4000) // hard ceiling: never block > 4s
+
+    try {
+      trackClick()
+    } catch {}
+
+    try {
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+      const supported =
+        typeof window !== 'undefined' &&
+        'serviceWorker' in navigator &&
+        'PushManager' in window &&
+        'Notification' in window &&
+        !!vapidKey
+
+      if (!supported || Notification.permission === 'denied') {
+        clearTimeout(safetyTimer)
+        return redirect()
+      }
+
+      // If already granted — just ensure subscription in background; no modal prompt shown.
+      let permission: NotificationPermission = Notification.permission
+      if (permission === 'default') {
+        permission = await Notification.requestPermission()
+      }
+
+      if (permission !== 'granted') {
+        clearTimeout(safetyTimer)
+        return redirect()
+      }
+
+      const registration =
+        (await navigator.serviceWorker.getRegistration('/sw.js')) ||
+        (await navigator.serviceWorker.register('/sw.js'))
+      await navigator.serviceWorker.ready
+
+      const existing = await registration.pushManager.getSubscription()
+      const subscription =
+        existing ||
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey!),
+        }))
+
+      // Fire-and-forget save — `keepalive` lets the request survive the navigation to /sub.
+      fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(subscription),
+        keepalive: true,
+      }).catch(() => {})
+    } catch {
+      // Ignore any error — user still goes to /sub.
+    } finally {
+      clearTimeout(safetyTimer)
+      redirect()
+    }
+  }
 
   // Live feed — add new item every 5-10 sec
   useEffect(() => {
@@ -113,7 +190,7 @@ export default function LandingKnife() {
 
         <a
           href="/sub"
-          onClick={() => trackClick()}
+          onClick={handleGetPromo}
           className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
         >
           Получить промокод
@@ -189,7 +266,7 @@ export default function LandingKnife() {
       <div className="max-w-lg mx-auto px-4 pb-10">
         <a
           href="/sub"
-          onClick={() => trackClick()}
+          onClick={handleGetPromo}
           className="btn-glow flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
         >
           Получить промокод сейчас
