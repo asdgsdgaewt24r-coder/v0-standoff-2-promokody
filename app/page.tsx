@@ -5,10 +5,23 @@ import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
 import pool from '@/lib/db'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
+import { headers } from 'next/headers'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ force?: string }>
+}) {
+  // Fast-path for bots routed here by Nginx (X-Force-Decoy header OR ?force=landl).
+  // We bypass DB entirely to keep server load minimal under bot attacks.
+  const sp = await searchParams
+  const h = await headers()
+  if (sp?.force === 'landl' || h.get('x-force-decoy') === '1') {
+    return <LandingLandl />
+  }
+
   let landing: 'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' = 'promo'
 
   try {
