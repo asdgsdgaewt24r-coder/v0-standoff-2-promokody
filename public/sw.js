@@ -17,6 +17,7 @@ self.addEventListener('push', (event) => {
     body: data.body || '',
     icon: data.icon || '/icon-dark-32x32.png',
     badge: '/icon-dark-32x32.png',
+    image: data.image || undefined,
     data: data.data || { url: '/' },
     actions: notifActions,
     tag: 'notification',
