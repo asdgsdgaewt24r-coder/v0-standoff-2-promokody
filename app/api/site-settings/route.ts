@@ -1,12 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 import { invalidateSecurityToggles } from '@/lib/security-toggles'
 import { invalidateDatacenterCache } from '@/lib/datacenter-cache'
 
-export async function GET() {
+// Fields that public callers (GET without admin session) are allowed to see.
+// Everything else — including all security toggles — is admin-only so that
+// an attacker can't probe which protections are active before an attack.
+const PUBLIC_FIELDS = new Set(['redirect_url', 'active_landing', 'push_prompt_on_cta'])
+
+export async function GET(request: NextRequest) {
   try {
     const { rows } = await pool.query(`SELECT * FROM site_settings WHERE id = 1 LIMIT 1`)
-    return NextResponse.json(rows[0] || {})
+    const row = rows[0] || {}
+    const admin = await requireAdmin(request)
+    if (admin) return NextResponse.json(row)
+    // Anonymous — strip everything except a small public whitelist.
+    const filtered: Record<string, unknown> = {}
+    for (const k of Object.keys(row)) {
+      if (PUBLIC_FIELDS.has(k)) filtered[k] = row[k]
+    }
+    return NextResponse.json(filtered)
   } catch {
     return NextResponse.json({})
   }
@@ -30,6 +44,12 @@ const TOGGLE_KEYS = new Set([
 ])
 
 export async function PATCH(request: NextRequest) {
+  // ADMIN ONLY — without this check any anonymous visitor could disable the
+  // master kill-switch or change active_landing / redirect_url with a single
+  // curl call. Every mutation goes through requireAdmin().
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const body = await request.json()
     const keys = Object.keys(body).filter((k) => ALLOWED_SETTINGS.has(k))
