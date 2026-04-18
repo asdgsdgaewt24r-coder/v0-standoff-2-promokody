@@ -3,7 +3,13 @@ import { Geist } from 'next/font/google'
 import './globals.css'
 import PushNotificationProvider from '@/components/push-notification-provider'
 
-const _geist = Geist({ subsets: ['latin'], display: 'swap' });
+// `optional` eliminates the visible font-swap flash that users were
+// perceiving as a "half-second loading glitch": if the woff2 hasn't
+// arrived within ~100ms on the very first visit, the browser keeps the
+// metric-matched fallback for this page load and quietly caches Geist
+// for subsequent visits. No FOUT, no layout shift. Purely a perf win,
+// visually indistinguishable from `swap` once the font is cached.
+const _geist = Geist({ subsets: ['latin'], display: 'optional' });
 
 export const metadata: Metadata = {
   title: 'Standoff 2 Промокоды',
