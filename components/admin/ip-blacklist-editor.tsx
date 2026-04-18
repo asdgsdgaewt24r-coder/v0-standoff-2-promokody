@@ -43,10 +43,12 @@ interface Diagnostic {
   your_ip: string | null
   in_blacklist: boolean
   datacenter_match: { provider: string; cidr: string } | null
+  is_desktop: boolean
   toggles: {
     protection_master_enabled: boolean
     ip_blacklist_enabled: boolean
     datacenter_protection_enabled: boolean
+    desktop_blocking_enabled: boolean
   }
   raw_headers: Record<string, string | null>
   would_show_landl: boolean
@@ -222,6 +224,13 @@ export default function IpBlacklistEditor() {
                 <div className="text-[#8892a0]">Нет</div>
               )}
             </div>
+
+            <div className="p-3 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+              <div className="text-xs text-[#8892a0] uppercase tracking-wide mb-1">Тип устройства</div>
+              <div className={diag.is_desktop ? 'text-[#06b6d4] font-semibold' : 'text-[#8892a0]'}>
+                {diag.is_desktop ? 'ПК (десктоп)' : 'Мобильное / планшет'}
+              </div>
+            </div>
           </div>
 
           {/* Status of each toggle, so admin sees instantly if protection is off */}
@@ -229,6 +238,7 @@ export default function IpBlacklistEditor() {
             <StatusChip on={diag.toggles.protection_master_enabled} label="Мастер-защита" />
             <StatusChip on={diag.toggles.ip_blacklist_enabled} label="IP-блэклист" />
             <StatusChip on={diag.toggles.datacenter_protection_enabled} label="Датацентры" />
+            <StatusChip on={diag.toggles.desktop_blocking_enabled} label="Блок ПК" />
           </div>
 
           {!diag.toggles.protection_master_enabled && (

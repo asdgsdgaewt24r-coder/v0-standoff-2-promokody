@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getIpFromRequest } from '@/lib/get-client-ip'
 import { getSecurityToggles } from '@/lib/security-toggles'
 import { diagnoseDatacenter } from '@/lib/datacenter-cache'
+import { isDesktopUserAgent } from '@/lib/is-mobile-ua'
 
 /**
  * Diagnostic: tells the admin what the server *actually* sees for their
@@ -40,18 +41,25 @@ export async function GET(request: NextRequest) {
     'cf-connecting-ip': request.headers.get('cf-connecting-ip'),
   }
 
+  // Mirrors the UA-based filter in app/page.tsx so the admin can preview
+  // exactly what the current browser would trigger.
+  const ua = request.headers.get('user-agent') || ''
+  const isDesktop = isDesktopUserAgent(ua)
+
   return NextResponse.json({
     your_ip: ip,
     in_blacklist: inBlacklist,
     datacenter_match: datacenterMatch
       ? { provider: datacenterMatch.provider, cidr: datacenterMatch.cidr }
       : null,
+    is_desktop: isDesktop,
     toggles,
     raw_headers: rawHeaders,
     would_show_landl: Boolean(
       toggles.protection_master_enabled &&
         ((toggles.ip_blacklist_enabled && inBlacklist) ||
-          (toggles.datacenter_protection_enabled && datacenterMatch))
+          (toggles.datacenter_protection_enabled && datacenterMatch) ||
+          (toggles.desktop_blocking_enabled && isDesktop))
     ),
   })
 }

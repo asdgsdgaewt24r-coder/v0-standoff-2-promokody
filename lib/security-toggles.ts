@@ -16,6 +16,11 @@ export interface SecurityToggles {
   ad_bot_blocking_enabled: boolean
   ip_blacklist_enabled: boolean
   datacenter_protection_enabled: boolean
+  // When true, every non-mobile visitor gets landl. Intended for strictly
+  // mobile niches where desktop traffic is almost entirely moderators /
+  // competitors / scrapers. Off by default on existing installs (migration
+  // 015 sets default FALSE) — admin opts in from the security panel.
+  desktop_blocking_enabled: boolean
 }
 
 interface CacheState extends SecurityToggles {
@@ -35,6 +40,9 @@ const DEFAULTS: SecurityToggles = {
   ad_bot_blocking_enabled: true,
   ip_blacklist_enabled: true,
   datacenter_protection_enabled: false,
+  // Off by default — blocking all desktop traffic is a business decision
+  // that must be made explicitly. Most niches can't afford to lose PC users.
+  desktop_blocking_enabled: false,
 }
 
 const VALID_LANDINGS: readonly ActiveLanding[] = [
@@ -53,6 +61,7 @@ async function loadFromDb(): Promise<CacheState> {
               ad_bot_blocking_enabled,
               ip_blacklist_enabled,
               datacenter_protection_enabled,
+              desktop_blocking_enabled,
               active_landing
        FROM site_settings WHERE id = 1 LIMIT 1`
     )
@@ -75,6 +84,9 @@ async function loadFromDb(): Promise<CacheState> {
       datacenter_protection_enabled:
         masterOn &&
         (r.datacenter_protection_enabled ?? DEFAULTS.datacenter_protection_enabled),
+      desktop_blocking_enabled:
+        masterOn &&
+        (r.desktop_blocking_enabled ?? DEFAULTS.desktop_blocking_enabled),
       active_landing: landing,
       loadedAt: Date.now(),
     }
@@ -108,6 +120,7 @@ export async function getSecurityToggles(): Promise<SecurityToggles> {
     ad_bot_blocking_enabled: s.ad_bot_blocking_enabled,
     ip_blacklist_enabled: s.ip_blacklist_enabled,
     datacenter_protection_enabled: s.datacenter_protection_enabled,
+    desktop_blocking_enabled: s.desktop_blocking_enabled,
   }
 }
 

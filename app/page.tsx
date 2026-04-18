@@ -8,6 +8,7 @@ import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
 import { getSecurityToggles, getActiveLandingCached } from '@/lib/security-toggles'
 import { isIpBlacklisted } from '@/lib/ip-blacklist-cache'
+import { isDesktopUserAgent } from '@/lib/is-mobile-ua'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,11 +40,23 @@ export default async function Home() {
     return renderLanding(await getActiveLandingCached())
   }
 
+  // Fetch UA once — reused by both the ad-bot regex and the desktop filter
+  // below. headers() is a single lookup; `ua` is just a substring scan.
+  const h = await headers()
+  const ua = h.get('user-agent') || ''
+
   // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
-  if (toggles.ad_bot_blocking_enabled) {
-    const h = await headers()
-    const ua = h.get('user-agent') || ''
-    if (AD_BOT_REGEX.test(ua)) return <LandingLandl />
+  if (toggles.ad_bot_blocking_enabled && AD_BOT_REGEX.test(ua)) {
+    return <LandingLandl />
+  }
+
+  // 0b) Desktop-blocking: hard gate for mobile-only niches. Runs BEFORE
+  // the IP checks because it's a pure UA test — no reason to pay the
+  // datacenter-cidr cost for visitors we're rejecting on UA alone.
+  // NOTE: legitimate mobile users on tablets are allowed through thanks
+  // to the iPad/Android-tablet tokens in isDesktopUserAgent's regex.
+  if (toggles.desktop_blocking_enabled && isDesktopUserAgent(ua)) {
+    return <LandingLandl />
   }
 
   let ip: string | null = null

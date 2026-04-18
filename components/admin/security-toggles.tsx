@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Shield, ShieldOff, Bot, Ban, Server, Loader2, AlertTriangle } from 'lucide-react'
+import { Shield, ShieldOff, Bot, Ban, Server, Monitor, Loader2, AlertTriangle } from 'lucide-react'
 
 interface Toggles {
   protection_master_enabled: boolean
   ad_bot_blocking_enabled: boolean
   ip_blacklist_enabled: boolean
   datacenter_protection_enabled: boolean
+  desktop_blocking_enabled: boolean
 }
 
 const TOGGLE_CONFIG: Array<{
@@ -41,6 +42,14 @@ const TOGGLE_CONFIG: Array<{
     icon: Ban,
     accent: '#ef4444',
   },
+  {
+    key: 'desktop_blocking_enabled',
+    title: 'Блокировка ПК-трафика',
+    desc:
+      'Все посетители с компьютеров (Windows / macOS / Linux) видят приманку. Мобильные и планшеты пропускаются. Отсекает модераторов-людей и конкурентов, но теряет 1–5% живых ПК-юзеров — включай только если ниша целиком мобильная.',
+    icon: Monitor,
+    accent: '#06b6d4',
+  },
 ]
 
 export default function SecurityToggles() {
@@ -66,6 +75,7 @@ export default function SecurityToggles() {
           ad_bot_blocking_enabled: data.ad_bot_blocking_enabled ?? true,
           ip_blacklist_enabled: data.ip_blacklist_enabled ?? true,
           datacenter_protection_enabled: data.datacenter_protection_enabled ?? false,
+          desktop_blocking_enabled: data.desktop_blocking_enabled ?? false,
         })
       } catch {
         setError('Не удалось загрузить настройки защиты.')
@@ -138,6 +148,7 @@ export default function SecurityToggles() {
         state.ad_bot_blocking_enabled,
         state.ip_blacklist_enabled,
         state.datacenter_protection_enabled,
+        state.desktop_blocking_enabled,
       ].filter(Boolean).length
     : 0
 
@@ -197,7 +208,7 @@ export default function SecurityToggles() {
             </div>
             <p className="text-sm text-[#cbd5e1] leading-relaxed">
               {masterOn ? (
-                <>Сайт активно защищается. Включено защит: <strong>{activeCount} из 3</strong>.</>
+                <>Сайт активно защищается. Включено защит: <strong>{activeCount} из 4</strong>.</>
               ) : (
                 <>Все защиты отключены. Сайт работает в чистом режиме — ботам и обычным посетителям отдаётся одинаковый контент.</>
               )}
@@ -289,6 +300,27 @@ export default function SecurityToggles() {
                     )}
                   </div>
                 </div>
+
+                {/* Inline caveat — the desktop toggle is unique because it
+                    blocks a chunk of real traffic, not just bots. Make sure
+                    the admin sees this EVERY time they look at the panel. */}
+                {key === 'desktop_blocking_enabled' && on && (
+                  <div
+                    className="mt-3 flex items-start gap-2 p-2.5 rounded-md"
+                    style={{
+                      backgroundColor: 'rgba(245,158,11,0.1)',
+                      border: '1px solid rgba(245,158,11,0.3)',
+                    }}
+                  >
+                    <AlertTriangle
+                      className="w-3.5 h-3.5 mt-0.5 flex-shrink-0"
+                      style={{ color: '#f59e0b' }}
+                    />
+                    <div className="text-xs text-[#fcd34d] leading-relaxed">
+                      Все посетители с ПК сейчас видят Landl. Убедись что это окей для твоей ниши.
+                    </div>
+                  </div>
+                )}
               </div>
             )
           })}

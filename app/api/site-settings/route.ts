@@ -34,6 +34,7 @@ const ALLOWED_SETTINGS = new Set([
   'ad_bot_blocking_enabled',
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
+  'desktop_blocking_enabled',
 ])
 
 // Every key in this set is held inside the security-toggles in-memory cache
@@ -46,6 +47,7 @@ const TOGGLE_KEYS = new Set([
   'ad_bot_blocking_enabled',
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
+  'desktop_blocking_enabled',
   'active_landing',
 ])
 
