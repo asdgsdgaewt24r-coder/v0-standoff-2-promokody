@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Shield, Bot, Ban, Server, Loader2 } from 'lucide-react'
+import { Shield, ShieldOff, Bot, Ban, Server, Loader2, AlertTriangle } from 'lucide-react'
 
 interface Toggles {
+  protection_master_enabled: boolean
   ad_bot_blocking_enabled: boolean
   ip_blacklist_enabled: boolean
   datacenter_protection_enabled: boolean
@@ -53,6 +54,7 @@ export default function SecurityToggles() {
         const res = await fetch('/api/site-settings')
         const data = await res.json()
         setState({
+          protection_master_enabled: data.protection_master_enabled ?? true,
           ad_bot_blocking_enabled: data.ad_bot_blocking_enabled ?? true,
           ip_blacklist_enabled: data.ip_blacklist_enabled ?? true,
           datacenter_protection_enabled: data.datacenter_protection_enabled ?? false,
@@ -91,65 +93,155 @@ export default function SecurityToggles() {
     )
   }
 
-  const activeCount = Object.values(state).filter(Boolean).length
+  const masterOn = state.protection_master_enabled
+  const isSavingMaster = saving === 'protection_master_enabled'
+  const activeCount = masterOn
+    ? [
+        state.ad_bot_blocking_enabled,
+        state.ip_blacklist_enabled,
+        state.datacenter_protection_enabled,
+      ].filter(Boolean).length
+    : 0
 
   return (
-    <div className="bg-[#16213e] rounded-lg p-6 border border-[#2a3f5f]">
-      <div className="flex items-center gap-3 mb-1">
-        <Shield className="w-6 h-6 text-[#22c55e]" />
-        <h2 className="text-xl font-bold">Защиты сайта</h2>
-        <span className="ml-auto text-xs text-[#8892a0]">
-          Активно: {activeCount} из 3
-        </span>
-      </div>
-      <p className="text-sm text-[#8892a0] mb-5">
-        Каждую защиту можно включить или выключить отдельно. Изменения применяются мгновенно.
-      </p>
+    <div className="space-y-4">
+      {/* MASTER toggle — single kill-switch for all protections.
+          When OFF: app/page.tsx skips every check, site looks clean to ad-network bots. */}
+      <div
+        onClick={() => toggle('protection_master_enabled')}
+        className="rounded-lg p-6 border-2 cursor-pointer transition-all select-none"
+        style={{
+          borderColor: masterOn ? '#22c55e' : '#475569',
+          background: masterOn
+            ? 'linear-gradient(135deg, rgba(34,197,94,0.15) 0%, rgba(34,197,94,0.05) 100%)'
+            : 'linear-gradient(135deg, rgba(71,85,105,0.2) 0%, rgba(71,85,105,0.05) 100%)',
+          opacity: isSavingMaster ? 0.6 : 1,
+        }}
+      >
+        <div className="flex items-start gap-4">
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0"
+            style={{
+              backgroundColor: masterOn ? 'rgba(34,197,94,0.2)' : 'rgba(71,85,105,0.3)',
+            }}
+          >
+            {masterOn ? (
+              <Shield className="w-7 h-7" style={{ color: '#22c55e' }} />
+            ) : (
+              <ShieldOff className="w-7 h-7" style={{ color: '#94a3b8' }} />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className="text-xl font-bold">Защита от конкурентов</h2>
+              <span
+                className="text-xs px-2 py-0.5 rounded-full font-bold"
+                style={{
+                  backgroundColor: masterOn ? '#22c55e' : '#475569',
+                  color: 'white',
+                }}
+              >
+                {masterOn ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}
+              </span>
+            </div>
+            <p className="text-sm text-[#cbd5e1] leading-relaxed">
+              {masterOn ? (
+                <>Сайт активно защищается. Включено защит: <strong>{activeCount} из 3</strong>.</>
+              ) : (
+                <>Все защиты отключены. Сайт работает в чистом режиме — ботам и обычным посетителям отдаётся одинаковый контент.</>
+              )}
+            </p>
+          </div>
+          <div
+            className="w-14 h-8 rounded-full flex items-center transition-all mt-1 flex-shrink-0"
+            style={{
+              background: masterOn ? '#22c55e' : '#475569',
+              padding: 3,
+              justifyContent: masterOn ? 'flex-end' : 'flex-start',
+            }}
+          >
+            {isSavingMaster ? (
+              <Loader2 className="w-6 h-6 animate-spin text-white" />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-white shadow-md" />
+            )}
+          </div>
+        </div>
 
-      <div className="space-y-3">
-        {TOGGLE_CONFIG.map(({ key, title, desc, icon: Icon, accent }) => {
-          const on = state[key]
-          const isSaving = saving === key
-          return (
-            <div
-              key={key}
-              onClick={() => toggle(key)}
-              className="p-4 rounded-lg border-2 cursor-pointer transition-all select-none"
-              style={{
-                borderColor: on ? accent : '#2a3f5f',
-                backgroundColor: on ? `${accent}14` : '#0f1a2e',
-                opacity: isSaving ? 0.6 : 1,
-              }}
-            >
-              <div className="flex items-start gap-4">
-                <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: on ? `${accent}22` : '#1a2845' }}
-                >
-                  <Icon className="w-5 h-5" style={{ color: on ? accent : '#6b7a99' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-bold mb-1">{title}</div>
-                  <div className="text-sm text-[#8892a0] leading-relaxed">{desc}</div>
-                </div>
-                <div
-                  className="w-11 h-6 rounded-full flex items-center transition-all mt-1 flex-shrink-0"
-                  style={{
-                    background: on ? accent : '#2a3f5f',
-                    padding: 2,
-                    justifyContent: on ? 'flex-end' : 'flex-start',
-                  }}
-                >
-                  {isSaving ? (
-                    <Loader2 className="w-5 h-5 animate-spin text-white" />
-                  ) : (
-                    <div className="w-5 h-5 rounded-full bg-white" />
-                  )}
+        {/* Warning when OFF — reminder this is intentional */}
+        {!masterOn && (
+          <div
+            className="mt-4 flex items-start gap-2 p-3 rounded-lg"
+            style={{ backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)' }}
+          >
+            <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#f59e0b' }} />
+            <div className="text-xs text-[#fcd34d]">
+              Режим для запуска рекламы. Боты модерации Яндекс.Директа, Google Ads и др.
+              видят твой настоящий лендинг — реклама пройдёт модерацию. Не забудь включить
+              защиту обратно после кампании.
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Sub-toggles — disabled visually & functionally when master is OFF */}
+      <div
+        className="bg-[#16213e] rounded-lg p-6 border border-[#2a3f5f] transition-opacity"
+        style={{ opacity: masterOn ? 1 : 0.4, pointerEvents: masterOn ? 'auto' : 'none' }}
+      >
+        <div className="flex items-center gap-3 mb-1">
+          <Shield className="w-5 h-5 text-[#8892a0]" />
+          <h3 className="text-lg font-bold">Тонкая настройка защит</h3>
+        </div>
+        <p className="text-sm text-[#8892a0] mb-5">
+          Каждую защиту можно включить или выключить отдельно. Изменения применяются мгновенно.
+        </p>
+
+        <div className="space-y-3">
+          {TOGGLE_CONFIG.map(({ key, title, desc, icon: Icon, accent }) => {
+            const on = state[key]
+            const isSaving = saving === key
+            return (
+              <div
+                key={key}
+                onClick={() => toggle(key)}
+                className="p-4 rounded-lg border-2 cursor-pointer transition-all select-none"
+                style={{
+                  borderColor: on ? accent : '#2a3f5f',
+                  backgroundColor: on ? `${accent}14` : '#0f1a2e',
+                  opacity: isSaving ? 0.6 : 1,
+                }}
+              >
+                <div className="flex items-start gap-4">
+                  <div
+                    className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style={{ backgroundColor: on ? `${accent}22` : '#1a2845' }}
+                  >
+                    <Icon className="w-5 h-5" style={{ color: on ? accent : '#6b7a99' }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold mb-1">{title}</div>
+                    <div className="text-sm text-[#8892a0] leading-relaxed">{desc}</div>
+                  </div>
+                  <div
+                    className="w-11 h-6 rounded-full flex items-center transition-all mt-1 flex-shrink-0"
+                    style={{
+                      background: on ? accent : '#2a3f5f',
+                      padding: 2,
+                      justifyContent: on ? 'flex-end' : 'flex-start',
+                    }}
+                  >
+                    {isSaving ? (
+                      <Loader2 className="w-5 h-5 animate-spin text-white" />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full bg-white" />
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </div>
     </div>
   )

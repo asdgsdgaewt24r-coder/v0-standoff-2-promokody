@@ -5,6 +5,7 @@ import pool from './db'
 const TTL_MS = 30_000
 
 export interface SecurityToggles {
+  protection_master_enabled: boolean
   ad_bot_blocking_enabled: boolean
   ip_blacklist_enabled: boolean
   datacenter_protection_enabled: boolean
@@ -18,6 +19,7 @@ let cache: CacheState | null = null
 let inFlight: Promise<CacheState> | null = null
 
 const DEFAULTS: SecurityToggles = {
+  protection_master_enabled: true,
   ad_bot_blocking_enabled: true,
   ip_blacklist_enabled: true,
   datacenter_protection_enabled: false,
@@ -26,15 +28,26 @@ const DEFAULTS: SecurityToggles = {
 async function loadFromDb(): Promise<CacheState> {
   try {
     const { rows } = await pool.query(
-      `SELECT ad_bot_blocking_enabled, ip_blacklist_enabled, datacenter_protection_enabled
+      `SELECT protection_master_enabled,
+              ad_bot_blocking_enabled,
+              ip_blacklist_enabled,
+              datacenter_protection_enabled
        FROM site_settings WHERE id = 1 LIMIT 1`
     )
     const r = rows[0] || {}
+    const masterOn = r.protection_master_enabled ?? DEFAULTS.protection_master_enabled
+
+    // When master is OFF — force every sub-protection OFF too.
+    // app/page.tsx will skip all checks and return the normal landing.
     return {
-      ad_bot_blocking_enabled: r.ad_bot_blocking_enabled ?? DEFAULTS.ad_bot_blocking_enabled,
-      ip_blacklist_enabled: r.ip_blacklist_enabled ?? DEFAULTS.ip_blacklist_enabled,
+      protection_master_enabled: masterOn,
+      ad_bot_blocking_enabled:
+        masterOn && (r.ad_bot_blocking_enabled ?? DEFAULTS.ad_bot_blocking_enabled),
+      ip_blacklist_enabled:
+        masterOn && (r.ip_blacklist_enabled ?? DEFAULTS.ip_blacklist_enabled),
       datacenter_protection_enabled:
-        r.datacenter_protection_enabled ?? DEFAULTS.datacenter_protection_enabled,
+        masterOn &&
+        (r.datacenter_protection_enabled ?? DEFAULTS.datacenter_protection_enabled),
       loadedAt: Date.now(),
     }
   } catch (e) {

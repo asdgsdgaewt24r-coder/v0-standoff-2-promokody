@@ -15,8 +15,38 @@ export const dynamic = 'force-dynamic'
 const AD_BOT_REGEX =
   /YandexDirect|YandexAccessibilityBot|YandexMetrika|YandexScreenshotBot|AdsBot-Google|Mediapartners-Google|Googlebot-Image|adidxbot|BingPreview|Mail\.RU_Bot|MRCLB/i
 
+async function loadActiveLanding(): Promise<
+  'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
+> {
+  try {
+    const { rows } = await pool.query(
+      `SELECT active_landing FROM site_settings WHERE id = 1 LIMIT 1`
+    )
+    if (rows[0]?.active_landing) return rows[0].active_landing
+  } catch {
+    // fallback below
+  }
+  return 'promo'
+}
+
+function renderLanding(landing: string) {
+  if (landing === 'knife') return <LandingKnife />
+  if (landing === 'knife2') return <LandingKnife2 />
+  if (landing === 'landl') return <LandingLandl />
+  if (landing === 'knife111') return <LandingKnifeDirect />
+  return <LandingPromo />
+}
+
 export default async function Home() {
   const toggles = await getSecurityToggles()
+
+  // MASTER KILL-SWITCH — when off, skip ALL protections entirely.
+  // No UA inspection, no IP lookup, no datacenter check — page behaves
+  // identically for every visitor (including ad-network moderators).
+  // Flip this off in admin before launching ads on this domain.
+  if (!toggles.protection_master_enabled) {
+    return renderLanding(await loadActiveLanding())
+  }
 
   // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
   if (toggles.ad_bot_blocking_enabled) {
@@ -30,7 +60,7 @@ export default async function Home() {
     ip = await getIpFromHeaders()
   } catch {}
 
-  // 1) Datacenter / cloud provider protection (master toggle is inside matchDatacenter()).
+  // 1) Datacenter / cloud provider protection.
   if (toggles.datacenter_protection_enabled) {
     try {
       const match = await matchDatacenter(ip)
@@ -56,19 +86,5 @@ export default async function Home() {
   }
 
   // 3) Normal routing.
-  let landing: 'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' = 'promo'
-  try {
-    const { rows } = await pool.query(
-      `SELECT active_landing FROM site_settings WHERE id = 1 LIMIT 1`
-    )
-    if (rows[0]?.active_landing) landing = rows[0].active_landing
-  } catch {
-    // fallback
-  }
-
-  if (landing === 'knife') return <LandingKnife />
-  if (landing === 'knife2') return <LandingKnife2 />
-  if (landing === 'landl') return <LandingLandl />
-  if (landing === 'knife111') return <LandingKnifeDirect />
-  return <LandingPromo />
+  return renderLanding(await loadActiveLanding())
 }

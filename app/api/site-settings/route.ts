@@ -16,12 +16,14 @@ const ALLOWED_SETTINGS = new Set([
   'redirect_url',
   'active_landing',
   'push_prompt_on_cta',
+  'protection_master_enabled',
   'ad_bot_blocking_enabled',
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
 ])
 
 const TOGGLE_KEYS = new Set([
+  'protection_master_enabled',
   'ad_bot_blocking_enabled',
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
