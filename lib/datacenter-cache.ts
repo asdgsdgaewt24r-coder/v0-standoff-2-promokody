@@ -43,28 +43,7 @@ async function loadFromDb(): Promise<CacheState> {
 
 export async function getDatacenterState(): Promise<CacheState> {
   const now = Date.now()
-
-  // Fresh cache — instant return.
   if (cache && now - cache.loadedAt < TTL_MS) return cache
-
-  // SWR: return stale cache immediately, refresh in background. See
-  // ip-blacklist-cache.ts for the full rationale. With ~hundreds of CIDR
-  // rows this matters even more — parsing them re-parsing them is not
-  // free, and we don't want to pay that cost on the hot path.
-  if (cache) {
-    if (!inFlight) {
-      const startGen = generation
-      inFlight = loadFromDb().then((fresh) => {
-        if (startGen === generation) cache = fresh
-        inFlight = null
-        return fresh
-      })
-      inFlight.catch(() => {})
-    }
-    return cache
-  }
-
-  // Cold start — must wait for first load.
   if (inFlight) return inFlight
   const startGen = generation
   inFlight = loadFromDb().then((fresh) => {
@@ -77,6 +56,8 @@ export async function getDatacenterState(): Promise<CacheState> {
 
 // Eager warm-up on module load. First request after pm2 restart won't
 // have to wait on `SELECT ... FROM datacenter_ranges` — it'll be ready.
+// Not SWR: after TTL expiry we still block on a fresh read so data stays
+// consistent with whatever admin configured.
 void getDatacenterState()
 
 export async function matchDatacenter(ip: string | null) {

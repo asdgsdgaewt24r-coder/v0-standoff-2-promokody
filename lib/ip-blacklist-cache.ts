@@ -46,31 +46,7 @@ async function loadFromDb(): Promise<CacheState> {
 
 async function getState(): Promise<CacheState> {
   const now = Date.now()
-
-  // Fresh cache — instant return.
   if (cache && now - cache.loadedAt < TTL_MS) return cache
-
-  // Stale-while-revalidate: we have an old cache, return it NOW and let
-  // the refresh happen in the background. This is the key to keeping
-  // the hot path non-blocking — no visitor ever waits for a DB query
-  // on the landing page after the first warmup. Previously every TTL
-  // expiry (every 30s) caused a thundering herd of requests to block
-  // on the DB fetch.
-  if (cache) {
-    if (!inFlight) {
-      const startGen = generation
-      inFlight = loadFromDb().then((fresh) => {
-        if (startGen === generation) cache = fresh
-        inFlight = null
-        return fresh
-      })
-      // Silence the unawaited promise — background refresh, we return stale.
-      inFlight.catch(() => {})
-    }
-    return cache
-  }
-
-  // Cold start — no cache yet, we MUST wait for the first load.
   if (inFlight) return inFlight
   const startGen = generation
   inFlight = loadFromDb().then((fresh) => {
@@ -83,7 +59,9 @@ async function getState(): Promise<CacheState> {
 
 // Eagerly warm the cache at module load so the FIRST request after
 // pm2 restart doesn't pay the DB roundtrip. Runs once, fire-and-forget.
-// If it fails, the normal getState() fallback will retry on first use.
+// This is NOT stale-while-revalidate — every TTL expiry still blocks on
+// a fresh DB read so admin changes (new bans) take effect within 30s
+// even without explicit invalidation. No visitor ever sees outdated data.
 void getState()
 
 /**
