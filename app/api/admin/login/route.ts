@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
+import { getIpFromRequest } from '@/lib/get-client-ip'
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,7 +12,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Логин и пароль обязательны' }, { status: 400 })
     }
 
-    const ip = request.headers.get('x-forwarded-for') || 'unknown'
+    // Use the same trusted-header precedence the rest of the app uses —
+    // reading raw X-Forwarded-For would let an attacker poison the audit
+    // log with an arbitrary IP and mislead forensics.
+    const ip = getIpFromRequest(request) || 'unknown'
     const userAgent = request.headers.get('user-agent') || 'unknown'
 
     // Find user

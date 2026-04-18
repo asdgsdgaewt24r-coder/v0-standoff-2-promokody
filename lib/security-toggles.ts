@@ -104,13 +104,19 @@ async function getCacheState(): Promise<CacheState> {
   if (cache && now - cache.loadedAt < TTL_MS) return cache
   if (inFlight) return inFlight
   const startGen = generation
-  inFlight = loadFromDb().then((fresh) => {
+  // Capture `p` so the `.then` only nulls `inFlight` when it's still our
+  // promise. Protects against a stale load (started before an invalidate)
+  // overwriting a fresher in-flight load that started right after — which
+  // would otherwise cause an extra DB roundtrip per concurrent request
+  // arriving around the same time as an admin toggle.
+  const p: Promise<CacheState> = loadFromDb().then((fresh) => {
     // Only commit to cache if nobody called invalidate* during the fetch.
     if (startGen === generation) cache = fresh
-    inFlight = null
+    if (inFlight === p) inFlight = null
     return fresh
   })
-  return inFlight
+  inFlight = p
+  return p
 }
 
 // Eager warm-up on module load. With all three caches (toggles, blacklist,

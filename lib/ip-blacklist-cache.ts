@@ -49,12 +49,17 @@ async function getState(): Promise<CacheState> {
   if (cache && now - cache.loadedAt < TTL_MS) return cache
   if (inFlight) return inFlight
   const startGen = generation
-  inFlight = loadFromDb().then((fresh) => {
+  // Capture `p` so the `.then` only clears `inFlight` if it still points at
+  // OUR promise. Without this, a stale load resolving after an invalidation
+  // would null out the NEW in-flight load, causing subsequent requests to
+  // start redundant DB queries (thundering herd on toggle-heavy admin use).
+  const p: Promise<CacheState> = loadFromDb().then((fresh) => {
     if (startGen === generation) cache = fresh
-    inFlight = null
+    if (inFlight === p) inFlight = null
     return fresh
   })
-  return inFlight
+  inFlight = p
+  return p
 }
 
 // Eagerly warm the cache at module load so the FIRST request after

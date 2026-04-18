@@ -46,12 +46,16 @@ export async function getDatacenterState(): Promise<CacheState> {
   if (cache && now - cache.loadedAt < TTL_MS) return cache
   if (inFlight) return inFlight
   const startGen = generation
-  inFlight = loadFromDb().then((fresh) => {
+  // See ip-blacklist-cache for full rationale: we capture `p` so that a
+  // stale load resolving after an invalidation can't null out the newer
+  // in-flight load belonging to a different caller.
+  const p: Promise<CacheState> = loadFromDb().then((fresh) => {
     if (startGen === generation) cache = fresh
-    inFlight = null
+    if (inFlight === p) inFlight = null
     return fresh
   })
-  return inFlight
+  inFlight = p
+  return p
 }
 
 // Eager warm-up on module load. First request after pm2 restart won't

@@ -13,12 +13,18 @@
  *  - Opera Mini / Opera Mobi
  *  - KaiOS (feature phones still used in parts of Asia)
  *  - Silk (Amazon Fire tablets)
- *  - CrOS Mobile (rare, but Chromebook tablets exist)
  *
  * Explicitly NOT covered (so desktop UAs are correctly identified as desktop):
  *  - Windows NT / Macintosh / X11 / Linux x86_64 — classic desktop signatures
  *  - Headless bots without mobile hints (they fall through as desktop too,
  *    which is fine — we want to block them)
+ *
+ * KNOWN FALSE POSITIVE — iPad Safari in "Request Desktop Site" mode (the
+ * default since iPadOS 13) sends a plain Mac-Safari UA with NO `iPad` or
+ * `Mobile` token. Server-side we cannot distinguish those requests from
+ * a real Mac without UA Client Hints (which Safari doesn't send). Affected
+ * iPads will be treated as desktop. Documented in the admin panel so the
+ * operator can decide whether the toggle is safe to enable for their niche.
  */
 const MOBILE_UA_REGEX =
   /Mobile|Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|BlackBerry|BB10|Opera Mini|Opera Mobi|KaiOS|Silk/i
