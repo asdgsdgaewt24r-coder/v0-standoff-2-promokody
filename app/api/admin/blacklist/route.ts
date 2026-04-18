@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { normalizeIp } from '@/lib/normalize-ip'
+import { invalidateIpBlacklistCache } from '@/lib/ip-blacklist-cache'
 
 // Accept IPv4, IPv6, or IPv4/CIDR-like strings (basic sanity, not full validation)
 const IP_REGEX = /^[0-9a-fA-F:.]{3,45}$/
@@ -42,6 +43,9 @@ export async function POST(request: NextRequest) {
        RETURNING id, ip_address, reason, created_at`,
       [ip, reason ? String(reason).slice(0, 200) : null]
     )
+    // Invalidate the hot-path cache so the new ban is effective on the next
+    // request instead of waiting up to 30s for the TTL to expire.
+    invalidateIpBlacklistCache()
     return NextResponse.json(rows[0])
   } catch {
     return NextResponse.json({ error: 'Ошибка сервера' }, { status: 500 })

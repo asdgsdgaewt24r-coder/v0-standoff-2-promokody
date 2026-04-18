@@ -2,7 +2,14 @@ import pool from './db'
 
 // In-process cache — refreshed every 30s or on invalidation.
 // Keeps `app/page.tsx` fast under bot load (no DB roundtrip for toggles).
+//
+// Perf note: this cache also holds `active_landing` so that a hot-path
+// request can read ALL site_settings fields it needs in a single cached
+// load. Previously the home page did two separate SELECTs against
+// site_settings — now the same row is reused.
 const TTL_MS = 30_000
+
+export type ActiveLanding = 'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
 
 export interface SecurityToggles {
   protection_master_enabled: boolean
@@ -12,6 +19,7 @@ export interface SecurityToggles {
 }
 
 interface CacheState extends SecurityToggles {
+  active_landing: ActiveLanding
   loadedAt: number
 }
 
@@ -29,17 +37,32 @@ const DEFAULTS: SecurityToggles = {
   datacenter_protection_enabled: false,
 }
 
+const VALID_LANDINGS: readonly ActiveLanding[] = [
+  'promo',
+  'knife',
+  'knife2',
+  'landl',
+  'knife111',
+]
+
 async function loadFromDb(): Promise<CacheState> {
   try {
+    // Single query loads every site_settings field the hot path needs.
     const { rows } = await pool.query(
       `SELECT protection_master_enabled,
               ad_bot_blocking_enabled,
               ip_blacklist_enabled,
-              datacenter_protection_enabled
+              datacenter_protection_enabled,
+              active_landing
        FROM site_settings WHERE id = 1 LIMIT 1`
     )
     const r = rows[0] || {}
     const masterOn = r.protection_master_enabled ?? DEFAULTS.protection_master_enabled
+    const landingRaw = r.active_landing as string | null | undefined
+    const landing: ActiveLanding =
+      landingRaw && VALID_LANDINGS.includes(landingRaw as ActiveLanding)
+        ? (landingRaw as ActiveLanding)
+        : 'promo'
 
     // When master is OFF — force every sub-protection OFF too.
     // app/page.tsx will skip all checks and return the normal landing.
@@ -52,15 +75,19 @@ async function loadFromDb(): Promise<CacheState> {
       datacenter_protection_enabled:
         masterOn &&
         (r.datacenter_protection_enabled ?? DEFAULTS.datacenter_protection_enabled),
+      active_landing: landing,
       loadedAt: Date.now(),
     }
   } catch (e) {
     console.error('[security-toggles] load failed:', e)
-    return { ...DEFAULTS, loadedAt: Date.now() }
+    return { ...DEFAULTS, active_landing: 'promo', loadedAt: Date.now() }
   }
 }
 
-export async function getSecurityToggles(): Promise<SecurityToggles> {
+// Internal: returns the full cache state (toggles + active_landing). Both
+// public exports below share this single loader so the hot path pays
+// exactly one DB query per 30s window for all site_settings fields.
+async function getCacheState(): Promise<CacheState> {
   const now = Date.now()
   if (cache && now - cache.loadedAt < TTL_MS) return cache
   if (inFlight) return inFlight
@@ -72,6 +99,26 @@ export async function getSecurityToggles(): Promise<SecurityToggles> {
     return fresh
   })
   return inFlight
+}
+
+export async function getSecurityToggles(): Promise<SecurityToggles> {
+  const s = await getCacheState()
+  return {
+    protection_master_enabled: s.protection_master_enabled,
+    ad_bot_blocking_enabled: s.ad_bot_blocking_enabled,
+    ip_blacklist_enabled: s.ip_blacklist_enabled,
+    datacenter_protection_enabled: s.datacenter_protection_enabled,
+  }
+}
+
+/**
+ * Returns the cached active_landing value — sourced from the same underlying
+ * site_settings row as the security toggles, so the hot path pays only one
+ * DB query for both (and 0 queries while the 30s cache is warm).
+ */
+export async function getActiveLandingCached(): Promise<ActiveLanding> {
+  const s = await getCacheState()
+  return s.active_landing
 }
 
 export function invalidateSecurityToggles() {

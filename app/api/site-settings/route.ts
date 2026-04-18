@@ -36,11 +36,17 @@ const ALLOWED_SETTINGS = new Set([
   'datacenter_protection_enabled',
 ])
 
+// Every key in this set is held inside the security-toggles in-memory cache
+// (see lib/security-toggles.ts). Any mutation to them must invalidate the
+// cache, otherwise the home page keeps serving the stale value for up to
+// 30s (TTL). `active_landing` is here because it's cached alongside the
+// toggles for zero-DB hot-path reads.
 const TOGGLE_KEYS = new Set([
   'protection_master_enabled',
   'ad_bot_blocking_enabled',
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
+  'active_landing',
 ])
 
 export async function PATCH(request: NextRequest) {

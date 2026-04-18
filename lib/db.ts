@@ -11,6 +11,9 @@ const pool = new Pool({
   query_timeout: 10000,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
+  // Shows up in pg_stat_activity so slow-query debugging can identify
+  // which process is responsible when there are multiple clients on the DB.
+  application_name: 'myapp-web',
 })
 
 // Don't crash the app on pool errors

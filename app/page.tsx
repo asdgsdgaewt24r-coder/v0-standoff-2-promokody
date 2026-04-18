@@ -4,10 +4,10 @@ import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
 import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
-import pool from '@/lib/db'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
-import { getSecurityToggles } from '@/lib/security-toggles'
+import { getSecurityToggles, getActiveLandingCached } from '@/lib/security-toggles'
+import { isIpBlacklisted } from '@/lib/ip-blacklist-cache'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,20 +18,6 @@ export const dynamic = 'force-dynamic'
 const AD_BOT_REGEX =
   /YandexDirect|YandexAccessibilityBot|AdsBot-Google|Mediapartners-Google|adidxbot|MRCLB/i
 
-async function loadActiveLanding(): Promise<
-  'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
-> {
-  try {
-    const { rows } = await pool.query(
-      `SELECT active_landing FROM site_settings WHERE id = 1 LIMIT 1`
-    )
-    if (rows[0]?.active_landing) return rows[0].active_landing
-  } catch {
-    // fallback below
-  }
-  return 'promo'
-}
-
 function renderLanding(landing: string) {
   if (landing === 'knife') return <LandingKnife />
   if (landing === 'knife2') return <LandingKnife2 />
@@ -41,6 +27,8 @@ function renderLanding(landing: string) {
 }
 
 export default async function Home() {
+  // Fast path: all hot-path state comes from in-memory caches (30s TTL).
+  // Once warm, this function does ZERO DB queries for the common case.
   const toggles = await getSecurityToggles()
 
   // MASTER KILL-SWITCH — when off, skip ALL protections entirely.
@@ -48,7 +36,7 @@ export default async function Home() {
   // identically for every visitor (including ad-network moderators).
   // Flip this off in admin before launching ads on this domain.
   if (!toggles.protection_master_enabled) {
-    return renderLanding(await loadActiveLanding())
+    return renderLanding(await getActiveLandingCached())
   }
 
   // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
@@ -63,7 +51,7 @@ export default async function Home() {
     ip = await getIpFromHeaders()
   } catch {}
 
-  // 1) Datacenter / cloud provider protection.
+  // 1) Datacenter / cloud provider protection (in-memory CIDR scan, no DB).
   if (toggles.datacenter_protection_enabled) {
     try {
       const match = await matchDatacenter(ip)
@@ -73,21 +61,15 @@ export default async function Home() {
     }
   }
 
-  // 2) Manual IP blacklist.
-  if (toggles.ip_blacklist_enabled) {
+  // 2) Manual IP blacklist — O(1) Set.has() against the cached table.
+  if (toggles.ip_blacklist_enabled && ip) {
     try {
-      if (ip) {
-        const { rows } = await pool.query(
-          `SELECT 1 FROM ip_blacklist WHERE ip_address = $1 LIMIT 1`,
-          [ip]
-        )
-        if (rows.length > 0) return <LandingLandl />
-      }
+      if (await isIpBlacklisted(ip)) return <LandingLandl />
     } catch {
       // ignore
     }
   }
 
-  // 3) Normal routing.
-  return renderLanding(await loadActiveLanding())
+  // 3) Normal routing (cached).
+  return renderLanding(await getActiveLandingCached())
 }
