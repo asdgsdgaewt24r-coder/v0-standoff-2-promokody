@@ -17,6 +17,10 @@ interface CacheState extends SecurityToggles {
 
 let cache: CacheState | null = null
 let inFlight: Promise<CacheState> | null = null
+// Generation counter protects against a race where an admin toggle lands
+// mid-fetch: if the in-flight load was started BEFORE the invalidation,
+// its stale result must NOT overwrite the cache.
+let generation = 0
 
 const DEFAULTS: SecurityToggles = {
   protection_master_enabled: true,
@@ -60,8 +64,10 @@ export async function getSecurityToggles(): Promise<SecurityToggles> {
   const now = Date.now()
   if (cache && now - cache.loadedAt < TTL_MS) return cache
   if (inFlight) return inFlight
+  const startGen = generation
   inFlight = loadFromDb().then((fresh) => {
-    cache = fresh
+    // Only commit to cache if nobody called invalidate* during the fetch.
+    if (startGen === generation) cache = fresh
     inFlight = null
     return fresh
   })
@@ -71,4 +77,5 @@ export async function getSecurityToggles(): Promise<SecurityToggles> {
 export function invalidateSecurityToggles() {
   cache = null
   inFlight = null
+  generation++
 }

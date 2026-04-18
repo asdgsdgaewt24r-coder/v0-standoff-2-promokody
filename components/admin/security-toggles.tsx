@@ -54,12 +54,21 @@ export default function SecurityToggles() {
       try {
         const res = await fetch('/api/site-settings')
         const data = await res.json()
+        // GET returns only public fields to non-admin callers. If toggle keys
+        // are missing, the session must have expired — warn instead of showing
+        // defaults (which would mislead admin into thinking protection is on).
+        if (data.protection_master_enabled === undefined) {
+          setError('Сессия истекла — войди заново, чтобы управлять защитой.')
+          return
+        }
         setState({
           protection_master_enabled: data.protection_master_enabled ?? true,
           ad_bot_blocking_enabled: data.ad_bot_blocking_enabled ?? true,
           ip_blacklist_enabled: data.ip_blacklist_enabled ?? true,
           datacenter_protection_enabled: data.datacenter_protection_enabled ?? false,
         })
+      } catch {
+        setError('Не удалось загрузить настройки защиты.')
       } finally {
         setLoading(false)
       }
@@ -98,11 +107,26 @@ export default function SecurityToggles() {
     }
   }
 
-  if (loading || !state) {
+  if (loading) {
     return (
       <div className="bg-[#16213e] rounded-lg p-6 border border-[#2a3f5f] flex items-center gap-3 text-[#8892a0]">
         <Loader2 className="w-4 h-4 animate-spin" />
         Загрузка настроек...
+      </div>
+    )
+  }
+
+  if (!state) {
+    return (
+      <div
+        className="flex items-start gap-2 p-4 rounded-lg"
+        style={{
+          backgroundColor: 'rgba(239,68,68,0.12)',
+          border: '1px solid rgba(239,68,68,0.4)',
+        }}
+      >
+        <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#ef4444' }} />
+        <div className="text-sm text-[#fca5a5]">{error || 'Не удалось загрузить настройки защиты.'}</div>
       </div>
     )
   }

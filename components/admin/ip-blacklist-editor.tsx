@@ -64,14 +64,25 @@ export default function IpBlacklistEditor() {
   const loadAll = async () => {
     setLoading(true)
     try {
+      // Use raw Response objects so we can detect 401 (expired session) and
+      // show the admin a proper message instead of silently empty tables.
       const [blRes, recentRes, diagRes] = await Promise.all([
-        fetch('/api/admin/blacklist').then((r) => r.json()),
-        fetch('/api/admin/blacklist/recent').then((r) => r.json()),
-        fetch('/api/admin/blacklist/diagnostic').then((r) => r.json()),
+        fetch('/api/admin/blacklist'),
+        fetch('/api/admin/blacklist/recent'),
+        fetch('/api/admin/blacklist/diagnostic'),
       ])
-      if (Array.isArray(blRes)) setList(blRes)
-      if (Array.isArray(recentRes)) setRecent(recentRes)
-      if (diagRes && !diagRes.error) setDiag(diagRes)
+      if (blRes.status === 401 || diagRes.status === 401) {
+        setAddError('Сессия истекла — войди заново.')
+        return
+      }
+      const [blJson, recentJson, diagJson] = await Promise.all([
+        blRes.json().catch(() => null),
+        recentRes.json().catch(() => null),
+        diagRes.json().catch(() => null),
+      ])
+      if (Array.isArray(blJson)) setList(blJson)
+      if (Array.isArray(recentJson)) setRecent(recentJson)
+      if (diagJson && !diagJson.error) setDiag(diagJson)
     } finally {
       setLoading(false)
     }

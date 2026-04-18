@@ -3,7 +3,7 @@ import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { getIpFromRequest } from '@/lib/get-client-ip'
 import { getSecurityToggles } from '@/lib/security-toggles'
-import { matchDatacenter } from '@/lib/datacenter-cache'
+import { diagnoseDatacenter } from '@/lib/datacenter-cache'
 
 /**
  * Diagnostic: tells the admin what the server *actually* sees for their
@@ -28,7 +28,10 @@ export async function GET(request: NextRequest) {
     inBlacklist = rows.length > 0
   }
 
-  const datacenterMatch = ip ? await matchDatacenter(ip) : null
+  // Intentionally bypasses the toggle: admin wants to see "yes, your IP is in
+  // Hetzner's range" even when datacenter protection is currently OFF — so they
+  // can test the blocking logic from a known bad IP.
+  const datacenterMatch = ip ? await diagnoseDatacenter(ip) : null
 
   // Also show raw header values so admin can see if nginx forwards correctly.
   const rawHeaders = {
