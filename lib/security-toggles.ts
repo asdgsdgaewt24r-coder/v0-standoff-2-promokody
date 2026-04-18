@@ -101,7 +101,29 @@ async function loadFromDb(): Promise<CacheState> {
 // exactly one DB query per 30s window for all site_settings fields.
 async function getCacheState(): Promise<CacheState> {
   const now = Date.now()
+
+  // Fresh — instant.
   if (cache && now - cache.loadedAt < TTL_MS) return cache
+
+  // Stale-while-revalidate: if we have any cached state (even expired),
+  // serve it immediately and refresh in the background. This guarantees
+  // visitors NEVER block on a DB query for site_settings after the
+  // initial warmup. Before this change, every 30s boundary caused a
+  // thundering herd to block on `SELECT ... FROM site_settings`.
+  if (cache) {
+    if (!inFlight) {
+      const startGen = generation
+      inFlight = loadFromDb().then((fresh) => {
+        if (startGen === generation) cache = fresh
+        inFlight = null
+        return fresh
+      })
+      inFlight.catch(() => {})
+    }
+    return cache
+  }
+
+  // Cold start — wait for first load.
   if (inFlight) return inFlight
   const startGen = generation
   inFlight = loadFromDb().then((fresh) => {
@@ -112,6 +134,11 @@ async function getCacheState(): Promise<CacheState> {
   })
   return inFlight
 }
+
+// Eager warm-up on module load. With all three caches (toggles, blacklist,
+// datacenters) pre-loaded, the very first visitor after a pm2 restart sees
+// a fully-warm fast path with zero DB queries.
+void getCacheState()
 
 export async function getSecurityToggles(): Promise<SecurityToggles> {
   const s = await getCacheState()
