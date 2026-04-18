@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Shield, ShieldOff, Bot, Ban, Server, Monitor, Loader2, AlertTriangle } from 'lucide-react'
+import { Shield, ShieldOff, Bot, Ban, Server, Monitor, Loader2, AlertTriangle, Link2Off } from 'lucide-react'
 
 interface Toggles {
   protection_master_enabled: boolean
@@ -9,6 +9,11 @@ interface Toggles {
   ip_blacklist_enabled: boolean
   datacenter_protection_enabled: boolean
   desktop_blocking_enabled: boolean
+  // Standalone feature — NOT a protection. Controls whether task buttons
+  // on /sub route through /r?u=... to strip the HTTP Referer header.
+  // Intentionally NOT cascaded under protection_master_enabled: hiding
+  // the source domain is useful even when running clean ad-moderation traffic.
+  hide_referrer_enabled: boolean
 }
 
 const TOGGLE_CONFIG: Array<{
@@ -76,6 +81,7 @@ export default function SecurityToggles() {
           ip_blacklist_enabled: data.ip_blacklist_enabled ?? true,
           datacenter_protection_enabled: data.datacenter_protection_enabled ?? false,
           desktop_blocking_enabled: data.desktop_blocking_enabled ?? false,
+          hide_referrer_enabled: data.hide_referrer_enabled ?? false,
         })
       } catch {
         setError('Не удалось загрузить настройки защиты.')
@@ -324,6 +330,58 @@ export default function SecurityToggles() {
               </div>
             )
           })}
+        </div>
+      </div>
+
+      {/* Hide-referrer toggle — standalone feature, NOT under master-switch.
+          Routing task clicks through /r strips the HTTP Referer so the
+          offer/tracker can't see that the visitor came from our domain.
+          Fully opacity 1 even when master is OFF. */}
+      <div
+        onClick={() => toggle('hide_referrer_enabled')}
+        className="p-4 rounded-lg border-2 cursor-pointer transition-all select-none bg-[#16213e]"
+        style={{
+          borderColor: state.hide_referrer_enabled ? '#10b981' : '#2a3f5f',
+          backgroundColor: state.hide_referrer_enabled ? 'rgba(16,185,129,0.08)' : '#16213e',
+          opacity: saving === 'hide_referrer_enabled' ? 0.6 : 1,
+        }}
+      >
+        <div className="flex items-start gap-4">
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+            style={{
+              backgroundColor: state.hide_referrer_enabled ? 'rgba(16,185,129,0.2)' : '#1a2845',
+            }}
+          >
+            <Link2Off
+              className="w-5 h-5"
+              style={{ color: state.hide_referrer_enabled ? '#10b981' : '#6b7a99' }}
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-bold mb-1">Скрывать источник перехода в заданиях</div>
+            <div className="text-sm text-[#8892a0] leading-relaxed">
+              Клики по кнопкам заданий идут через промежуточную страницу{' '}
+              <code className="text-[#10b981] font-mono text-xs">/r</code>, которая снимает HTTP-заголовок{' '}
+              <code className="text-[#10b981] font-mono text-xs">Referer</code>. Владелец целевого сайта
+              (оффер, трекер, Telegram-бот) не увидит с какого домена пришёл юзер. Работает независимо
+              от главного тумблера защиты.
+            </div>
+          </div>
+          <div
+            className="w-11 h-6 rounded-full flex items-center transition-all mt-1 flex-shrink-0"
+            style={{
+              background: state.hide_referrer_enabled ? '#10b981' : '#2a3f5f',
+              padding: 2,
+              justifyContent: state.hide_referrer_enabled ? 'flex-end' : 'flex-start',
+            }}
+          >
+            {saving === 'hide_referrer_enabled' ? (
+              <Loader2 className="w-5 h-5 animate-spin text-white" />
+            ) : (
+              <div className="w-5 h-5 rounded-full bg-white" />
+            )}
+          </div>
         </div>
       </div>
     </div>

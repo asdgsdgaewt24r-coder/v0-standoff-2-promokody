@@ -7,7 +7,17 @@ import { invalidateDatacenterCache } from '@/lib/datacenter-cache'
 // Fields that public callers (GET without admin session) are allowed to see.
 // Everything else — including all security toggles — is admin-only so that
 // an attacker can't probe which protections are active before an attack.
-const PUBLIC_FIELDS = new Set(['redirect_url', 'active_landing', 'push_prompt_on_cta'])
+//
+// `hide_referrer_enabled` is intentionally public: the client-side /sub
+// page needs to know whether to wrap task URLs through /r?u=... , and
+// leaking this flag doesn't help an attacker (it just controls link
+// rewriting, not access).
+const PUBLIC_FIELDS = new Set([
+  'redirect_url',
+  'active_landing',
+  'push_prompt_on_cta',
+  'hide_referrer_enabled',
+])
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,6 +45,7 @@ const ALLOWED_SETTINGS = new Set([
   'ip_blacklist_enabled',
   'datacenter_protection_enabled',
   'desktop_blocking_enabled',
+  'hide_referrer_enabled',
 ])
 
 // Every key in this set is held inside the security-toggles in-memory cache
