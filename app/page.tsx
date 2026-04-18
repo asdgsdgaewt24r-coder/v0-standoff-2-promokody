@@ -10,6 +10,7 @@ import { matchDatacenter } from '@/lib/datacenter-cache'
 import { getSecurityToggles, getActiveLandingCached } from '@/lib/security-toggles'
 import { isIpBlacklisted } from '@/lib/ip-blacklist-cache'
 import { isDesktopUserAgent, isAmbiguousIpadOrMac } from '@/lib/is-mobile-ua'
+import { logBlock } from '@/lib/protection-log'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,8 +56,23 @@ export default async function Home() {
   const ua = h.get('user-agent') || ''
 
   // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
-  if (toggles.ad_bot_blocking_enabled && AD_BOT_REGEX.test(ua)) {
-    return <LandingLandl />
+  if (toggles.ad_bot_blocking_enabled) {
+    const adBotMatch = ua.match(AD_BOT_REGEX)
+    if (adBotMatch) {
+      // Fire-and-forget — does not await, does not throw, does not delay.
+      logBlock({
+        ip,
+        reason: 'ad_bot',
+        reasonDetail: `Matched UA token: ${adBotMatch[0]}`,
+        userAgent: ua,
+        referer: h.get('referer'),
+        acceptLanguage: h.get('accept-language'),
+        country: h.get('cf-ipcountry'),
+        city: h.get('cf-ipcity'),
+        path: '/',
+      })
+      return <LandingLandl />
+    }
   }
 
   // 0b) Desktop-blocking: hard gate for mobile-only niches. Runs BEFORE
@@ -77,15 +93,39 @@ export default async function Home() {
       // fall through to normal routing below (datacenter / blacklist / render)
     } else if (deviceHint === 'd') {
       // Probe confirmed genuine desktop → hard-block.
+      logBlock({
+        ip,
+        reason: 'desktop',
+        reasonDetail: 'Confirmed desktop via iPad-vs-Mac JS probe',
+        userAgent: ua,
+        referer: h.get('referer'),
+        acceptLanguage: h.get('accept-language'),
+        country: h.get('cf-ipcountry'),
+        city: h.get('cf-ipcity'),
+        path: '/',
+      })
       return <LandingLandl />
     } else if (isAmbiguousIpadOrMac(ua)) {
       // Ambiguous UA and no probe result yet → run the probe. The browser
       // will set the cookie and reload; this branch only ever serves the
-      // tiny detection page, never real content.
+      // tiny detection page, never real content. We do NOT log here —
+      // the probe outcome will (as `desktop` if dev=d, or no log at all
+      // for confirmed tablets).
       return <IpadMacProbe />
     } else {
       // Unambiguous desktop (Windows, Linux, Mac with Chrome/Firefox, etc.)
       // → block immediately, no probe needed.
+      logBlock({
+        ip,
+        reason: 'desktop',
+        reasonDetail: 'Unambiguous desktop UA',
+        userAgent: ua,
+        referer: h.get('referer'),
+        acceptLanguage: h.get('accept-language'),
+        country: h.get('cf-ipcountry'),
+        city: h.get('cf-ipcity'),
+        path: '/',
+      })
       return <LandingLandl />
     }
   }
@@ -94,7 +134,20 @@ export default async function Home() {
   if (toggles.datacenter_protection_enabled) {
     try {
       const match = await matchDatacenter(ip)
-      if (match) return <LandingLandl />
+      if (match) {
+        logBlock({
+          ip,
+          reason: 'datacenter',
+          reasonDetail: `${match.provider} (${match.cidr})`,
+          userAgent: ua,
+          referer: h.get('referer'),
+          acceptLanguage: h.get('accept-language'),
+          country: h.get('cf-ipcountry'),
+          city: h.get('cf-ipcity'),
+          path: '/',
+        })
+        return <LandingLandl />
+      }
     } catch {
       // ignore
     }
@@ -103,7 +156,20 @@ export default async function Home() {
   // 2) Manual IP blacklist — O(1) Set.has() against the cached table.
   if (toggles.ip_blacklist_enabled && ip) {
     try {
-      if (await isIpBlacklisted(ip)) return <LandingLandl />
+      if (await isIpBlacklisted(ip)) {
+        logBlock({
+          ip,
+          reason: 'blacklist',
+          reasonDetail: 'IP is in manual blacklist',
+          userAgent: ua,
+          referer: h.get('referer'),
+          acceptLanguage: h.get('accept-language'),
+          country: h.get('cf-ipcountry'),
+          city: h.get('cf-ipcity'),
+          path: '/',
+        })
+        return <LandingLandl />
+      }
     } catch {
       // ignore
     }

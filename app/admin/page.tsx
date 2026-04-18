@@ -11,6 +11,7 @@ import LinkShortener from '@/components/admin/link-shortener'
 import IpBlacklistEditor from '@/components/admin/ip-blacklist-editor'
 import DatacenterProtection from '@/components/admin/datacenter-protection'
 import SecurityToggles from '@/components/admin/security-toggles'
+import ProtectionLogViewer from '@/components/admin/protection-log-viewer'
 
 type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links'
 
@@ -567,6 +568,7 @@ export default function AdminPage() {
         {activeTab === 'security' && (
           <div className="space-y-6">
             <SecurityToggles />
+            <ProtectionLogViewer />
             <DatacenterProtection />
             <IpBlacklistEditor />
 
