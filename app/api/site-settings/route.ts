@@ -10,7 +10,7 @@ export async function GET() {
   }
 }
 
-const ALLOWED_SETTINGS = new Set(['redirect_url', 'active_landing'])
+const ALLOWED_SETTINGS = new Set(['redirect_url', 'active_landing', 'push_prompt_on_cta'])
 
 export async function PATCH(request: NextRequest) {
   try {

@@ -53,6 +53,7 @@ export default function AdminPage() {
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
   const [activeLanding, setActiveLanding] = useState<'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'>('promo')
+  const [pushPromptOnCta, setPushPromptOnCta] = useState(false)
   const [loading, setLoading] = useState(false)
   const [notificationForm, setNotificationForm] = useState({
     title: '',
@@ -113,6 +114,7 @@ export default function AdminPage() {
       if (settingsRes?.redirect_url !== undefined) {
         setRedirectUrl(settingsRes.redirect_url)
         setActiveLanding(settingsRes.active_landing || 'promo')
+        setPushPromptOnCta(!!settingsRes.push_prompt_on_cta)
       }
 
       setSubscriptionCount(countRes?.count || 0)
@@ -197,7 +199,11 @@ export default function AdminPage() {
       const res = await fetch('/api/site-settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ redirect_url: redirectUrl, active_landing: activeLanding }),
+        body: JSON.stringify({
+          redirect_url: redirectUrl,
+          active_landing: activeLanding,
+          push_prompt_on_cta: pushPromptOnCta,
+        }),
       })
       if (!res.ok) throw new Error()
       alert('Настройки сохранены!')
@@ -482,6 +488,37 @@ export default function AdminPage() {
                   <div>
                     <div className="font-bold">Премиум нож (промокод)</div>
                     <div className="text-sm text-[#8892a0]">С формой промокода и спойлером · /knife111</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Push prompt toggle */}
+            <div
+              className="mt-6 p-4 border-2 rounded-lg cursor-pointer transition-all"
+              onClick={() => setPushPromptOnCta(!pushPromptOnCta)}
+              style={{
+                borderColor: pushPromptOnCta ? '#22c55e' : '#2a3f5f',
+                backgroundColor: pushPromptOnCta ? 'rgba(34,197,94,0.08)' : '#0f3460',
+              }}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className="w-11 h-6 rounded-full flex items-center transition-all mt-0.5 flex-shrink-0"
+                  style={{
+                    background: pushPromptOnCta ? '#22c55e' : '#2a3f5f',
+                    padding: 2,
+                    justifyContent: pushPromptOnCta ? 'flex-end' : 'flex-start',
+                  }}
+                >
+                  <div className="w-5 h-5 rounded-full bg-white" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-bold">Запрашивать пуш на /sub при переходе с лендинга "Премиум нож"</div>
+                  <div className="text-sm text-[#8892a0] mt-1">
+                    Когда включено — после нажатия на «Получить промокод» на странице /sub
+                    появится баннер и автоматически вызовется запрос разрешения на уведомления.
+                    Переход не задерживается, конверсия сохраняется.
                   </div>
                 </div>
               </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
+import PushPromptBanner from '@/components/sub/push-prompt-banner'
 
 interface SubTask {
   id: string
@@ -432,6 +433,7 @@ export default function SubPage() {
   if (loading) {
     return (
       <div className="min-h-screen px-4 pt-6 pb-10" style={{ background: '#0a0e1a' }}>
+        <PushPromptBanner />
         {/* Header skeleton */}
         <div className="flex items-center justify-between mb-6">
           <div className="h-7 w-28 rounded-xl bg-white/5 animate-pulse" />
@@ -494,6 +496,7 @@ export default function SubPage() {
       className="min-h-screen flex flex-col"
       style={{ background: '#0a0e1a', paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
+      <PushPromptBanner />
       {/* Ambient glow */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ background: task.button_color }} />
 
