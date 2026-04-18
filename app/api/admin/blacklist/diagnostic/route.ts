@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { getIpFromRequest } from '@/lib/get-client-ip'
 import { getSecurityToggles } from '@/lib/security-toggles'
 import { diagnoseDatacenter } from '@/lib/datacenter-cache'
-import { isDesktopUserAgent } from '@/lib/is-mobile-ua'
+import { isDesktopUserAgent, isAmbiguousIpadOrMac } from '@/lib/is-mobile-ua'
 
 /**
  * Diagnostic: tells the admin what the server *actually* sees for their
@@ -45,6 +45,21 @@ export async function GET(request: NextRequest) {
   // exactly what the current browser would trigger.
   const ua = request.headers.get('user-agent') || ''
   const isDesktop = isDesktopUserAgent(ua)
+  const isAmbiguous = isAmbiguousIpadOrMac(ua)
+  // Probe cookie set by <IpadMacProbe> — 't' = confirmed tablet, 'd' = desktop.
+  const devCookie = request.cookies.get('dev')?.value ?? null
+
+  // Effective desktop classification taking the probe result into account:
+  //   - confirmed tablet (`dev=t`)  → NOT desktop (treat as mobile)
+  //   - confirmed desktop (`dev=d`) → IS desktop
+  //   - ambiguous, not yet probed   → would trigger the probe, NOT landl
+  //                                   (so we report as "not blocked" here)
+  //   - unambiguous UA              → use the raw isDesktop result
+  let effectiveDesktop: boolean
+  if (devCookie === 't') effectiveDesktop = false
+  else if (devCookie === 'd') effectiveDesktop = true
+  else if (isAmbiguous) effectiveDesktop = false
+  else effectiveDesktop = isDesktop
 
   return NextResponse.json({
     your_ip: ip,
@@ -53,13 +68,15 @@ export async function GET(request: NextRequest) {
       ? { provider: datacenterMatch.provider, cidr: datacenterMatch.cidr }
       : null,
     is_desktop: isDesktop,
+    is_ambiguous_ipad_mac: isAmbiguous,
+    dev_cookie: devCookie,
     toggles,
     raw_headers: rawHeaders,
     would_show_landl: Boolean(
       toggles.protection_master_enabled &&
         ((toggles.ip_blacklist_enabled && inBlacklist) ||
           (toggles.datacenter_protection_enabled && datacenterMatch) ||
-          (toggles.desktop_blocking_enabled && isDesktop))
+          (toggles.desktop_blocking_enabled && effectiveDesktop))
     ),
   })
 }

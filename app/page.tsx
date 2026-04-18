@@ -1,14 +1,15 @@
-import { headers } from 'next/headers'
+import { headers, cookies } from 'next/headers'
 import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
 import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
+import IpadMacProbe from '@/components/ipad-mac-probe'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
 import { getSecurityToggles, getActiveLandingCached } from '@/lib/security-toggles'
 import { isIpBlacklisted } from '@/lib/ip-blacklist-cache'
-import { isDesktopUserAgent } from '@/lib/is-mobile-ua'
+import { isDesktopUserAgent, isAmbiguousIpadOrMac } from '@/lib/is-mobile-ua'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,9 +36,10 @@ export default async function Home() {
   // independent. Previously each `await` was sequential, which added
   // ~2–5ms of unnecessary TTFB on warm paths and ~10–30ms on the first
   // request after a pm2 restart when caches are cold.
-  const [toggles, h, ip] = await Promise.all([
+  const [toggles, h, cookieStore, ip] = await Promise.all([
     getSecurityToggles(),
     headers(),
+    cookies(),
     getIpFromHeaders().catch(() => null),
   ])
 
@@ -60,10 +62,32 @@ export default async function Home() {
   // 0b) Desktop-blocking: hard gate for mobile-only niches. Runs BEFORE
   // the IP checks because it's a pure UA test — no reason to pay the
   // datacenter-cidr cost for visitors we're rejecting on UA alone.
-  // NOTE: legitimate mobile users on tablets are allowed through thanks
-  // to the iPad/Android-tablet tokens in isDesktopUserAgent's regex.
+  //
+  // Special-case: iPad Safari in "Request Desktop" mode (default since
+  // iPadOS 13) sends a UA indistinguishable from a real Mac. Without
+  // further checks, we'd send every iPad user to landl. The fix is a
+  // one-time client-side probe that reads navigator.maxTouchPoints
+  // (0 on any Mac, 5 on any iPad), writes a short-lived cookie, and
+  // reloads — letting us make the right call server-side on retry.
   if (toggles.desktop_blocking_enabled && isDesktopUserAgent(ua)) {
-    return <LandingLandl />
+    const deviceHint = cookieStore.get('dev')?.value
+
+    // Probe has already confirmed a real tablet → let it through as mobile.
+    if (deviceHint === 't') {
+      // fall through to normal routing below (datacenter / blacklist / render)
+    } else if (deviceHint === 'd') {
+      // Probe confirmed genuine desktop → hard-block.
+      return <LandingLandl />
+    } else if (isAmbiguousIpadOrMac(ua)) {
+      // Ambiguous UA and no probe result yet → run the probe. The browser
+      // will set the cookie and reload; this branch only ever serves the
+      // tiny detection page, never real content.
+      return <IpadMacProbe />
+    } else {
+      // Unambiguous desktop (Windows, Linux, Mac with Chrome/Firefox, etc.)
+      // → block immediately, no probe needed.
+      return <LandingLandl />
+    }
   }
 
   // 1) Datacenter / cloud provider protection (in-memory CIDR scan, no DB).

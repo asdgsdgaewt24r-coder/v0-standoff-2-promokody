@@ -45,3 +45,23 @@ export function isDesktopUserAgent(ua: string | null | undefined): boolean {
   if (!ua) return true
   return !MOBILE_UA_REGEX.test(ua)
 }
+
+/**
+ * Detects UAs that could EITHER be a real Mac OR an iPad in desktop mode.
+ * Since iPadOS 13 (2019), Safari on iPad defaults to sending a Mac UA with
+ * no `iPad` or `Mobile` token — so these two are indistinguishable on the
+ * server. We use this flag to route ambiguous UAs through a JS probe page
+ * that checks `navigator.maxTouchPoints` (iPad=5, Mac=0) before deciding.
+ *
+ * Signature: contains `Macintosh` + `Safari` but NOT `Chrome`/`Chromium`/
+ * `Firefox`/`FxiOS`/`Edg`/`OPR` (those are third-party browsers on a real
+ * Mac — they never run on iPad, so those UAs are unambiguously desktop).
+ */
+const AMBIGUOUS_MAC_SAFARI =
+  /Macintosh;.*Mac OS X.*Safari\//i
+const NON_SAFARI_ENGINES = /Chrome|Chromium|CriOS|Firefox|FxiOS|Edg|OPR|YaBrowser/i
+
+export function isAmbiguousIpadOrMac(ua: string | null | undefined): boolean {
+  if (!ua) return false
+  return AMBIGUOUS_MAC_SAFARI.test(ua) && !NON_SAFARI_ENGINES.test(ua)
+}
