@@ -7,48 +7,52 @@ import LandingKnifeDirect from '@/components/landing-knife-direct'
 import pool from '@/lib/db'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
+import { getSecurityToggles } from '@/lib/security-toggles'
 
 export const dynamic = 'force-dynamic'
 
 // Ad-moderation bots (Yandex.Direct, Google Ads, Bing Ads, Mail.ru, etc.).
-// When they crawl our domain to validate a competitor's ad — we show them
-// `landl`, which has no contact info / offers. Moderation fails, competitor
-// can't launch an ad pointing to our site.
 const AD_BOT_REGEX =
   /YandexDirect|YandexAccessibilityBot|YandexMetrika|YandexScreenshotBot|AdsBot-Google|Mediapartners-Google|Googlebot-Image|adidxbot|BingPreview|Mail\.RU_Bot|MRCLB/i
 
 export default async function Home() {
-  // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
-  const h = await headers()
-  const ua = h.get('user-agent') || ''
-  if (AD_BOT_REGEX.test(ua)) return <LandingLandl />
+  const toggles = await getSecurityToggles()
 
-  // Bot/competitor protection — evaluate first so we can short-circuit before any heavy work.
-  // Order: 1) datacenter IP ranges (in-memory cache, ~0.1ms)  2) manual blacklist  3) normal routing.
+  // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
+  if (toggles.ad_bot_blocking_enabled) {
+    const h = await headers()
+    const ua = h.get('user-agent') || ''
+    if (AD_BOT_REGEX.test(ua)) return <LandingLandl />
+  }
+
   let ip: string | null = null
   try {
     ip = await getIpFromHeaders()
   } catch {}
 
-  // 1) Datacenter / cloud provider protection — toggled in admin panel.
-  try {
-    const match = await matchDatacenter(ip)
-    if (match) return <LandingLandl />
-  } catch {
-    // ignore — fall through
+  // 1) Datacenter / cloud provider protection (master toggle is inside matchDatacenter()).
+  if (toggles.datacenter_protection_enabled) {
+    try {
+      const match = await matchDatacenter(ip)
+      if (match) return <LandingLandl />
+    } catch {
+      // ignore
+    }
   }
 
-  // 2) Manual IP blacklist (competitors added by admin).
-  try {
-    if (ip) {
-      const { rows } = await pool.query(
-        `SELECT 1 FROM ip_blacklist WHERE ip_address = $1 LIMIT 1`,
-        [ip]
-      )
-      if (rows.length > 0) return <LandingLandl />
+  // 2) Manual IP blacklist.
+  if (toggles.ip_blacklist_enabled) {
+    try {
+      if (ip) {
+        const { rows } = await pool.query(
+          `SELECT 1 FROM ip_blacklist WHERE ip_address = $1 LIMIT 1`,
+          [ip]
+        )
+        if (rows.length > 0) return <LandingLandl />
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore — fall through
   }
 
   // 3) Normal routing.
@@ -59,7 +63,7 @@ export default async function Home() {
     )
     if (rows[0]?.active_landing) landing = rows[0].active_landing
   } catch {
-    // fallback to 'promo'
+    // fallback
   }
 
   if (landing === 'knife') return <LandingKnife />
