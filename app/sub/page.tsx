@@ -121,12 +121,10 @@ function CompletionScreen({
   completionScreen,
   confettiRef,
   router,
-  hideReferrer,
 }: {
   completionScreen: CompletionScreenData | null
   confettiRef: React.RefObject<HTMLCanvasElement | null>
   router: ReturnType<typeof useRouter>
-  hideReferrer: boolean
 }) {
   const [reviews, setReviews] = useState<Review[]>([])
   const btnColor = completionScreen?.button_color ?? '#ff6b35'
@@ -186,15 +184,8 @@ function CompletionScreen({
         <button
           onClick={() => {
             const url = completionScreen?.button_url ?? '/go'
-            if (url.startsWith('http')) {
-              // Same rule as task buttons: wrap through /r when the admin
-              // has enabled referrer hiding. Internal routes (starting
-              // with '/') go through router.push and never leak Referer.
-              const outbound = hideReferrer ? `/r?u=${encodeURIComponent(url)}` : url
-              window.open(outbound, '_blank', 'noopener,noreferrer')
-            } else {
-              router.push(url)
-            }
+            if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
+            else router.push(url)
           }}
           className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-[0.97] transition-transform mb-2"
           style={{ background: `linear-gradient(135deg, ${btnColor}, ${btnColor}cc)`, boxShadow: `0 16px 40px ${btnColor}50` }}
@@ -265,10 +256,6 @@ export default function SubPage() {
   const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied'>('idle')
   const [verifyState, setVerifyState] = useState<null | 'first_fail' | 'retried' | 'done'>(null)
   const [completionScreen, setCompletionScreen] = useState<CompletionScreenData | null>(null)
-  // Mirrors site_settings.hide_referrer_enabled. When true, every task
-  // button is routed through /r?u=... to scrub the Referer header on the
-  // final hop. Defaults to false so a failed fetch matches current behavior.
-  const [hideReferrer, setHideReferrer] = useState(false)
   const confettiRef = useConfetti(allDone)
 
   useEffect(() => {
@@ -293,17 +280,12 @@ export default function SubPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Parallel: tasks, completion screen, site settings. Adding the third
-        // call costs nothing under HTTP/2 multiplexing but lets us know whether
-        // to wrap outbound URLs through /r for referrer-stripping.
-        const [tasksRes, screenRes, settingsRes] = await Promise.all([
+        const [tasksRes, screenRes] = await Promise.all([
           fetch('/api/sub-tasks').then(r => r.json()),
           fetch('/api/completion-screen').then(r => r.json()),
-          fetch('/api/site-settings').then(r => r.json()).catch(() => ({})),
         ])
         setTasks(Array.isArray(tasksRes) ? tasksRes.filter((t: SubTask) => t.is_active) : [])
         if (screenRes?.id) setCompletionScreen(screenRes)
-        setHideReferrer(!!settingsRes?.hide_referrer_enabled)
       } catch {
         // silent
       } finally {
@@ -408,13 +390,7 @@ export default function SubPage() {
       return
     }
     const url = pickUrl(task.button_url)
-    // When the admin has enabled referrer hiding, route via /r so the
-    // Referrer-Policy header + meta + JS scrub can strip the Referer
-    // on the outbound hop. Otherwise fall through to direct open with
-    // the windowFeatures `noreferrer` hint (which modern browsers honor,
-    // but some in-app WebViews do not — hence the /r fallback exists).
-    const outbound = hideReferrer ? `/r?u=${encodeURIComponent(url)}` : url
-    window.open(outbound, '_blank', 'noopener,noreferrer')
+    window.open(url, '_blank', 'noopener,noreferrer')
     if (task.is_verify_task) {
       if (verifyState === 'first_fail') setVerifyState('retried')
       return
@@ -487,7 +463,6 @@ export default function SubPage() {
         completionScreen={completionScreen}
         confettiRef={confettiRef}
         router={router}
-        hideReferrer={hideReferrer}
       />
     )
   }
