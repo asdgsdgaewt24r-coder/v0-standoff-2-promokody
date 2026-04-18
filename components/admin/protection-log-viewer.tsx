@@ -80,6 +80,11 @@ export default function ProtectionLogViewer() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [reasonFilter, setReasonFilter] = useState<Reason | null>(null)
+  // Two-tier filter state: the `Input` version is bound to the <input>,
+  // the applied version drives the API request. Without this split, every
+  // keystroke triggered a fetch (and 11-character IP = 11 HTTP roundtrips
+  // with racey out-of-order responses).
+  const [ipInput, setIpInput] = useState('')
   const [ipFilter, setIpFilter] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
@@ -126,14 +131,18 @@ export default function ProtectionLogViewer() {
     setPage(0)
   }
 
+  // Commits both the free-text query and the IP filter in a single render,
+  // so the useCallback-driven load() fires exactly ONCE per user action.
   const applySearch = () => {
     setActiveQuery(searchInput.trim())
+    setIpFilter(ipInput.trim())
     setPage(0)
   }
 
   const clearSearch = () => {
     setSearchInput('')
     setActiveQuery('')
+    setIpInput('')
     setIpFilter('')
     setPage(0)
   }
@@ -258,9 +267,9 @@ export default function ProtectionLogViewer() {
           </div>
           <input
             type="text"
-            value={ipFilter}
-            onChange={(e) => setIpFilter(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && (setPage(0), load())}
+            value={ipInput}
+            onChange={(e) => setIpInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && applySearch()}
             placeholder="Фильтр по IP"
             className="px-3 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white font-mono placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35] text-sm"
           />

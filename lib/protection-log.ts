@@ -22,6 +22,41 @@ export interface LogBlockParams {
   path?: string | null
 }
 
+// --- Per-(IP+reason) dedup window -------------------------------------------
+// Protects the DB from a flood: an aggressive scraper hammering the site
+// 100×/sec would otherwise produce 100 INSERTs/sec, exhaust the pg pool,
+// and balloon the table. With a 60s window, that same scraper generates
+// at most 1 row per reason per minute — forensically equivalent, but
+// orders of magnitude cheaper.
+const DEDUP_WINDOW_MS = 60_000
+const dedupSeen = new Map<string, number>()
+// Cap the Map so a long tail of unique IPs can't grow it forever.
+// 10k entries × ~120 bytes ≈ ~1.2MB peak — negligible, but bounded.
+const DEDUP_MAX_ENTRIES = 10_000
+
+function shouldLog(ip: string | null, reason: BlockReason): boolean {
+  // Missing IP → always log (can't dedup what we can't key by).
+  if (!ip) return true
+  const key = `${ip}:${reason}`
+  const now = Date.now()
+  const last = dedupSeen.get(key)
+  if (last !== undefined && now - last < DEDUP_WINDOW_MS) {
+    return false
+  }
+  dedupSeen.set(key, now)
+
+  // Occasional cleanup: if the Map got too large, drop stale entries.
+  // O(n) sweep, but only runs when we cross the cap — cheap in practice.
+  if (dedupSeen.size > DEDUP_MAX_ENTRIES) {
+    const cutoff = now - DEDUP_WINDOW_MS
+    for (const [k, t] of dedupSeen) {
+      if (t < cutoff) dedupSeen.delete(k)
+    }
+  }
+
+  return true
+}
+
 /**
  * Fire-and-forget: writes a row to `protection_log` WITHOUT awaiting.
  * The hot path in app/page.tsx must never wait on this.
@@ -29,8 +64,12 @@ export interface LogBlockParams {
  * If the INSERT fails for any reason (table missing, pool exhausted,
  * network blip) we silently swallow the error — logging is auxiliary
  * and losing a row is preferable to showing a broken landing.
+ *
+ * Same (ip, reason) is logged at most once per 60s — see shouldLog().
  */
 export function logBlock(params: LogBlockParams): void {
+  if (!shouldLog(params.ip, params.reason)) return
+
   // `void` + `.catch` is deliberate: we intentionally don't return the
   // promise so nobody upstream accidentally awaits us and blocks the
   // response. The catch prevents an UnhandledPromiseRejection crash.
