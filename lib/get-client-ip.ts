@@ -1,21 +1,24 @@
 import type { NextRequest } from 'next/server'
 import { headers } from 'next/headers'
+import { normalizeIp } from './normalize-ip'
 
 /**
  * Extract real client IP from Nginx / Vercel / Cloudflare headers.
- * Falls back to null if nothing usable found.
+ * Falls back to null if nothing usable found. Always normalized.
  */
 export function getIpFromRequest(request: NextRequest): string | null {
   const xff = request.headers.get('x-forwarded-for')
   if (xff) {
-    // Format: "client, proxy1, proxy2" — first entry is the real client
     const first = xff.split(',')[0]?.trim()
-    if (first) return first
+    const n = normalizeIp(first)
+    if (n) return n
   }
   const real = request.headers.get('x-real-ip')
-  if (real) return real.trim()
+  const n1 = normalizeIp(real)
+  if (n1) return n1
   const cf = request.headers.get('cf-connecting-ip')
-  if (cf) return cf.trim()
+  const n2 = normalizeIp(cf)
+  if (n2) return n2
   return null
 }
 
@@ -28,11 +31,14 @@ export async function getIpFromHeaders(): Promise<string | null> {
   const xff = h.get('x-forwarded-for')
   if (xff) {
     const first = xff.split(',')[0]?.trim()
-    if (first) return first
+    const n = normalizeIp(first)
+    if (n) return n
   }
   const real = h.get('x-real-ip')
-  if (real) return real.trim()
+  const n1 = normalizeIp(real)
+  if (n1) return n1
   const cf = h.get('cf-connecting-ip')
-  if (cf) return cf.trim()
+  const n2 = normalizeIp(cf)
+  if (n2) return n2
   return null
 }

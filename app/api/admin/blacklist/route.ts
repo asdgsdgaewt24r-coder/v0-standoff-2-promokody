@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
+import { normalizeIp } from '@/lib/normalize-ip'
 
 // Accept IPv4, IPv6, or IPv4/CIDR-like strings (basic sanity, not full validation)
 const IP_REGEX = /^[0-9a-fA-F:.]{3,45}$/
@@ -24,11 +25,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const { ip_address, reason } = await request.json()
-    const ip = String(ip_address || '').trim()
+    const raw = String(ip_address || '').trim()
 
-    if (!ip || !IP_REGEX.test(ip)) {
+    if (!raw || !IP_REGEX.test(raw)) {
       return NextResponse.json({ error: 'Некорректный IP' }, { status: 400 })
     }
+
+    // Normalize before storing so `::ffff:1.2.3.4` and `1.2.3.4` become
+    // the same row — otherwise the lookup on every request silently misses.
+    const ip = normalizeIp(raw) || raw
 
     const { rows } = await pool.query(
       `INSERT INTO ip_blacklist (ip_address, reason)

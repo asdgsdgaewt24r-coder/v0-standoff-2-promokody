@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Shield, Trash2, Plus, AlertTriangle, RefreshCw, Ban } from 'lucide-react'
+import { Shield, Trash2, Plus, AlertTriangle, RefreshCw, Ban, Activity, CheckCircle2, XCircle } from 'lucide-react'
 
 interface BlacklistEntry {
   id: string
@@ -20,9 +20,42 @@ interface RecentIp {
   landing_type: string | null
 }
 
+function StatusChip({ on, label }: { on: boolean; label: string }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold"
+      style={{
+        backgroundColor: on ? 'rgba(34,197,94,0.15)' : 'rgba(148,163,184,0.15)',
+        color: on ? '#22c55e' : '#94a3b8',
+        border: `1px solid ${on ? 'rgba(34,197,94,0.4)' : 'rgba(148,163,184,0.3)'}`,
+      }}
+    >
+      <span
+        className="w-1.5 h-1.5 rounded-full"
+        style={{ backgroundColor: on ? '#22c55e' : '#94a3b8' }}
+      />
+      {label}: {on ? 'вкл' : 'выкл'}
+    </span>
+  )
+}
+
+interface Diagnostic {
+  your_ip: string | null
+  in_blacklist: boolean
+  datacenter_match: { provider: string; cidr: string } | null
+  toggles: {
+    protection_master_enabled: boolean
+    ip_blacklist_enabled: boolean
+    datacenter_protection_enabled: boolean
+  }
+  raw_headers: Record<string, string | null>
+  would_show_landl: boolean
+}
+
 export default function IpBlacklistEditor() {
   const [list, setList] = useState<BlacklistEntry[]>([])
   const [recent, setRecent] = useState<RecentIp[]>([])
+  const [diag, setDiag] = useState<Diagnostic | null>(null)
   const [newIp, setNewIp] = useState('')
   const [newReason, setNewReason] = useState('')
   const [loading, setLoading] = useState(false)
@@ -31,12 +64,14 @@ export default function IpBlacklistEditor() {
   const loadAll = async () => {
     setLoading(true)
     try {
-      const [blRes, recentRes] = await Promise.all([
+      const [blRes, recentRes, diagRes] = await Promise.all([
         fetch('/api/admin/blacklist').then((r) => r.json()),
         fetch('/api/admin/blacklist/recent').then((r) => r.json()),
+        fetch('/api/admin/blacklist/diagnostic').then((r) => r.json()),
       ])
       if (Array.isArray(blRes)) setList(blRes)
       if (Array.isArray(recentRes)) setRecent(recentRes)
+      if (diagRes && !diagRes.error) setDiag(diagRes)
     } finally {
       setLoading(false)
     }
@@ -111,6 +146,99 @@ export default function IpBlacklistEditor() {
           </div>
         </div>
       </div>
+
+      {/* Live diagnostic — shows what the server sees for the current request */}
+      {diag && (
+        <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+              <Activity className="w-5 h-5" style={{ color: '#22c55e' }} />
+              Диагностика
+            </h3>
+            <button
+              onClick={loadAll}
+              disabled={loading}
+              className="text-[#8892a0] hover:text-white transition-colors text-sm flex items-center gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Обновить
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="p-3 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+              <div className="text-xs text-[#8892a0] uppercase tracking-wide mb-1">Твой текущий IP</div>
+              <div className="font-mono text-white text-base">
+                {diag.your_ip || <span className="text-red-400">не определён</span>}
+              </div>
+              {!diag.your_ip && (
+                <div className="text-xs text-red-400 mt-1">
+                  Проблема в Nginx: нужно добавить <span className="font-mono">real_ip_header X-Forwarded-For</span>
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+              <div className="text-xs text-[#8892a0] uppercase tracking-wide mb-1">Что увидит твой IP сейчас</div>
+              {diag.would_show_landl ? (
+                <div className="flex items-center gap-2 text-[#22c55e]">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span className="font-semibold">Landl (приманка)</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-[#ff6b35]">
+                  <XCircle className="w-4 h-4" />
+                  <span className="font-semibold">Основной лендинг</span>
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+              <div className="text-xs text-[#8892a0] uppercase tracking-wide mb-1">В ручном блэклисте</div>
+              <div className={diag.in_blacklist ? 'text-[#22c55e] font-semibold' : 'text-[#8892a0]'}>
+                {diag.in_blacklist ? 'Да, заблокирован' : 'Нет'}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+              <div className="text-xs text-[#8892a0] uppercase tracking-wide mb-1">Матчится с датацентром</div>
+              {diag.datacenter_match ? (
+                <div className="text-[#22c55e] font-semibold text-sm">
+                  {diag.datacenter_match.provider}
+                  <span className="ml-2 font-mono text-xs text-[#8892a0]">{diag.datacenter_match.cidr}</span>
+                </div>
+              ) : (
+                <div className="text-[#8892a0]">Нет</div>
+              )}
+            </div>
+          </div>
+
+          {/* Status of each toggle, so admin sees instantly if protection is off */}
+          <div className="flex flex-wrap gap-2 mt-4">
+            <StatusChip on={diag.toggles.protection_master_enabled} label="Мастер-защита" />
+            <StatusChip on={diag.toggles.ip_blacklist_enabled} label="IP-блэклист" />
+            <StatusChip on={diag.toggles.datacenter_protection_enabled} label="Датацентры" />
+          </div>
+
+          {!diag.toggles.protection_master_enabled && (
+            <div className="mt-3 flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#f59e0b' }} />
+              <div className="text-xs text-amber-300">
+                Мастер-защита выключена — ни одна блокировка не работает, даже если IP в списке ниже.
+                Включи её в разделе «Защиты сайта» выше.
+              </div>
+            </div>
+          )}
+          {diag.toggles.protection_master_enabled && !diag.toggles.ip_blacklist_enabled && (
+            <div className="mt-3 flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+              <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#f59e0b' }} />
+              <div className="text-xs text-amber-300">
+                Тумблер «Ручной IP-блэклист» выключен — добавленные IP игнорируются. Включи его в «Защитах сайта».
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Add form */}
       <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
