@@ -433,7 +433,6 @@ export default function SubPage() {
   if (loading) {
     return (
       <div className="min-h-screen px-4 pt-6 pb-10" style={{ background: '#0a0e1a' }}>
-        <PushPromptBanner />
         {/* Header skeleton */}
         <div className="flex items-center justify-between mb-6">
           <div className="h-7 w-28 rounded-xl bg-white/5 animate-pulse" />
