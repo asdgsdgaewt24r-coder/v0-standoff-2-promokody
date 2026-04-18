@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
@@ -9,7 +10,19 @@ import { matchDatacenter } from '@/lib/datacenter-cache'
 
 export const dynamic = 'force-dynamic'
 
+// Ad-moderation bots (Yandex.Direct, Google Ads, Bing Ads, Mail.ru, etc.).
+// When they crawl our domain to validate a competitor's ad — we show them
+// `landl`, which has no contact info / offers. Moderation fails, competitor
+// can't launch an ad pointing to our site.
+const AD_BOT_REGEX =
+  /YandexDirect|YandexAccessibilityBot|YandexMetrika|YandexScreenshotBot|AdsBot-Google|Mediapartners-Google|Googlebot-Image|adidxbot|BingPreview|Mail\.RU_Bot|MRCLB/i
+
 export default async function Home() {
+  // 0) Ad-moderation bots — straight to landl, no DB, no analytics.
+  const h = await headers()
+  const ua = h.get('user-agent') || ''
+  if (AD_BOT_REGEX.test(ua)) return <LandingLandl />
+
   // Bot/competitor protection — evaluate first so we can short-circuit before any heavy work.
   // Order: 1) datacenter IP ranges (in-memory cache, ~0.1ms)  2) manual blacklist  3) normal routing.
   let ip: string | null = null
