@@ -14,6 +14,8 @@ import {
   ChevronRight,
   AlertTriangle,
   X,
+  Zap,
+  Info,
 } from 'lucide-react'
 
 type Reason = 'ad_bot' | 'desktop' | 'datacenter' | 'blacklist'
@@ -145,6 +147,30 @@ export default function ProtectionLogViewer() {
     setIpInput('')
     setIpFilter('')
     setPage(0)
+  }
+
+  // Creates a synthetic "TEST ENTRY" row via the dedicated endpoint and
+  // immediately reloads the list. If the INSERT fails (e.g. migration not
+  // applied), the endpoint returns the actual DB error — surfaced here so
+  // the admin sees EXACTLY why instead of staring at an empty journal.
+  const insertTestEntry = async () => {
+    setError('')
+    try {
+      const res = await fetch('/api/admin/protection-log/test', { method: 'POST' })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const detail = json?.detail ? ` (${json.detail})` : ''
+        const hint = json?.hint ? `\n\n${json.hint}` : ''
+        setError(`${json?.error || 'Ошибка создания тестовой записи'}${detail}${hint}`)
+        return
+      }
+      // Drop back to page 0 so the brand-new test row is visible at the top
+      // of the freshly-loaded first page.
+      setPage(0)
+      await load()
+    } catch {
+      setError('Сбой подключения к серверу при создании тестовой записи')
+    }
   }
 
   const purgeAll = async () => {
@@ -314,11 +340,13 @@ export default function ProtectionLogViewer() {
         </div>
       </div>
 
-      {/* Errors */}
+      {/* Errors. Using items-start + whitespace-pre-line so that multi-line
+          diagnostic messages from the test-insert endpoint (detail + hint)
+          render on separate lines instead of collapsing into one wall of text. */}
       {error && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 text-sm">
-          <AlertTriangle className="w-4 h-4" />
-          {error}
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 text-sm whitespace-pre-line">
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -327,11 +355,46 @@ export default function ProtectionLogViewer() {
         {!data ? (
           <p className="text-center text-[#8892a0] py-8">Загрузка...</p>
         ) : data.rows.length === 0 ? (
-          <p className="text-center text-[#8892a0] py-8">
-            {total === 0
-              ? 'Пока никого не заблокировали — журнал пуст.'
-              : 'По выбранным фильтрам ничего не найдено.'}
-          </p>
+          total === 0 ? (
+            // First-time / fully-empty state. Explains WHY the list may be
+            // empty (journal logs blocks, not visits) and gives a one-click
+            // way to confirm the pipeline works end-to-end — eliminates the
+            // "did I wire it up wrong?" confusion.
+            <div className="py-6 px-4 space-y-4">
+              <div className="flex items-start gap-3 p-4 rounded-lg bg-[#0f3460]/40 border border-[#2a3f5f]">
+                <Info className="w-5 h-5 mt-0.5 flex-shrink-0 text-[#06b6d4]" />
+                <div className="text-sm text-[#d1d8e0] leading-relaxed">
+                  <div className="text-white font-semibold mb-1">Журнал пока пуст</div>
+                  <p className="mb-2">
+                    Сюда записываются только посетители, которых <strong>фактически заблокировала</strong>{' '}
+                    одна из защит: рекламный бот, IP из датацентра, IP из блэклиста или ПК-юзер
+                    (если включён тумблер).
+                  </p>
+                  <p className="text-[#8892a0]">
+                    Обычные заходы живых юзеров с телефонов и ПК здесь <strong>не отображаются</strong> —
+                    это не аналитика посещений, а история срабатываний защиты.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <button
+                  onClick={insertTestEntry}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#ff6b35] hover:bg-[#ff8555] text-white font-medium text-sm transition-colors"
+                >
+                  <Zap className="w-4 h-4" />
+                  Создать тестовую запись
+                </button>
+                <span className="text-xs text-[#8892a0]">
+                  Проверит что журнал пишется в БД. Безопасно удалить потом кнопкой &laquo;Очистить&raquo;.
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-center text-[#8892a0] py-8">
+              По выбранным фильтрам ничего не найдено.
+            </p>
+          )
         ) : (
           <>
             <div className="overflow-x-auto">
