@@ -13,21 +13,24 @@
  *  - Opera Mini / Opera Mobi
  *  - KaiOS (feature phones still used in parts of Asia)
  *  - Silk (Amazon Fire tablets)
+ *  - iOS-browser tokens (CriOS / FxiOS / EdgiOS / OPiOS / GSA) — these are
+ *    ONLY emitted by third-party browsers running on iOS/iPadOS and never
+ *    appear on a real macOS. Critical for iPad Chrome/Firefox/Edge in
+ *    "Request Desktop Site" mode (default), where the UA starts with
+ *    `Macintosh` but still contains `CriOS`/`FxiOS`/etc.
  *
  * Explicitly NOT covered (so desktop UAs are correctly identified as desktop):
  *  - Windows NT / Macintosh / X11 / Linux x86_64 — classic desktop signatures
  *  - Headless bots without mobile hints (they fall through as desktop too,
  *    which is fine — we want to block them)
  *
- * KNOWN FALSE POSITIVE — iPad Safari in "Request Desktop Site" mode (the
- * default since iPadOS 13) sends a plain Mac-Safari UA with NO `iPad` or
- * `Mobile` token. Server-side we cannot distinguish those requests from
- * a real Mac without UA Client Hints (which Safari doesn't send). Affected
- * iPads will be treated as desktop. Documented in the admin panel so the
- * operator can decide whether the toggle is safe to enable for their niche.
+ * KNOWN FALSE POSITIVE — iPad Safari (NOT other iOS browsers) in "Request
+ * Desktop Site" mode sends a plain Mac-Safari UA with NO iOS-specific
+ * tokens at all. Those are handled by isAmbiguousIpadOrMac() + the JS
+ * probe (components/ipad-mac-probe.tsx) on the next request.
  */
 const MOBILE_UA_REGEX =
-  /Mobile|Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|BlackBerry|BB10|Opera Mini|Opera Mobi|KaiOS|Silk/i
+  /Mobile|Mobi|Android|iPhone|iPad|iPod|Windows Phone|IEMobile|BlackBerry|BB10|Opera Mini|Opera Mobi|KaiOS|Silk|CriOS|FxiOS|EdgiOS|OPiOS|GSA\//i
 
 export function isMobileUserAgent(ua: string | null | undefined): boolean {
   if (!ua) return false
