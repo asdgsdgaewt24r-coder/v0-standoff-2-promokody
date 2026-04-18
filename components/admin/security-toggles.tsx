@@ -47,6 +47,7 @@ export default function SecurityToggles() {
   const [state, setState] = useState<Toggles | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     ;(async () => {
@@ -67,18 +68,31 @@ export default function SecurityToggles() {
 
   const toggle = async (key: keyof Toggles) => {
     if (!state || saving) return
-    const next = !state[key]
+    const prev = state[key]
+    const next = !prev
     setState({ ...state, [key]: next })
     setSaving(key)
+    setError(null)
     try {
-      await fetch('/api/site-settings', {
+      const res = await fetch('/api/site-settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [key]: next }),
       })
+      // Fetch only rejects on network errors, so we must check res.ok manually —
+      // otherwise a 401 (session expired) or 500 would silently leave the UI
+      // showing the new state while the DB still holds the old one.
+      if (!res.ok) {
+        setState((s) => (s ? { ...s, [key]: prev } : s))
+        setError(
+          res.status === 401
+            ? 'Сессия истекла — войди заново.'
+            : `Не удалось сохранить (HTTP ${res.status}).`
+        )
+      }
     } catch {
-      // rollback on failure
-      setState((s) => (s ? { ...s, [key]: !next } : s))
+      setState((s) => (s ? { ...s, [key]: prev } : s))
+      setError('Нет связи с сервером — изменение не сохранено.')
     } finally {
       setSaving(null)
     }
@@ -105,6 +119,19 @@ export default function SecurityToggles() {
 
   return (
     <div className="space-y-4">
+      {error && (
+        <div
+          className="flex items-start gap-2 p-3 rounded-lg"
+          style={{
+            backgroundColor: 'rgba(239,68,68,0.12)',
+            border: '1px solid rgba(239,68,68,0.4)',
+          }}
+        >
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#ef4444' }} />
+          <div className="text-sm text-[#fca5a5]">{error}</div>
+        </div>
+      )}
+
       {/* MASTER toggle — single kill-switch for all protections.
           When OFF: app/page.tsx skips every check, site looks clean to ad-network bots. */}
       <div

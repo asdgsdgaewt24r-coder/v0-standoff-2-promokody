@@ -11,9 +11,12 @@ import { getSecurityToggles } from '@/lib/security-toggles'
 
 export const dynamic = 'force-dynamic'
 
-// Ad-moderation bots (Yandex.Direct, Google Ads, Bing Ads, Mail.ru, etc.).
+// Ad-moderation bots ONLY (they crawl landing pages during ad approval).
+// Excludes general SEO/analytics crawlers (YandexMetrika, Googlebot, BingPreview,
+// YandexScreenshotBot) — those must still see normal content for search
+// indexation and site verification to work.
 const AD_BOT_REGEX =
-  /YandexDirect|YandexAccessibilityBot|YandexMetrika|YandexScreenshotBot|AdsBot-Google|Mediapartners-Google|Googlebot-Image|adidxbot|BingPreview|Mail\.RU_Bot|MRCLB/i
+  /YandexDirect|YandexAccessibilityBot|AdsBot-Google|Mediapartners-Google|adidxbot|MRCLB/i
 
 async function loadActiveLanding(): Promise<
   'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
