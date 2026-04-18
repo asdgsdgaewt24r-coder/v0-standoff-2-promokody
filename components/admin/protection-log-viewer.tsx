@@ -16,6 +16,9 @@ import {
   X,
   Zap,
   Info,
+  Activity,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react'
 
 type Reason = 'ad_bot' | 'desktop' | 'datacenter' | 'blacklist'
@@ -90,6 +93,9 @@ export default function ProtectionLogViewer() {
   const [ipFilter, setIpFilter] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [activeQuery, setActiveQuery] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [diag, setDiag] = useState<any | null>(null)
+  const [diagLoading, setDiagLoading] = useState(false)
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<LogRow | null>(null)
 
@@ -170,6 +176,30 @@ export default function ProtectionLogViewer() {
       await load()
     } catch {
       setError('Сбой подключения к серверу при создании тестовой записи')
+    }
+  }
+
+  // Fetches a full pipeline diagnostic: live DB toggles (no cache), what the
+  // server sees about the admin's request, a simulated decision from
+  // page.tsx's rules, and protection_log table health. Opens the modal with
+  // the result. If the endpoint itself fails, we show whatever message the
+  // server returned — useful for "migration not applied" / "permissions" cases.
+  const runDiagnostics = async () => {
+    setError('')
+    setDiagLoading(true)
+    try {
+      const res = await fetch('/api/admin/protection-log/debug', { cache: 'no-store' })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.ok) {
+        setError(json?.error || `Диагностика вернула ошибку (HTTP ${res.status})`)
+        setDiagLoading(false)
+        return
+      }
+      setDiag(json)
+    } catch (e) {
+      setError(`Не удалось запустить диагностику: ${e instanceof Error ? e.message : e}`)
+    } finally {
+      setDiagLoading(false)
     }
   }
 
@@ -322,6 +352,15 @@ export default function ProtectionLogViewer() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Обновить
+          </button>
+          <button
+            onClick={runDiagnostics}
+            disabled={diagLoading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#06b6d4]/10 border border-[#06b6d4]/40 text-[#06b6d4] hover:bg-[#06b6d4]/20 text-xs transition-colors disabled:opacity-60"
+            title="Показать что сервер видит о твоём текущем запросе и состоянии БД"
+          >
+            <Activity className={`w-3.5 h-3.5 ${diagLoading ? 'animate-pulse' : ''}`} />
+            Диагностика
           </button>
           <button
             onClick={purgeOld}
@@ -483,6 +522,200 @@ export default function ProtectionLogViewer() {
 
       {/* Detail modal */}
       {selected && <DetailModal row={selected} onClose={() => setSelected(null)} />}
+
+      {/* Diagnostics modal — one-click state dump. Surfaces the real reason
+          the journal might look empty: toggles off, cookie bypass, stale pm2,
+          missing migration, etc. */}
+      {diag && <DiagnosticsModal data={diag} onClose={() => setDiag(null)} />}
+    </div>
+  )
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function DiagnosticsModal({ data, onClose }: { data: any; onClose: () => void }) {
+  const req = data.your_request ?? {}
+  const toggles = data.db_toggles_live ?? {}
+  const table = data.protection_log_table ?? {}
+  const outcome = data.simulated_outcome ?? {}
+  const proc = data.process ?? {}
+
+  const outcomeColor =
+    outcome.action === 'landl' ? '#ef4444' : outcome.action === 'probe' ? '#f59e0b' : '#22c55e'
+  const outcomeLabel =
+    outcome.action === 'landl'
+      ? 'Был бы заблокирован → landl + запись в журнал'
+      : outcome.action === 'probe'
+      ? 'Был бы отдан probe-скрипт → запись будет после reload'
+      : 'Пропущен как живой юзер → записи НЕ будет'
+
+  const Row = ({
+    label,
+    value,
+    mono = false,
+  }: {
+    label: string
+    value: React.ReactNode
+    mono?: boolean
+  }) => (
+    <div className="grid grid-cols-[160px_1fr] gap-3 py-1.5 border-b border-[#2a3f5f]/50 last:border-0">
+      <div className="text-xs text-[#8892a0]">{label}</div>
+      <div className={`text-sm text-white ${mono ? 'font-mono break-all' : ''}`}>{value}</div>
+    </div>
+  )
+
+  const Bool = ({ v }: { v: boolean }) =>
+    v ? (
+      <span className="inline-flex items-center gap-1 text-green-400">
+        <CheckCircle2 className="w-3.5 h-3.5" /> ВКЛ
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1 text-red-400">
+        <XCircle className="w-3.5 h-3.5" /> ВЫКЛ
+      </span>
+    )
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#16213e] border border-[#2a3f5f] rounded-lg max-w-3xl w-full my-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-5 border-b border-[#2a3f5f]">
+          <div className="flex items-center gap-3">
+            <Activity className="w-5 h-5 text-[#06b6d4]" />
+            <h3 className="text-lg font-bold text-white">Диагностика журнала защит</h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-md text-[#8892a0] hover:text-white hover:bg-[#0f3460] transition-colors"
+            aria-label="Закрыть"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-5">
+          {/* Outcome banner — biggest, most actionable piece of info */}
+          <div
+            className="p-4 rounded-lg border"
+            style={{ background: `${outcomeColor}15`, borderColor: `${outcomeColor}55` }}
+          >
+            <div className="text-xs uppercase tracking-wide mb-1" style={{ color: outcomeColor }}>
+              Результат для твоего текущего запроса
+            </div>
+            <div className="text-white font-semibold">{outcomeLabel}</div>
+            <div className="text-sm text-[#d1d8e0] mt-1">{outcome.reason}</div>
+          </div>
+
+          {/* Tumblers from DB (cache-bypass) */}
+          <section>
+            <h4 className="text-white font-semibold mb-2 text-sm">Тумблеры в БД (без кэша)</h4>
+            {toggles.error ? (
+              <div className="p-3 rounded bg-red-500/15 border border-red-500/40 text-red-400 text-sm">
+                Не удалось прочитать site_settings: {String(toggles.error)}
+              </div>
+            ) : (
+              <div className="bg-[#0f3460]/40 rounded-lg p-3">
+                <Row label="Мастер-защита" value={<Bool v={!!toggles.protection_master_enabled} />} />
+                <Row label="Блок рекламных ботов" value={<Bool v={!!toggles.ad_bot_blocking_enabled} />} />
+                <Row label="Блок ПК-трафика" value={<Bool v={!!toggles.desktop_blocking_enabled} />} />
+                <Row label="Блок датацентров" value={<Bool v={!!toggles.datacenter_protection_enabled} />} />
+                <Row label="IP-блэклист" value={<Bool v={!!toggles.ip_blacklist_enabled} />} />
+                <Row label="Активный лендинг" value={String(toggles.active_landing ?? '—')} />
+              </div>
+            )}
+          </section>
+
+          {/* What the server sees about the admin's request */}
+          <section>
+            <h4 className="text-white font-semibold mb-2 text-sm">Твой запрос глазами сервера</h4>
+            <div className="bg-[#0f3460]/40 rounded-lg p-3">
+              <Row label="IP-адрес" value={req.ip ?? '—'} mono />
+              <Row label="User-Agent" value={<span className="text-xs">{req.user_agent ?? '—'}</span>} mono />
+              <Row
+                label="Cookie dev"
+                value={
+                  req.dev_cookie
+                    ? `${req.dev_cookie} (${req.dev_cookie === 't' ? 'tablet — пропустит' : 'desktop'})`
+                    : '— (не установлен)'
+                }
+                mono
+              />
+              <Row label="Определён как ПК" value={<Bool v={!!req.is_desktop_ua} />} />
+              <Row label="iPad/Mac неоднозначность" value={<Bool v={!!req.is_ambiguous_ipad_mac} />} />
+              <Row
+                label="Совпадает с ad-bot regex"
+                value={req.matches_ad_bot_regex ? `ДА (${req.ad_bot_match})` : 'нет'}
+              />
+            </div>
+          </section>
+
+          {/* Table health */}
+          <section>
+            <h4 className="text-white font-semibold mb-2 text-sm">Таблица protection_log</h4>
+            {!table.exists ? (
+              <div className="p-3 rounded bg-red-500/15 border border-red-500/40 text-red-400 text-sm whitespace-pre-line">
+                Таблица недоступна: {table.error}
+                {'\n\n'}
+                Накатить миграцию: cat scripts/016_protection_log.sql | sudo -u postgres psql myapp_db
+              </div>
+            ) : (
+              <div className="bg-[#0f3460]/40 rounded-lg p-3">
+                <Row label="Всего записей" value={String(table.total_rows ?? 0)} />
+                <Row label="За последние 24 часа" value={String(table.last_24h_rows ?? 0)} />
+                {Array.isArray(table.latest_rows) && table.latest_rows.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-[#2a3f5f]/50">
+                    <div className="text-xs text-[#8892a0] mb-2">Последние 5 записей:</div>
+                    <div className="space-y-1 font-mono text-xs text-[#d1d8e0]">
+                      {table.latest_rows.map(
+                        (r: {
+                          id: number
+                          blocked_at: string
+                          ip_address: string | null
+                          reason: string
+                          reason_detail: string | null
+                        }) => (
+                          <div key={r.id} className="truncate">
+                            <span className="text-[#8892a0]">
+                              {new Date(r.blocked_at).toLocaleString('ru-RU')}
+                            </span>{' '}
+                            · {r.reason} · {r.ip_address ?? '—'} · {r.reason_detail ?? ''}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Process */}
+          <section>
+            <h4 className="text-white font-semibold mb-2 text-sm">Node.js процесс</h4>
+            <div className="bg-[#0f3460]/40 rounded-lg p-3">
+              <Row label="Версия Node" value={proc.node_version ?? '—'} />
+              <Row
+                label="Uptime"
+                value={`${proc.uptime_seconds ?? 0} сек (${Math.round(
+                  (proc.uptime_seconds ?? 0) / 60
+                )} мин)`}
+              />
+              <Row
+                label="Новый код задеплоен"
+                value={
+                  <span className="inline-flex items-center gap-1 text-green-400">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> да (этот эндпоинт отвечает)
+                  </span>
+                }
+              />
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   )
 }
