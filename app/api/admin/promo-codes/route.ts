@@ -2,6 +2,23 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 
+// Only allow http/https URLs. Blocks `javascript:`, `data:`, `file:`
+// and similar schemes that would execute when rendered as <a href>
+// on the public landing. Returns null for invalid input — the field
+// is optional, so a bad URL just means "no link".
+function safeUrl(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  try {
+    const u = new URL(trimmed)
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
+    return trimmed.slice(0, 500)
+  } catch {
+    return null
+  }
+}
+
 export async function GET(request: NextRequest) {
   const admin = await requireAdmin(request)
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -40,7 +57,7 @@ export async function POST(request: NextRequest) {
         body.service_description ? String(body.service_description).slice(0, 300) : null,
         body.code ? String(body.code).trim().slice(0, 50) : null,
         body.discount ? String(body.discount).slice(0, 100) : null,
-        body.partner_url ? String(body.partner_url).slice(0, 500) : null,
+        safeUrl(body.partner_url),
         body.expires_at || null,
         Number(body.sort_order) || 0,
       ]

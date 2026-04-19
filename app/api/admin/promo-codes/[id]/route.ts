@@ -2,6 +2,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 
+// Same safeUrl as in POST route — blocks javascript:/data:/etc.
+// Admin-only surface but trivially self-XSSable without this check.
+function safeUrl(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  try {
+    const u = new URL(trimmed)
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
+    return trimmed.slice(0, 500)
+  } catch {
+    return null
+  }
+}
+
 const PATCHABLE = new Set([
   'category_id', 'service_name', 'service_description',
   'code', 'discount', 'partner_url', 'expires_at',
@@ -33,7 +48,7 @@ export async function PATCH(
       else if (k === 'service_description') values.push(v ? String(v).slice(0, 300) : null)
       else if (k === 'code') values.push(v ? String(v).trim().slice(0, 50) : null)
       else if (k === 'discount') values.push(v ? String(v).slice(0, 100) : null)
-      else if (k === 'partner_url') values.push(v ? String(v).slice(0, 500) : null)
+      else if (k === 'partner_url') values.push(safeUrl(v))
       else if (k === 'category_id') values.push(v ? Number(v) : null)
       else if (k === 'sort_order') values.push(Number(v) || 0)
       else if (k === 'is_active') values.push(!!v)
