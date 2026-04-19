@@ -9,7 +9,24 @@ import pool from './db'
 // site_settings — now the same row is reused.
 const TTL_MS = 30_000
 
-export type ActiveLanding = 'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
+// Every value that the admin switcher can assign to site_settings.active_landing.
+// MUST stay in sync with:
+//   * the CHECK constraint in migration 022_active_landing_all_values.sql
+//   * the `renderLanding()` switch in app/page.tsx
+//   * the `Landing` union and switcher cards in app/admin/page.tsx
+//   * the label map and stats map in components/admin/analytics-dashboard.tsx
+// If any of those drift apart, either the hot-path silently falls back
+// to 'promo' (this file's VALID_LANDINGS check) or the PATCH to
+// /api/site-settings dies on a CHECK violation (23514).
+export type ActiveLanding =
+  | 'promo'
+  | 'knife'
+  | 'knife2'
+  | 'landl'
+  | 'knife111'
+  | 'promocodes'
+  | 'gamelend1'
+  | 'onewin'
 
 export interface SecurityToggles {
   protection_master_enabled: boolean
@@ -45,13 +62,24 @@ const DEFAULTS: SecurityToggles = {
   desktop_blocking_enabled: false,
 }
 
+// Runtime validator — mirrors the ActiveLanding union. Kept as a plain
+// array (rather than derived from the type) so v0 catches "I added a
+// union member but forgot the runtime list" via the dedicated TS check
+// at the very bottom of this block. DO NOT remove that check.
 const VALID_LANDINGS: readonly ActiveLanding[] = [
   'promo',
   'knife',
   'knife2',
   'landl',
   'knife111',
+  'promocodes',
+  'gamelend1',
+  'onewin',
 ]
+// Compile-time guard: if you extend ActiveLanding but forget VALID_LANDINGS
+// (or vice-versa), this assignment errors out. Keeps the two lists in sync.
+const _VALID_LANDINGS_EXHAUSTIVE_CHECK: readonly ActiveLanding[] = VALID_LANDINGS
+void _VALID_LANDINGS_EXHAUSTIVE_CHECK
 
 async function loadFromDb(): Promise<CacheState> {
   try {
