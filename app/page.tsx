@@ -4,6 +4,7 @@ import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
 import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
+import LandingPromocodes from '@/components/landing-promocodes'
 import IpadMacProbe from '@/components/ipad-mac-probe'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
@@ -26,6 +27,7 @@ function renderLanding(landing: string) {
   if (landing === 'knife2') return <LandingKnife2 />
   if (landing === 'landl') return <LandingLandl />
   if (landing === 'knife111') return <LandingKnifeDirect />
+  if (landing === 'promocodes') return <LandingPromocodes />
   return <LandingPromo />
 }
 

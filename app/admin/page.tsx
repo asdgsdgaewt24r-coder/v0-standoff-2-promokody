@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Tag } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -12,8 +12,9 @@ import IpBlacklistEditor from '@/components/admin/ip-blacklist-editor'
 import DatacenterProtection from '@/components/admin/datacenter-protection'
 import SecurityToggles from '@/components/admin/security-toggles'
 import ProtectionLogViewer from '@/components/admin/protection-log-viewer'
+import PromocodesEditor from '@/components/admin/promocodes-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links' | 'promocodes'
 
 interface Analytics {
   event_type: string
@@ -55,7 +56,9 @@ export default function AdminPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
-  const [activeLanding, setActiveLanding] = useState<'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'>('promo')
+  const [activeLanding, setActiveLanding] = useState<
+    'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' | 'promocodes'
+  >('promo')
   const [pushPromptOnCta, setPushPromptOnCta] = useState(false)
   const [loading, setLoading] = useState(false)
   const [notificationForm, setNotificationForm] = useState({
@@ -321,6 +324,7 @@ export default function AdminPage() {
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
+            { id: 'promocodes' as Tab, label: 'Промокоды', icon: Tag },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Layout },
@@ -350,6 +354,10 @@ export default function AdminPage() {
 
         {/* Tasks Tab */}
         {activeTab === 'tasks' && <TasksEditor />}
+
+        {/* Promocodes Tab — CRUD for categories + codes used by the
+            promocodes landing (active_landing === 'promocodes'). */}
+        {activeTab === 'promocodes' && <PromocodesEditor />}
 
         {/* Completion Screen Tab */}
         {activeTab === 'completion' && <CompletionScreenEditor />}
@@ -491,6 +499,33 @@ export default function AdminPage() {
                   <div>
                     <div className="font-bold">Премиум нож (промокод)</div>
                     <div className="text-sm text-[#8892a0]">С формой промокода и спойлером · /knife111</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Promocodes landing — whitelist-compliant (Yandex.Direct),
+                  categories + codes managed in the dedicated admin tab. */}
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('promocodes')}
+                style={{
+                  borderColor: activeLanding === 'promocodes' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'promocodes' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-5 h-5 rounded border-2"
+                    style={{
+                      borderColor: activeLanding === 'promocodes' ? '#ff6b35' : '#2a3f5f',
+                      backgroundColor: activeLanding === 'promocodes' ? '#ff6b35' : 'transparent',
+                    }}
+                  />
+                  <div>
+                    <div className="font-bold">Промокоды (Яндекс.Директ)</div>
+                    <div className="text-sm text-[#8892a0]">
+                      Каталог промокодов по категориям · правовая информация · /
+                    </div>
                   </div>
                 </div>
               </div>

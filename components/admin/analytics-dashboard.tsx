@@ -158,6 +158,7 @@ export default function AnalyticsDashboard() {
       knife2: init(),
       landl: init(),
       knife111: init(),
+      promocodes: init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -181,6 +182,7 @@ export default function AnalyticsDashboard() {
     knife2: 'Knife 2',
     landl: 'Landl (Standoff Hub)',
     knife111: 'Премиум нож (промокод)',
+    promocodes: 'Промокоды (ЯД)',
   }
 
   // Daily stats for chart
