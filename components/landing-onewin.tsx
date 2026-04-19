@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Gift, TrendingUp, X, Trophy, Zap, ShieldCheck } from 'lucide-react'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 // Pool of fake winner names + amounts. These are purely decorative social-proof
 // content — numbers are randomized on every mount and then rotated every 2s.
@@ -58,6 +59,11 @@ function randomWinner(id: number): Winner {
 }
 
 export default function LandingOnewin() {
+  // Records a `visit` event on mount and exposes `trackClick` for CTAs.
+  // Writes through /api/analytics → analytics table, with the `onewin`
+  // landing_type so the admin dashboard can slice traffic correctly.
+  const { trackClick } = useAnalytics('onewin')
+
   const [winners, setWinners] = useState<Winner[]>([])
   const [bonusOpen, setBonusOpen] = useState(true)
   // IMPORTANT: never seed initial state with Math.random() — the component
@@ -199,6 +205,7 @@ export default function LandingOnewin() {
                 site_settings.reg_redirect_url; bots see /gamelend1. */}
             <a
               href="/reg"
+              onClick={() => trackClick()}
               className="mt-8 inline-flex items-center justify-center gap-2 px-10 md:px-14 py-4 rounded-full bg-[#3d8bff] hover:bg-[#2c7aee] text-white text-base md:text-lg font-bold tracking-wide shadow-[0_12px_30px_-8px_rgba(61,139,255,0.55)] hover:shadow-[0_16px_40px_-8px_rgba(61,139,255,0.7)] transition"
             >
               ПЕРЕЙТИ НА 1WIN
@@ -259,6 +266,7 @@ export default function LandingOnewin() {
               </div>
               <a
                 href="/reg"
+                onClick={() => trackClick()}
                 // `onewin-pulse-soft` is defined globally (globals.css)
                 // to avoid styled-jsx renaming breaking the animation.
                 className="shrink-0 inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white text-[#1b4a94] text-sm sm:text-base font-extrabold tracking-wide hover:bg-slate-100 active:scale-[0.98] transition shadow-md onewin-pulse-soft"

@@ -2,7 +2,20 @@
 
 import { useEffect, useRef, useCallback } from 'react'
 
-type LandingType = 'promo' | 'knife' | 'knife2' | 'landl' | 'knife111'
+// All landing identifiers tracked by analytics. MUST stay in sync with
+// the ActiveLanding union in lib/security-toggles.ts, the CHECK constraint
+// in migration 022, and the label map in analytics-dashboard.tsx. When
+// you add a new landing, add it here OR no visits/clicks will ever be
+// recorded for that page.
+type LandingType =
+  | 'promo'
+  | 'knife'
+  | 'knife2'
+  | 'landl'
+  | 'knife111'
+  | 'promocodes'
+  | 'gamelend1'
+  | 'onewin'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'
@@ -49,22 +62,40 @@ function getUTMParams(): Record<string, string | null> {
 export function useAnalytics(landingType: LandingType) {
   const tracked = useRef(false)
 
-  const trackEvent = useCallback(async (data: AnalyticsData) => {
+  const trackEvent = useCallback((data: AnalyticsData) => {
     try {
       const utmParams = getUTMParams()
-      
-      await fetch('/api/analytics', {
+      const payload = JSON.stringify({
+        visitor_id: getVisitorId(),
+        session_id: getSessionId(),
+        event_type: data.event_type,
+        landing_type: data.landing_type || landingType,
+        referrer: document.referrer || null,
+        page_url: window.location.href,
+        ...utmParams,
+      })
+
+      // Prefer navigator.sendBeacon for `click` events: the user is
+      // about to leave the page via the CTA href, and regular fetch()
+      // requests often get cancelled mid-flight by the navigation.
+      // sendBeacon is queued by the browser and guaranteed to deliver
+      // even after unload. For `visit` events it doesn't matter,
+      // but we use the same path for simplicity.
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([payload], { type: 'application/json' })
+        const sent = navigator.sendBeacon('/api/analytics', blob)
+        if (sent) return
+      }
+
+      // Fallback: fire-and-forget fetch with keepalive so it survives
+      // navigation on browsers that don't support sendBeacon.
+      fetch('/api/analytics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          visitor_id: getVisitorId(),
-          session_id: getSessionId(),
-          event_type: data.event_type,
-          landing_type: data.landing_type || landingType,
-          referrer: document.referrer || null,
-          page_url: window.location.href,
-          ...utmParams,
-        }),
+        body: payload,
+        keepalive: true,
+      }).catch(() => {
+        // silent — analytics must never break UX
       })
     } catch {
       // silent — analytics must never break UX

@@ -25,6 +25,69 @@ function RegFallback() {
   return <LandingTopApps />
 }
 
+// Record a server-side `click` event for visitors who pass the whole
+// security stack. Client-side sendBeacon from the 1WIN landing covers
+// most of the funnel, but this server-side write guarantees we have a
+// row for every conversion — even when a visitor hits /reg directly
+// (deep link, shared URL) and never ran the client-side tracker.
+// Fire-and-forget: don't block the redirect on the INSERT.
+function recordRegConversion(params: {
+  ua: string
+  ip: string | null
+  referer: string | null
+  country: string | null
+  city: string | null
+}) {
+  const { ua, ip, referer, country, city } = params
+
+  // Mini UA parser mirrors /api/analytics so slices stay comparable.
+  const lower = ua.toLowerCase()
+  const device = /tablet|ipad|playbook|silk/.test(lower)
+    ? 'tablet'
+    : /mobile|iphone|ipod|android|blackberry|opera mini|iemobile/.test(lower)
+      ? 'mobile'
+      : 'desktop'
+  const browser = lower.includes('yabrowser')
+    ? 'Yandex'
+    : lower.includes('firefox')
+      ? 'Firefox'
+      : lower.includes('edg')
+        ? 'Edge'
+        : lower.includes('chrome')
+          ? 'Chrome'
+          : lower.includes('safari')
+            ? 'Safari'
+            : 'Other'
+  const os = lower.includes('windows')
+    ? 'Windows'
+    : lower.includes('mac os')
+      ? 'macOS'
+      : lower.includes('android')
+        ? 'Android'
+        : lower.includes('iphone') || lower.includes('ipad')
+          ? 'iOS'
+          : 'Other'
+
+  pool
+    .query(
+      `INSERT INTO analytics
+         (visitor_id, event_type, device_type, browser, os,
+          country, city, referrer, page_url, landing_type, ip_address)
+       VALUES ($1,'click',$2,$3,$4,$5,$6,$7,'/reg','onewin',$8)`,
+      [
+        `reg_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
+        device,
+        browser,
+        os,
+        country,
+        city,
+        referer,
+        ip,
+      ]
+    )
+    .catch((e) => console.error('[v0] /reg analytics write failed:', e))
+}
+
 // Read the redirect target from site_settings. This is NOT cached with
 // the security toggles because the /reg hot path is much less frequent
 // than /, and we want admins to see changes instantly without a 30s TTL
@@ -169,6 +232,17 @@ export default async function RegPage() {
     }
   }
 
-  // Clean visitor — send them to the configured tracker URL.
+  // Clean visitor — log the conversion and forward to the tracker URL.
+  // Record first so the INSERT is in flight before the redirect response
+  // closes the request context. pool.query returns a promise that keeps
+  // running on the Node side regardless of this request's lifecycle.
+  recordRegConversion({
+    ua,
+    ip,
+    referer: h.get('referer'),
+    country: h.get('cf-ipcountry'),
+    city: h.get('cf-ipcity'),
+  })
+
   redirect(await getRegRedirectUrl())
 }
