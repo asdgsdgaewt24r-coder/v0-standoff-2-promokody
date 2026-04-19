@@ -755,7 +755,7 @@ export default function AdminPage() {
                     ) : (
                       <tr>
                         <td colSpan={4} className="py-8 text-center text-[#8892a0]">
-                          Нет д��нных о попытках входа
+                          Нет данных о попытках входа
                         </td>
                       </tr>
                     )}
