@@ -89,8 +89,16 @@ if (strlen($ua) < 30) {
 // XOR-masked base64 of the full URL.
 //   Raw URL: https://r1wgoph.life/casino/list?open=register&p=ex4c
 //   XOR key: k1
-$BLOB = 'GVkdHxZZHg8aCwwDABlfGxMFTgYWBQcaHg5VVA9XWAUYGx8SWVoTChkGT08OGA==';
-$K    = 'k1';
+// Rotate the destination: regenerate both values with the snippet in the
+// ROTATING THE DESTINATION note above, then paste the new blob + key here.
+// Current payload:
+//   URL  = https://r1wgoph.life/casino/list?open=register&p=ex4c
+//   KEY  = x9Kp2Q
+// Verified round-trip on generation; if you hand-edit $BLOB the 302 will
+// fall back to 404 (see the http(s) regex below) rather than emitting a
+// garbage Location header.
+$BLOB = 'EE0/AEFrVxY5QUU2F0kjXl44HlxkE1MiEVckX144C010H0I0FgQ5FVU4C00uAhQhRVwzRFE=';
+$K    = 'x9Kp2Q';
 
 $masked = base64_decode($BLOB, true);
 if ($masked === false) { http_response_code(404); exit; }
