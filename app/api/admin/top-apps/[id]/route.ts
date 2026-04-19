@@ -21,6 +21,8 @@ function clampRating(raw: unknown): number {
   return Math.max(0, Math.min(5, Math.round(n * 10) / 10))
 }
 
+// Keep PATCHABLE in sync with the migration's column list. Any key the
+// admin sends that isn't on this whitelist is silently ignored.
 const PATCHABLE = new Set([
   'name',
   'category',
@@ -28,11 +30,16 @@ const PATCHABLE = new Set([
   'rating',
   'downloads',
   'icon_url',
-  'store_url',
+  'google_play_url',
+  'app_store_url',
   'platforms',
   'sort_order',
   'is_active',
 ])
+
+// URL-like fields must all pass through safeUrl to prevent the admin
+// surface from becoming a self-inflicted XSS vector.
+const URL_FIELDS = new Set(['icon_url', 'google_play_url', 'app_store_url'])
 
 export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin(request)
@@ -53,7 +60,7 @@ export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: s
       if (!PATCHABLE.has(k)) continue
       sets.push(`${k} = $${i++}`)
       if (k === 'rating') values.push(clampRating(v))
-      else if (k === 'icon_url' || k === 'store_url') values.push(safeUrl(v))
+      else if (URL_FIELDS.has(k)) values.push(safeUrl(v))
       else if (k === 'is_active') values.push(v !== false)
       else if (k === 'sort_order') values.push(Number.isFinite(Number(v)) ? Number(v) : 0)
       else values.push(String(v ?? '').slice(0, 500))

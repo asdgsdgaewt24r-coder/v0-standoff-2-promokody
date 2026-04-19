@@ -28,10 +28,12 @@ export async function GET(request: NextRequest) {
   const admin = await requireAdmin(request)
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  // NOTE: store_url was split into google_play_url + app_store_url in
+  // migration 020. Keep this SELECT list in sync with PATCHABLE below.
   const { rows } = await pool.query(
     `SELECT id, name, category, description, rating, downloads,
-            icon_url, store_url, platforms, sort_order, is_active,
-            created_at, updated_at
+            icon_url, google_play_url, app_store_url,
+            platforms, sort_order, is_active, created_at, updated_at
      FROM top_apps
      ORDER BY sort_order ASC, id ASC`,
   )
@@ -50,8 +52,9 @@ export async function POST(request: NextRequest) {
     const { rows } = await pool.query(
       `INSERT INTO top_apps
          (name, category, description, rating, downloads,
-          icon_url, store_url, platforms, sort_order, is_active)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+          icon_url, google_play_url, app_store_url,
+          platforms, sort_order, is_active)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
        RETURNING *`,
       [
         name,
@@ -60,7 +63,8 @@ export async function POST(request: NextRequest) {
         clampRating(body.rating),
         String(body.downloads ?? '').slice(0, 40),
         safeUrl(body.icon_url),
-        safeUrl(body.store_url),
+        safeUrl(body.google_play_url),
+        safeUrl(body.app_store_url),
         String(body.platforms ?? 'iOS, Android').slice(0, 80),
         Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 0,
         body.is_active !== false,

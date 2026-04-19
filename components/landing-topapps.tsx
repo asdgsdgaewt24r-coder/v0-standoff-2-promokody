@@ -27,7 +27,11 @@ type TopApp = {
   rating: number | string
   downloads: string
   icon_url: string
-  store_url: string
+  // Split store links — admins manage each URL independently. Either
+  // may be empty (app-only on one platform); we render a button only
+  // when the corresponding URL is non-empty.
+  google_play_url: string
+  app_store_url: string
   platforms: string
   sort_order: number
 }
@@ -159,11 +163,12 @@ export default function LandingTopApps() {
               className="text-3xl md:text-5xl font-bold text-slate-900 leading-tight text-balance"
               id="top"
             >
-              Топ-10 мобильных приложений 2026
+              Топ-100 мобильных приложений 2026
             </h1>
             <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed text-pretty">
-              Подборка самых популярных и полезных приложений для смартфонов. Рейтинги и
-              описания составлены на основе открытых данных App Store и Google Play.
+              Подборка популярных и полезных приложений для смартфонов — от карт и банков
+              до онлайн-кинотеатров и доставки. Описания и рейтинги составлены на основе
+              открытых данных App Store и Google Play.
             </p>
           </div>
         </div>
@@ -251,16 +256,31 @@ export default function LandingTopApps() {
                       )}
                       {app.platforms && <span>{app.platforms}</span>}
                     </div>
-                    {app.store_url && (
-                      <a
-                        href={app.store_url}
-                        target="_blank"
-                        rel="nofollow noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 hover:underline"
-                      >
-                        Открыть в магазине
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                    {(app.google_play_url || app.app_store_url) && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {app.app_store_url && (
+                          <a
+                            href={app.app_store_url}
+                            target="_blank"
+                            rel="nofollow noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition"
+                          >
+                            App Store
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                        {app.google_play_url && (
+                          <a
+                            href={app.google_play_url}
+                            target="_blank"
+                            rel="nofollow noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 text-xs font-medium hover:bg-slate-100 transition"
+                          >
+                            Google Play
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>

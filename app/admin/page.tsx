@@ -528,9 +528,9 @@ export default function AdminPage() {
                     }}
                   />
                   <div>
-                    <div className="font-bold">Топ-10 приложений 2026 (Яндекс.Директ)</div>
+                    <div className="font-bold">Топ-100 приложений 2026 (Яндекс.Директ)</div>
                     <div className="text-sm text-[#8892a0]">
-                      Редакционный обзор приложений · правовая информация · /gamelend1
+                      100 приложений с ссылками на App Store и Google Play · /gamelend1
                     </div>
                   </div>
                 </div>

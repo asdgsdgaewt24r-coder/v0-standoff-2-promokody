@@ -18,7 +18,11 @@ type TopApp = {
   rating: number | string
   downloads: string
   icon_url: string
-  store_url: string
+  // Split store links — one URL each. Either can be empty if the app
+  // is published on only one platform; the landing shows only buttons
+  // with non-empty URLs.
+  google_play_url: string
+  app_store_url: string
   platforms: string
   sort_order: number
   is_active: boolean
@@ -33,7 +37,8 @@ function blank(): Omit<TopApp, 'id'> {
     rating: 4.5,
     downloads: '',
     icon_url: '',
-    store_url: '',
+    google_play_url: '',
+    app_store_url: '',
     platforms: 'iOS, Android',
     sort_order: 0,
     is_active: true,
@@ -318,13 +323,22 @@ function AppFields({
           placeholder="https://..."
         />
       </Field>
-      <Field label="URL в магазине" full>
+      <Field label="URL в Google Play" full>
         <input
           type="url"
-          value={value.store_url}
-          onChange={e => set('store_url', e.target.value)}
+          value={value.google_play_url}
+          onChange={e => set('google_play_url', e.target.value)}
           className="w-full px-3 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white"
-          placeholder="https://apps.apple.com/..."
+          placeholder="https://play.google.com/store/apps/details?id=..."
+        />
+      </Field>
+      <Field label="URL в App Store" full>
+        <input
+          type="url"
+          value={value.app_store_url}
+          onChange={e => set('app_store_url', e.target.value)}
+          className="w-full px-3 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white"
+          placeholder="https://apps.apple.com/ru/app/..."
         />
       </Field>
     </div>
@@ -370,7 +384,8 @@ function AppCard({
     rating: app.rating,
     downloads: app.downloads,
     icon_url: app.icon_url,
-    store_url: app.store_url,
+    google_play_url: app.google_play_url,
+    app_store_url: app.app_store_url,
     platforms: app.platforms,
     sort_order: app.sort_order,
     is_active: app.is_active,

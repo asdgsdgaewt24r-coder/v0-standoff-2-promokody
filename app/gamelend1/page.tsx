@@ -6,9 +6,9 @@ import LandingTopApps from '@/components/landing-topapps'
 // must always point to this page (e.g. Yandex.Direct creatives).
 // Indexable and SEO-friendly since it's a legitimate editorial page.
 export const metadata: Metadata = {
-  title: 'Топ-10 мобильных приложений 2026 — обзор и рейтинги',
+  title: 'Топ-100 мобильных приложений 2026 — обзор и рейтинги',
   description:
-    'Подборка лучших мобильных приложений 2026 года. Рейтинги, категории, статистика загрузок. Независимый обзор на основе открытых данных.',
+    'Каталог из 100 популярных мобильных приложений 2026 года: мессенджеры, банки, маркетплейсы, онлайн-кинотеатры, такси, доставка. Рейтинги и ссылки на App Store и Google Play.',
   robots: { index: true, follow: true },
 }
 

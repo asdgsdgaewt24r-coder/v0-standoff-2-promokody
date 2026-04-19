@@ -184,7 +184,7 @@ export default function AnalyticsDashboard() {
     landl: 'Landl (Standoff Hub)',
     knife111: 'Премиум нож (промокод)',
     promocodes: 'Промокоды (ЯД)',
-    gamelend1: 'Топ-10 приложений (ЯД)',
+    gamelend1: 'Топ-100 приложений (ЯД)',
   }
 
   // Daily stats for chart

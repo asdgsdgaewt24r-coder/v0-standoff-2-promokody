@@ -9,7 +9,8 @@ export async function GET() {
   try {
     const { rows } = await pool.query(
       `SELECT id, name, category, description, rating, downloads,
-              icon_url, store_url, platforms, sort_order
+              icon_url, google_play_url, app_store_url,
+              platforms, sort_order
        FROM top_apps
        WHERE is_active = TRUE
        ORDER BY sort_order ASC, id ASC`,
