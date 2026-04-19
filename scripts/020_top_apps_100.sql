@@ -1,39 +1,79 @@
 -- 020_top_apps_100.sql
 --
--- Expands the /gamelend1 ("Топ-100 мобильных приложений 2026") landing:
---  * Splits legacy `store_url` into two dedicated columns so the UI can
---    render Google Play + App Store buttons separately.
---  * Wipes the short 10-row seed from 019 and inserts a curated 100-app
---    catalogue that excludes services restricted/banned in the Russian
---    Federation (Instagram, Facebook, YouTube, X/Twitter, LinkedIn,
---    WhatsApp/Meta products).
+-- Stand-alone migration for the /gamelend1 ("Топ-100 мобильных приложений 2026")
+-- landing. Safe to run on a fresh DB (no 019 required) AND on a DB that
+-- already has the older 10-row schema from 019.
 --
--- Idempotent via `IF NOT EXISTS` / `IF EXISTS`. Safe to run multiple
--- times, but the seed INSERT is only performed when the table is empty,
--- to avoid clobbering admin edits.
+-- What it does:
+--  * Creates top_apps if missing, with the final schema (two store URLs).
+--  * If an older version of the table exists (with legacy `store_url`),
+--    migrates data into google_play_url and drops the legacy column.
+--  * Inserts the curated 100-app catalogue only if the table is empty —
+--    admin edits are preserved across re-runs.
+--
+-- Excludes services restricted/banned in the Russian Federation
+-- (Instagram, Facebook, YouTube, X/Twitter, LinkedIn, WhatsApp,
+-- and other Meta products).
 
 BEGIN;
 
 -- 1. Schema --------------------------------------------------------------
+-- Create the table if this is a fresh install.
+CREATE TABLE IF NOT EXISTS top_apps (
+  id              SERIAL PRIMARY KEY,
+  name            TEXT    NOT NULL,
+  category        TEXT    NOT NULL DEFAULT 'Приложение',
+  description     TEXT    NOT NULL DEFAULT '',
+  rating          NUMERIC(3, 1) NOT NULL DEFAULT 4.5,
+  downloads       TEXT    NOT NULL DEFAULT '',
+  icon_url        TEXT    NOT NULL DEFAULT '',
+  google_play_url TEXT    NOT NULL DEFAULT '',
+  app_store_url   TEXT    NOT NULL DEFAULT '',
+  platforms       TEXT    NOT NULL DEFAULT 'iOS, Android',
+  sort_order      INTEGER NOT NULL DEFAULT 0,
+  is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS top_apps_sort_idx
+  ON top_apps (sort_order ASC) WHERE is_active = TRUE;
+
+-- Allow the application role to use the table.
+DO $grant$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'myapp_user') THEN
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE top_apps TO myapp_user';
+    EXECUTE 'GRANT USAGE, SELECT ON SEQUENCE top_apps_id_seq TO myapp_user';
+  END IF;
+END
+$grant$;
+
+-- If an older version of the table already had the split columns as
+-- nullable or missing — ensure the final shape.
 ALTER TABLE top_apps
   ADD COLUMN IF NOT EXISTS google_play_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE top_apps
   ADD COLUMN IF NOT EXISTS app_store_url   TEXT NOT NULL DEFAULT '';
 
--- Copy legacy single-link data into Google Play slot if present, then
--- drop the legacy column. Done in a single DO block so we don't fail if
--- the column was already dropped by a previous run.
-DO $$
+-- If the legacy `store_url` column is still around (installed via 019),
+-- copy data into google_play_url and drop it. Wrapped in DO so it's a
+-- no-op when the column is already gone.
+DO $migrate_legacy$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM information_schema.columns
     WHERE table_name = 'top_apps' AND column_name = 'store_url'
   ) THEN
-    UPDATE top_apps SET google_play_url = store_url
-      WHERE google_play_url = '' AND store_url IS NOT NULL AND store_url <> '';
+    UPDATE top_apps
+       SET google_play_url = store_url
+     WHERE (google_play_url IS NULL OR google_play_url = '')
+       AND store_url IS NOT NULL
+       AND store_url <> '';
     ALTER TABLE top_apps DROP COLUMN store_url;
   END IF;
-END $$;
+END
+$migrate_legacy$;
 
 -- 2. Seed ---------------------------------------------------------------
 -- Only seed if table is empty — preserves any admin-authored rows on
