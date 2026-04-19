@@ -379,7 +379,7 @@ export default function AdminPage() {
         {activeTab === 'links' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
             <div className="mb-4">
-              <h2 className="text-white text-xl font-bold">Сокращатель ссыл��к</h2>
+              <h2 className="text-white text-xl font-bold">Сокращатель ссылок</h2>
               <p className="text-[#8892a0] text-sm mt-1">
                 Формат: <span className="font-mono" style={{ color: '#ff6b35' }}>yourdomain.com/go/XXXXXX</span>
               </p>
@@ -406,7 +406,7 @@ export default function AdminPage() {
         {activeTab === 'landings' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6 space-y-4">
             <h2 className="text-xl font-bold mb-4">Переключение лендингов</h2>
-            <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показыват�� пользователям:</p>
+            <p className="text-[#8892a0] mb-4">Выберите, какой лендинг показывать пользователям:</p>
             
             <div className="space-y-3">
               <div 
@@ -423,7 +423,7 @@ export default function AdminPage() {
                     backgroundColor: activeLanding === 'promo' ? '#ff6b35' : 'transparent'
                   }} />
                   <div>
-                    <div className="font-bold">Промокоды (Янд��кс Директ)</div>
+                    <div className="font-bold">Промокоды (Яндекс Директ)</div>
                     <div className="text-sm text-[#8892a0]">Белый лендинг для рекламы</div>
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export default function AdminPage() {
                   }} />
                   <div>
                     <div className="font-bold">Премиум нож</div>
-                    <div className="text-sm text-[#8892a0]">Темный геймерски�� лендинг</div>
+                    <div className="text-sm text-[#8892a0]">Темный геймерский лендинг</div>
                   </div>
                 </div>
               </div>
