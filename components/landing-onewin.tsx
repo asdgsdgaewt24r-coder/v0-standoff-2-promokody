@@ -60,11 +60,17 @@ function randomWinner(id: number): Winner {
 export default function LandingOnewin() {
   const [winners, setWinners] = useState<Winner[]>([])
   const [bonusOpen, setBonusOpen] = useState(true)
-  const [onlineCount] = useState(() => 4_800 + Math.floor(Math.random() * 1_400))
+  // IMPORTANT: never seed initial state with Math.random() — the component
+  // SSRs from /jtfyudyhdf1d and /, and Math.random() on the server produces
+  // a different value than on the client, which triggers a React hydration
+  // mismatch warning and forces a full re-render. Start with 0 and fill
+  // in useEffect (client-only).
+  const [onlineCount, setOnlineCount] = useState(0)
 
   // Initial fill of the ticker list (4 rows visible at once). On each tick
   // we push a fresh entry to the front and drop the last one — smooth slide.
   useEffect(() => {
+    setOnlineCount(4_800 + Math.floor(Math.random() * 1_400))
     setWinners(Array.from({ length: 4 }, (_, i) => randomWinner(Date.now() + i)))
     let counter = 1
     const t = setInterval(() => {
@@ -126,18 +132,22 @@ export default function LandingOnewin() {
               <span className="w-2 h-2 rounded-full bg-[#3ddc84] animate-pulse" />
               Live выигрыши
             </span>
-            <span className="text-xs text-slate-400">
-              {fmt(onlineCount)} игроков онлайн
-            </span>
+            {onlineCount > 0 && (
+              <span className="text-xs text-slate-400">
+                {fmt(onlineCount)} игроков онлайн
+              </span>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {winners.map((w, idx) => (
               <div
                 key={w.id}
-                className="flex items-center justify-between gap-3 bg-white/5 hover:bg-white/10 transition rounded-lg px-3 py-2 border border-white/10"
-                style={{
-                  animation: idx === 0 ? 'winnerIn 0.5s ease-out' : undefined,
-                }}
+                // `onewin-winner-in` is defined in globals.css so the
+                // keyframe name survives the build (see styled-jsx
+                // scoping caveat above).
+                className={`flex items-center justify-between gap-3 bg-white/5 hover:bg-white/10 transition rounded-lg px-3 py-2 border border-white/10 ${
+                  idx === 0 ? 'onewin-winner-in' : ''
+                }`}
               >
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{w.name}</div>
@@ -150,18 +160,6 @@ export default function LandingOnewin() {
             ))}
           </div>
         </div>
-        <style jsx>{`
-          @keyframes winnerIn {
-            from {
-              opacity: 0;
-              transform: translateY(-8px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-        `}</style>
       </section>
 
       {/* Hero card with the primary CTA. White card on a soft slate bg —
@@ -261,7 +259,9 @@ export default function LandingOnewin() {
               </div>
               <a
                 href="/reg"
-                className="shrink-0 inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white text-[#1b4a94] text-sm sm:text-base font-extrabold tracking-wide hover:bg-slate-100 active:scale-[0.98] transition shadow-md animate-pulse-soft"
+                // `onewin-pulse-soft` is defined globally (globals.css)
+                // to avoid styled-jsx renaming breaking the animation.
+                className="shrink-0 inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white text-[#1b4a94] text-sm sm:text-base font-extrabold tracking-wide hover:bg-slate-100 active:scale-[0.98] transition shadow-md onewin-pulse-soft"
               >
                 ЗАБРАТЬ
               </a>
@@ -274,20 +274,6 @@ export default function LandingOnewin() {
               </button>
             </div>
           </div>
-          <style jsx>{`
-            @keyframes softPulse {
-              0%,
-              100% {
-                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6);
-              }
-              50% {
-                box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
-              }
-            }
-            :global(.animate-pulse-soft) {
-              animation: softPulse 1.8s ease-in-out infinite;
-            }
-          `}</style>
         </div>
       )}
     </main>

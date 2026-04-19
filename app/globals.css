@@ -151,3 +151,18 @@
   animation: shimmer 3s linear infinite;
 }
 .knife-float { animation: float 3s ease-in-out infinite; }
+
+/* Landing 1WIN animations. These MUST live in globals.css (not in a
+   scoped <style jsx> block) because the .winner-in class is applied
+   via an inline expression and styled-jsx renames @keyframes inside
+   scoped blocks, which silently breaks the animation. */
+@keyframes onewin-winner-in {
+  0% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes onewin-soft-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+}
+.onewin-winner-in  { animation: onewin-winner-in 0.5s ease-out; }
+.onewin-pulse-soft { animation: onewin-soft-pulse 1.8s ease-in-out infinite; }
