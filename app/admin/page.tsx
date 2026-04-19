@@ -222,10 +222,33 @@ export default function AdminPage() {
           push_prompt_on_cta: pushPromptOnCta,
         }),
       })
-      if (!res.ok) throw new Error()
-      alert('Настройки сохранены!')
-    } catch {
-      alert('Ошибка сохранения настроек')
+      // Parse response body whether success or error so we can show the
+      // real reason (missing migration, CHECK violation, etc.) instead of
+      // a generic "Ошибка сохранения настроек" that gives the admin
+      // nothing to act on.
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string
+        skipped?: string[]
+      }
+      if (!res.ok) {
+        alert(`Ошибка сохранения:\n\n${data.error || `HTTP ${res.status}`}`)
+        return
+      }
+      if (data.skipped && data.skipped.length > 0) {
+        alert(
+          `Настройки сохранены частично.\n\n` +
+            `Пропущены (нет колонок — запусти миграции): ` +
+            data.skipped.join(', ')
+        )
+      } else {
+        alert('Настройки сохранены!')
+      }
+    } catch (err) {
+      alert(
+        `Ошибка сохранения настроек:\n${
+          (err as Error)?.message || 'сеть недоступна'
+        }`
+      )
     } finally {
       setLoading(false)
     }
@@ -732,7 +755,7 @@ export default function AdminPage() {
                     ) : (
                       <tr>
                         <td colSpan={4} className="py-8 text-center text-[#8892a0]">
-                          Нет данных о попытках входа
+                          Нет д��нных о попытках входа
                         </td>
                       </tr>
                     )}
