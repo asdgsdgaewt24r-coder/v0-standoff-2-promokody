@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Топ-100 мобильных приложений 2026 — обзор и рейтинги</title>
+    <meta
+      name="description"
+      content="Подборка популярных и полезных приложений для смартфонов — карты, банки, онлайн-кинотеатры, доставка. Рейтинги по данным App Store и Google Play."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          },
+        },
+      }
+    </script>
+    <style>
+      html { scroll-behavior: smooth; }
+      body { font-family: 'Inter', system-ui, sans-serif; }
+      /* Simple star colors so we don't need an icon library */
+      .star { width: 14px; height: 14px; display: inline-block; }
+      .cookie-hidden { display: none; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-900">
+            <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12" y2="18"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 leading-tight">AppReview</div>
+            <div class="text-xs text-slate-500 leading-tight">Обзоры приложений</div>
+          </div>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm text-slate-600">
+          <a href="#top" class="hover:text-slate-900 transition">Рейтинг</a>
+          <a href="#privacy" class="hover:text-slate-900 transition">Политика</a>
+          <a href="#terms" class="hover:text-slate-900 transition">Условия</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-10 md:py-16">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium mb-4">
+            <span>Обновлено в 2026 году</span>
+          </div>
+          <h1 id="top" class="text-3xl md:text-5xl font-bold text-slate-900 leading-tight">
+            Топ-100 мобильных приложений 2026
+          </h1>
+          <p class="mt-4 text-base md:text-lg text-slate-600 leading-relaxed">
+            Подборка популярных и полезных приложений для смартфонов — от карт и банков
+            до онлайн-кинотеатров и доставки. Описания и рейтинги составлены на основе
+            открытых данных App Store и Google Play.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category filter -->
+    <section class="bg-white border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto" id="categoryBar"></div>
+    </section>
+
+    <!-- Apps list -->
+    <section class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+      <ol id="appList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></ol>
+      <div
+        id="emptyState"
+        class="hidden text-center py-16 text-slate-500"
+      >
+        В выбранной категории нет приложений.
+      </div>
+    </section>
+
+    <!-- Legal disclaimer -->
+    <section class="bg-white border-t border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-8">
+        <div class="bg-slate-50 rounded-xl p-5 text-sm text-slate-600 leading-relaxed">
+          <p class="font-semibold text-slate-900 mb-2">Важная информация</p>
+          <p>
+            Данный сайт представляет собой информационный обзор популярных мобильных
+            приложений. Мы не являемся официальным представителем, правообладателем или
+            разработчиком упомянутых приложений. Названия, логотипы и торговые марки
+            принадлежат их правообладателям и используются в описательных целях.
+            Рейтинги и статистика загрузок указаны по данным из открытых источников и
+            могут отличаться от актуальных значений. Все переходы осуществляются на
+            официальные страницы приложений в App Store и Google Play.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300">
+      <div class="max-w-6xl mx-auto px-4 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-800">
+                <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                </svg>
+              </div>
+              <div class="font-bold text-white">AppReview</div>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Независимый информационный ресурс с обзорами мобильных приложений.
+            </p>
+          </div>
+          <div>
+            <div class="text-white font-semibold text-sm mb-3">Информация</div>
+            <ul class="space-y-2 text-sm">
+              <li><a id="privacy" href="#" class="hover:text-white transition">Политика конфиденциальности</a></li>
+              <li><a id="terms" href="#" class="hover:text-white transition">Пользовательское соглашение</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-white font-semibold text-sm mb-3">Контакты</div>
+            <p class="text-sm text-slate-400">
+              По вопросам и предложениям:
+              <a href="mailto:info@example.com" class="underline hover:text-white">info@example.com</a>
+            </p>
+          </div>
+        </div>
+        <div class="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-500">
+          © <span id="year"></span> AppReview. Все права защищены.
+        </div>
+      </div>
+    </footer>
+
+    <!-- Cookie banner -->
+    <div
+      id="cookieBanner"
+      role="dialog"
+      aria-label="Согласие на использование файлов cookie"
+      class="cookie-hidden fixed bottom-4 left-4 right-4 md:left-auto md:max-w-md z-50 rounded-xl shadow-2xl border border-slate-200 bg-white"
+    >
+      <div class="p-4">
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Мы используем файлы cookie для работы сайта и анализа посещаемости. Продолжая
+          использовать сайт, вы соглашаетесь с
+          <a href="#privacy" class="underline text-slate-900">Политикой конфиденциальности</a>.
+        </p>
+        <div class="mt-3 flex gap-2">
+          <button
+            id="cookieAccept"
+            class="flex-1 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition"
+          >
+            Принять
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- Sample data. Edit this array to change displayed apps. ---
+      const APPS = [
+        {
+          name: 'Яндекс Карты',
+          category: 'Навигация',
+          description: 'Построение маршрутов, пробки в реальном времени и детальные карты городов России.',
+          rating: 4.7,
+          downloads: '500M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.yandex.yandexmaps',
+          app_store_url: 'https://apps.apple.com/ru/app/id313877526',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Сбербанк Онлайн',
+          category: 'Финансы',
+          description: 'Банковские операции, переводы по номеру телефона и оплата услуг в одном приложении.',
+          rating: 4.6,
+          downloads: '300M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.sberbankmobile',
+          app_store_url: 'https://apps.apple.com/ru/app/id492224193',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Telegram',
+          category: 'Общение',
+          description: 'Быстрый и защищённый мессенджер с каналами, группами и облачным хранением.',
+          rating: 4.8,
+          downloads: '1B+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=org.telegram.messenger',
+          app_store_url: 'https://apps.apple.com/app/id686449807',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'VK',
+          category: 'Общение',
+          description: 'Социальная сеть: лента новостей, видео, музыка и сообщества по интересам.',
+          rating: 4.4,
+          downloads: '500M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=com.vkontakte.android',
+          app_store_url: 'https://apps.apple.com/ru/app/id564177498',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Яндекс Go',
+          category: 'Транспорт',
+          description: 'Заказ такси, каршеринга и доставки. Экономные и премиальные тарифы.',
+          rating: 4.5,
+          downloads: '100M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.yandex.taxi',
+          app_store_url: 'https://apps.apple.com/ru/app/id578154309',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Ozon',
+          category: 'Покупки',
+          description: 'Маркетплейс с миллионами товаров, быстрой доставкой и персональными скидками.',
+          rating: 4.7,
+          downloads: '100M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.ozon.app.android',
+          app_store_url: 'https://apps.apple.com/ru/app/id1339152549',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Wildberries',
+          category: 'Покупки',
+          description: 'Один из крупнейших интернет-магазинов: одежда, электроника, продукты и косметика.',
+          rating: 4.5,
+          downloads: '100M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=com.wildberries.ru',
+          app_store_url: 'https://apps.apple.com/ru/app/id1193313641',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Кинопоиск',
+          category: 'Развлечения',
+          description: 'Онлайн-кинотеатр: фильмы, сериалы, мультфильмы и трансляции в высоком качестве.',
+          rating: 4.6,
+          downloads: '50M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.kinopoisk',
+          app_store_url: 'https://apps.apple.com/ru/app/id1054574519',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Яндекс Музыка',
+          category: 'Развлечения',
+          description: 'Миллионы треков, персональные рекомендации и подкасты без рекламы.',
+          rating: 4.7,
+          downloads: '100M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.yandex.music',
+          app_store_url: 'https://apps.apple.com/ru/app/id483693909',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Госуслуги',
+          category: 'Сервисы',
+          description: 'Государственные услуги онлайн: документы, записи к врачу, штрафы и налоги.',
+          rating: 4.3,
+          downloads: '100M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.rostel',
+          app_store_url: 'https://apps.apple.com/ru/app/id1020772341',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Яндекс Еда',
+          category: 'Доставка',
+          description: 'Доставка из ресторанов и магазинов. Промокоды, акции и быстрая курьерская доставка.',
+          rating: 4.6,
+          downloads: '50M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=com.yandex.foodtech.eats',
+          app_store_url: 'https://apps.apple.com/ru/app/id1342080136',
+          platforms: 'iOS / Android',
+        },
+        {
+          name: 'Samokat',
+          category: 'Доставка',
+          description: 'Экспресс-доставка продуктов и товаров первой необходимости за 15 минут.',
+          rating: 4.8,
+          downloads: '20M+',
+          icon_url: '',
+          google_play_url: 'https://play.google.com/store/apps/details?id=ru.sbermarket.express',
+          app_store_url: 'https://apps.apple.com/ru/app/id1457726869',
+          platforms: 'iOS / Android',
+        },
+      ]
+
+      // --- Rendering ---
+      const list = document.getElementById('appList')
+      const bar = document.getElementById('categoryBar')
+      const empty = document.getElementById('emptyState')
+      let active = 'Все'
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[m]))
+      }
+
+      function stars(value) {
+        const v = Math.max(0, Math.min(5, Number(value) || 0))
+        const full = Math.floor(v)
+        let html = '<div class="flex items-center gap-0.5" aria-label="Рейтинг ' + v.toFixed(1) + ' из 5">'
+        for (let i = 0; i < 5; i++) {
+          const color = i < full ? '#f59e0b' : '#cbd5e1'
+          const fill = i < full ? '#f59e0b' : 'none'
+          html += '<svg class="star" viewBox="0 0 24 24" fill="' + fill + '" stroke="' + color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+        }
+        html += '<span class="ml-1.5 text-xs font-semibold text-slate-700">' + v.toFixed(1) + '</span></div>'
+        return html
+      }
+
+      function renderCategories() {
+        const cats = ['Все', ...Array.from(new Set(APPS.map(a => a.category))).sort()]
+        bar.innerHTML = cats.map(c => {
+          const isActive = c === active
+          const bg = isActive ? '#0f172a' : '#f1f5f9'
+          const fg = isActive ? '#ffffff' : '#475569'
+          return '<button data-cat="' + escapeHtml(c) + '" class="px-3 py-1.5 rounded-full text-sm font-medium transition whitespace-nowrap" style="background-color:' + bg + ';color:' + fg + '">' + escapeHtml(c) + '</button>'
+        }).join('')
+        bar.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => {
+            active = b.getAttribute('data-cat')
+            render()
+          })
+        })
+      }
+
+      function render() {
+        renderCategories()
+        const filtered = active === 'Все' ? APPS : APPS.filter(a => a.category === active)
+        if (filtered.length === 0) {
+          list.innerHTML = ''
+          empty.classList.remove('hidden')
+          return
+        }
+        empty.classList.add('hidden')
+        list.innerHTML = filtered.map((app, idx) => {
+          const icon = app.icon_url
+            ? '<img src="' + escapeHtml(app.icon_url) + '" alt="Иконка ' + escapeHtml(app.name) + '" class="w-full h-full object-cover" />'
+            : '<span class="text-xl font-bold text-slate-400">#' + (idx + 1) + '</span>'
+          const download = app.downloads
+            ? '<span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' + escapeHtml(app.downloads) + '</span>'
+            : ''
+          const platforms = app.platforms ? '<span>' + escapeHtml(app.platforms) + '</span>' : ''
+          const ctas = []
+          if (app.app_store_url) {
+            ctas.push('<a href="' + escapeHtml(app.app_store_url) + '" target="_blank" rel="nofollow noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">App Store<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>')
+          }
+          if (app.google_play_url) {
+            ctas.push('<a href="' + escapeHtml(app.google_play_url) + '" target="_blank" rel="nofollow noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 text-xs font-medium hover:bg-slate-100 transition">Google Play<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>')
+          }
+          return [
+            '<li class="bg-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition">',
+            '  <div class="flex items-start gap-4">',
+            '    <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden bg-slate-100">', icon, '</div>',
+            '    <div class="flex-1 min-w-0">',
+            '      <div class="flex items-start justify-between gap-2">',
+            '        <div class="min-w-0">',
+            '          <h3 class="font-bold text-slate-900 truncate">', escapeHtml(app.name), '</h3>',
+            '          <div class="text-xs text-slate-500 mt-0.5">', escapeHtml(app.category), '</div>',
+            '        </div>',
+                     stars(app.rating),
+            '      </div>',
+            '      <p class="mt-2 text-sm text-slate-600 leading-relaxed">', escapeHtml(app.description), '</p>',
+            '      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">', download, platforms, '</div>',
+                    ctas.length ? '<div class="mt-3 flex flex-wrap gap-2">' + ctas.join('') + '</div>' : '',
+            '    </div>',
+            '  </div>',
+            '</li>',
+          ].join('')
+        }).join('')
+      }
+
+      render()
+
+      // Cookie banner
+      try {
+        if (!localStorage.getItem('cookies_accepted_v1')) {
+          document.getElementById('cookieBanner').classList.remove('cookie-hidden')
+        }
+      } catch (e) {}
+      document.getElementById('cookieAccept').addEventListener('click', () => {
+        try { localStorage.setItem('cookies_accepted_v1', '1') } catch (e) {}
+        document.getElementById('cookieBanner').classList.add('cookie-hidden')
+      })
+      document.getElementById('year').textContent = new Date().getFullYear()
+    </script>
+  </body>
+</html>
