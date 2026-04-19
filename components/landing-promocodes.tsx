@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Copy, Check, Tag, ExternalLink, Shield, Search, Loader2 } from 'lucide-react'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 interface PromoCode {
   id: number
@@ -44,6 +45,11 @@ interface PromoCategory {
  *   [x] Contact information in footer
  */
 export default function LandingPromocodes() {
+  // Auto-records `visit` on mount and exposes `trackClick` for CTAs.
+  // Records on Reveal/Copy/Partner clicks so admin dashboard shows
+  // real engagement, not just raw visits.
+  const { trackClick } = useAnalytics('promocodes')
+
   const [categories, setCategories] = useState<PromoCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [activeSlug, setActiveSlug] = useState<string>('all')
@@ -105,6 +111,9 @@ export default function LandingPromocodes() {
       next.add(id)
       return next
     })
+    // Reveal = the moderation-facing CTA on this landing. Count it as
+    // a click so the funnel in the admin dashboard is meaningful.
+    trackClick()
   }
 
   const copyCode = async (code: string, id: number) => {
@@ -115,6 +124,7 @@ export default function LandingPromocodes() {
     } catch {
       // clipboard API blocked in iframes — graceful no-op
     }
+    trackClick()
   }
 
   const acceptCookies = () => {
@@ -285,12 +295,13 @@ export default function LandingPromocodes() {
                     )}
 
                     {/* Partner link — always secondary, never auto-redirect */}
-                    {code.partner_url && (
-                      <a
-                        href={code.partner_url}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        className="mt-auto text-sm text-muted-foreground hover:text-foreground transition flex items-center gap-1.5"
+                            {code.partner_url && (
+                              <a
+                                href={code.partner_url}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow"
+                                onClick={() => trackClick()}
+                                className="mt-auto text-sm text-muted-foreground hover:text-foreground transition flex items-center gap-1.5"
                       >
                         Перейти на сайт
                         <ExternalLink className="w-3.5 h-3.5" />

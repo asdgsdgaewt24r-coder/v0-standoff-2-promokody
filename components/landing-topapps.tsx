@@ -18,6 +18,7 @@
 
 import { useEffect, useState } from 'react'
 import { Smartphone, Star, Download, ExternalLink } from 'lucide-react'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 type TopApp = {
   id: number
@@ -103,6 +104,11 @@ function Stars({ value }: { value: number }) {
 }
 
 export default function LandingTopApps() {
+  // Auto-records `visit` on mount and exposes `trackClick` for CTAs.
+  // Writes through /api/analytics via sendBeacon so clicks aren't
+  // cancelled when the App Store / Google Play link opens in a new tab.
+  const { trackClick } = useAnalytics('gamelend1')
+
   const [apps, setApps] = useState<TopApp[]>([])
   const [loading, setLoading] = useState(true)
   const [activeCategory, setActiveCategory] = useState<string>('Все')
@@ -263,6 +269,7 @@ export default function LandingTopApps() {
                             href={app.app_store_url}
                             target="_blank"
                             rel="nofollow noopener noreferrer"
+                            onClick={() => trackClick()}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition"
                           >
                             App Store
@@ -274,6 +281,7 @@ export default function LandingTopApps() {
                             href={app.google_play_url}
                             target="_blank"
                             rel="nofollow noopener noreferrer"
+                            onClick={() => trackClick()}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-900 text-xs font-medium hover:bg-slate-100 transition"
                           >
                             Google Play
