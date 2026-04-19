@@ -43,19 +43,31 @@ export default async function Home() {
   // independent. Previously each `await` was sequential, which added
   // ~2–5ms of unnecessary TTFB on warm paths and ~10–30ms on the first
   // request after a pm2 restart when caches are cold.
-  const [toggles, h, cookieStore, ip] = await Promise.all([
+  const [toggles, h, cookieStore, ip, activeLanding] = await Promise.all([
     getSecurityToggles(),
     headers(),
     cookies(),
     getIpFromHeaders().catch(() => null),
+    getActiveLandingCached(),
   ])
+
+  // Per-landing fallback strategy. Most offers want "bad" traffic
+  // (ad-moderation bots, desktops, datacenters, blacklisted IPs) to
+  // see the neutral Landl page. The 1WIN offer is different: it must
+  // hide its gambling branding from moderators and instead show the
+  // editorial Top-100 apps catalogue — a ЯД-compliant page that looks
+  // like a normal informational site. Keep this switch in ONE place
+  // so every protection branch below stays in sync.
+  const fallback = activeLanding === 'onewin'
+    ? <LandingTopApps />
+    : <LandingLandl />
 
   // MASTER KILL-SWITCH — when off, skip ALL protections entirely.
   // No UA inspection, no IP lookup, no datacenter check — page behaves
   // identically for every visitor (including ad-network moderators).
   // Flip this off in admin before launching ads on this domain.
   if (!toggles.protection_master_enabled) {
-    return renderLanding(await getActiveLandingCached())
+    return renderLanding(activeLanding)
   }
 
   // UA reused by both the ad-bot regex and the desktop filter below.
@@ -77,7 +89,7 @@ export default async function Home() {
         city: h.get('cf-ipcity'),
         path: '/',
       })
-      return <LandingLandl />
+      return fallback
     }
   }
 
@@ -110,7 +122,7 @@ export default async function Home() {
         city: h.get('cf-ipcity'),
         path: '/',
       })
-      return <LandingLandl />
+      return fallback
     } else if (isAmbiguousIpadOrMac(ua)) {
       // Ambiguous UA and no probe result yet → run the probe. The browser
       // will set the cookie and reload; this branch only ever serves the
@@ -132,7 +144,7 @@ export default async function Home() {
         city: h.get('cf-ipcity'),
         path: '/',
       })
-      return <LandingLandl />
+      return fallback
     }
   }
 
@@ -152,7 +164,7 @@ export default async function Home() {
           city: h.get('cf-ipcity'),
           path: '/',
         })
-        return <LandingLandl />
+        return fallback
       }
     } catch {
       // ignore
@@ -174,13 +186,13 @@ export default async function Home() {
           city: h.get('cf-ipcity'),
           path: '/',
         })
-        return <LandingLandl />
+        return fallback
       }
     } catch {
       // ignore
     }
   }
 
-  // 3) Normal routing (cached).
-  return renderLanding(await getActiveLandingCached())
+  // 3) Normal routing — activeLanding was already resolved above.
+  return renderLanding(activeLanding)
 }
