@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Tag } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Tag, Smartphone } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -13,8 +13,9 @@ import DatacenterProtection from '@/components/admin/datacenter-protection'
 import SecurityToggles from '@/components/admin/security-toggles'
 import ProtectionLogViewer from '@/components/admin/protection-log-viewer'
 import PromocodesEditor from '@/components/admin/promocodes-editor'
+import TopAppsEditor from '@/components/admin/top-apps-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links' | 'promocodes'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links' | 'promocodes' | 'topapps'
 
 interface Analytics {
   event_type: string
@@ -57,7 +58,7 @@ export default function AdminPage() {
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
   const [activeLanding, setActiveLanding] = useState<
-    'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' | 'promocodes'
+    'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' | 'promocodes' | 'gamelend1'
   >('promo')
   const [pushPromptOnCta, setPushPromptOnCta] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -325,6 +326,7 @@ export default function AdminPage() {
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'promocodes' as Tab, label: 'Промокоды', icon: Tag },
+            { id: 'topapps' as Tab, label: 'Топ приложений', icon: Smartphone },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Layout },
@@ -358,6 +360,10 @@ export default function AdminPage() {
         {/* Promocodes Tab — CRUD for categories + codes used by the
             promocodes landing (active_landing === 'promocodes'). */}
         {activeTab === 'promocodes' && <PromocodesEditor />}
+
+        {/* Top-apps Tab — CRUD for the editorial "Top-10 mobile apps"
+            landing (active_landing === 'gamelend1' or /gamelend1 direct). */}
+        {activeTab === 'topapps' && <TopAppsEditor />}
 
         {/* Completion Screen Tab */}
         {activeTab === 'completion' && <CompletionScreenEditor />}
@@ -499,6 +505,33 @@ export default function AdminPage() {
                   <div>
                     <div className="font-bold">Премиум нож (промокод)</div>
                     <div className="text-sm text-[#8892a0]">С формой промокода и спойлером · /knife111</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Top mobile apps landing (gamelend1) — editorial list,
+                  ЯД-compliant. Entries managed in "Топ приложений" tab. */}
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('gamelend1')}
+                style={{
+                  borderColor: activeLanding === 'gamelend1' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'gamelend1' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-5 h-5 rounded border-2"
+                    style={{
+                      borderColor: activeLanding === 'gamelend1' ? '#ff6b35' : '#2a3f5f',
+                      backgroundColor: activeLanding === 'gamelend1' ? '#ff6b35' : 'transparent',
+                    }}
+                  />
+                  <div>
+                    <div className="font-bold">Топ-10 приложений 2026 (Яндекс.Директ)</div>
+                    <div className="text-sm text-[#8892a0]">
+                      Редакционный обзор приложений · правовая информация · /gamelend1
+                    </div>
                   </div>
                 </div>
               </div>
