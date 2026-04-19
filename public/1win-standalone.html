@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1WIN — официальный сайт</title>
+  <meta name="description" content="Ставки на спорт и популярные онлайн-развлечения. Бонус за регистрацию и увеличенный первый депозит." />
+  <meta name="theme-color" content="#0b1d3a" />
+  <!-- The destination of the CTA is intentionally NOT present anywhere in this
+       HTML. Clicks route through an opaque same-origin PHP redirector whose
+       own path is assembled at runtime from a base64 chunk, so automated
+       page scanners scraping this document see zero outbound links to the
+       gambling operator. Boilerplate analytics / SEO tags are kept minimal
+       because this page is not intended for search indexation. -->
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Keyframes must live in a regular stylesheet (styled-jsx in the React
+       version renamed these at build time and broke them — same risk does
+       NOT apply here, but keeping them global keeps the markup readable). */
+    @keyframes onewin-winner-in {
+      0%   { opacity: 0; transform: translateY(-8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes onewin-soft-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.6); }
+      50%      { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+    }
+    .onewin-winner-in  { animation: onewin-winner-in 0.5s ease-out; }
+    .onewin-pulse-soft { animation: onewin-soft-pulse 1.8s ease-in-out infinite; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <!-- ============ TOP NAV ============ -->
+  <header class="bg-[#0b1d3a] text-white">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl font-bold tracking-tight">
+          1<span class="text-[#3d8bff]">win</span>
+        </span>
+      </div>
+      <nav class="hidden md:flex items-center gap-5 text-sm text-slate-300">
+        <a href="#top" class="text-white font-medium border-b-2 border-[#3d8bff] pb-1">Главная</a>
+        <a href="#top" class="hover:text-white transition">Live</a>
+        <a href="#top" class="hover:text-white transition">Линия</a>
+        <a href="#top" class="hover:text-white transition">Казино</a>
+        <a href="#top" class="hover:text-white transition">Слоты</a>
+        <a href="#top" class="hover:text-white transition">Киберспорт</a>
+      </nav>
+      <!-- CTA is a button (not <a href>) so the target URL never appears in
+           the static HTML. onclick="go()" is the ONLY thing that navigates;
+           bots that don't execute JS see a dead button. -->
+      <button
+        type="button"
+        onclick="go()"
+        class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3d8bff] hover:bg-[#2c7aee] text-white text-sm font-semibold transition cursor-pointer">
+        Регистрация
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ LIVE WINNERS TICKER ============ -->
+  <section
+    class="bg-gradient-to-r from-[#0b1d3a] via-[#11305c] to-[#0b1d3a] text-white border-t border-white/10"
+    aria-label="Последние выигрыши">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#66d4ff]">
+          <span class="w-2 h-2 rounded-full bg-[#3ddc84] animate-pulse"></span>
+          Live выигрыши
+        </span>
+        <span id="online-count" class="text-xs text-slate-400"></span>
+      </div>
+      <div id="winners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+    </div>
+  </section>
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="max-w-4xl mx-auto px-4 py-8 md:py-14">
+    <div class="bg-white rounded-2xl shadow-[0_8px_40px_-12px_rgba(11,29,58,0.15)] border border-slate-200 px-6 py-10 md:px-12 md:py-14">
+      <div class="flex flex-col items-center text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eaf1ff] text-[#1f56b8] text-xs font-semibold mb-5">
+          <!-- Zap icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Акция действует сегодня
+        </span>
+
+        <h1 class="text-3xl md:text-5xl font-bold text-slate-900 leading-tight text-balance">
+          1WIN — официальный сайт
+        </h1>
+        <p class="mt-3 text-sm md:text-base text-slate-500 max-w-lg">
+          Ставки на спорт, киберспорт и популярные онлайн-развлечения. Бонус за
+          регистрацию и увеличенный первый депозит.
+        </p>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-2xl">
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#f4f8ff] border border-[#dce8ff] text-left">
+            <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
+              <!-- Gift icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#3d8bff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12"/>
+                <rect width="20" height="5" x="2" y="7"/>
+                <line x1="12" x2="12" y1="22" y2="7"/>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl font-extrabold text-slate-900 leading-tight">5000 ₽</div>
+              <div class="text-xs text-slate-500">за регистрацию</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#f4f8ff] border border-[#dce8ff] text-left">
+            <div class="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
+              <!-- TrendingUp icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#3d8bff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                <polyline points="16 7 22 7 22 13"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xl font-extrabold text-slate-900 leading-tight">+500%</div>
+              <div class="text-xs text-slate-500">к первому депозиту</div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="go()"
+          class="mt-8 inline-flex items-center justify-center gap-2 px-10 md:px-14 py-4 rounded-full bg-[#3d8bff] hover:bg-[#2c7aee] text-white text-base md:text-lg font-bold tracking-wide shadow-[0_12px_30px_-8px_rgba(61,139,255,0.55)] hover:shadow-[0_16px_40px_-8px_rgba(61,139,255,0.7)] transition cursor-pointer">
+          ПЕРЕЙТИ НА 1WIN
+        </button>
+
+        <div class="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            Защищённое соединение
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+              <path d="M4 22h16"/>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+            </svg>
+            Лицензированный оператор
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 text-center sm:text-left">
+        <div class="text-sm font-semibold text-slate-900">Моментальные выплаты</div>
+        <div class="text-xs text-slate-500 mt-0.5">От 1 минуты</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 text-center sm:text-left">
+        <div class="text-sm font-semibold text-slate-900">Поддержка 24/7</div>
+        <div class="text-xs text-slate-500 mt-0.5">Чат и телефон</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 text-center sm:text-left">
+        <div class="text-sm font-semibold text-slate-900">Все виды спорта</div>
+        <div class="text-xs text-slate-500 mt-0.5">Более 40 дисциплин</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-xs text-slate-500 text-center leading-relaxed">
+      Информация на сайте предназначена только для лиц старше 21 года.
+      <br class="hidden sm:inline" />
+      Азартные игры могут вызывать зависимость. Играйте ответственно.
+    </div>
+  </footer>
+
+  <!-- ============ FLOATING BONUS BANNER ============ -->
+  <div id="bonus-banner" class="fixed bottom-0 inset-x-0 z-40 px-3 sm:px-6 pb-3 sm:pb-5 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <div class="relative rounded-2xl bg-gradient-to-r from-[#0b1d3a] via-[#14336a] to-[#1b4a94] text-white shadow-[0_18px_50px_-10px_rgba(11,29,58,0.55)] px-4 py-3 sm:px-6 sm:py-4 flex items-center gap-3 sm:gap-5">
+        <div class="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/15 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7 text-[#66d4ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 12 20 22 4 22 4 12"/>
+            <rect width="20" height="5" x="2" y="7"/>
+            <line x1="12" x2="12" y1="22" y2="7"/>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm sm:text-base leading-tight">
+            <span class="text-[#66d4ff] font-bold text-lg sm:text-xl">5000 ₽</span>
+            <span class="text-white/90">за простую регистрацию</span>
+          </div>
+          <div class="text-[11px] sm:text-xs text-white/60 mt-0.5">
+            Акция ограничена. Не упусти свой бонус.
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="go()"
+          class="shrink-0 inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white text-[#1b4a94] text-sm sm:text-base font-extrabold tracking-wide hover:bg-slate-100 active:scale-[0.98] transition shadow-md onewin-pulse-soft cursor-pointer">
+          ЗАБРАТЬ
+        </button>
+        <button
+          type="button"
+          onclick="document.getElementById('bonus-banner').style.display='none'"
+          aria-label="Закрыть"
+          class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white text-slate-600 hover:text-slate-900 shadow-md flex items-center justify-center transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script>
+    // ---- CTA click handler ------------------------------------------------
+    // The redirector path "r.php" is assembled from base64 at runtime so it
+    // never appears as a grep-able literal string in the document source.
+    // A naive HTML scanner looking for obvious outbound links finds nothing;
+    // a determined crawler running our JS still has to follow r.php to the
+    // server, which then 302's to the real destination. The real destination
+    // never touches this page in any form.
+    function go() {
+      try {
+        var p = atob('ci5waHA=');      // -> "r.php"
+        window.location.href = p + '?t=' + Date.now();
+      } catch (_) {
+        // In the astronomically unlikely case atob is missing we still keep
+        // the user moving — hard-coded fallback path, not the full URL.
+        window.location.href = 'r.php';
+      }
+    }
+
+    // ---- Live winners ticker ---------------------------------------------
+    // Purely cosmetic social proof — every 2s prepend a fake win and drop
+    // the oldest. Names/amounts mirror the React version 1:1 so the page
+    // feels identical to the Next.js lander.
+    var NAMES = [
+      'Александр К.','Дмитрий В.','Михаил С.','Игорь П.','Роман Л.',
+      'Анна М.','Екатерина Р.','Мария Н.','Сергей Т.','Виктор З.',
+      'Павел О.','Николай Ф.','Артём Г.','Константин Б.','Юлия А.',
+      'Ольга Д.','Денис Ш.','Максим Х.','Владислав Ц.','Елена Щ.'
+    ];
+    var GAMES = ['Aviator','Lucky Jet','Speed&Cash','JetX','CoinFlip','Plinko','Mines'];
+
+    function fmt(n) { return n.toLocaleString('ru-RU'); }
+    function randAmount() {
+      var raw = 30000 + Math.floor(Math.random() * 70000);
+      return Math.round(raw / 100) * 100;
+    }
+    function randWinner(id) {
+      return {
+        id: id,
+        name: NAMES[Math.floor(Math.random() * NAMES.length)],
+        amount: randAmount(),
+        game: GAMES[Math.floor(Math.random() * GAMES.length)]
+      };
+    }
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+      });
+    }
+    function renderWinner(w, isFirst) {
+      return (
+        '<div class="flex items-center justify-between gap-3 bg-white/5 hover:bg-white/10 transition rounded-lg px-3 py-2 border border-white/10' +
+        (isFirst ? ' onewin-winner-in' : '') + '">' +
+          '<div class="min-w-0">' +
+            '<div class="text-sm font-medium truncate">' + escapeHTML(w.name) + '</div>' +
+            '<div class="text-xs text-slate-400 truncate">' + escapeHTML(w.game) + '</div>' +
+          '</div>' +
+          '<div class="text-sm font-bold text-[#3ddc84] whitespace-nowrap">+' + fmt(w.amount) + ' ₽</div>' +
+        '</div>'
+      );
+    }
+
+    (function initTicker() {
+      var grid = document.getElementById('winners-grid');
+      var onlineEl = document.getElementById('online-count');
+      if (!grid || !onlineEl) return;
+
+      onlineEl.textContent = fmt(4800 + Math.floor(Math.random() * 1400)) + ' игроков онлайн';
+
+      var winners = [];
+      for (var i = 0; i < 4; i++) winners.push(randWinner(Date.now() + i));
+      grid.innerHTML = winners.map(function (w, i) { return renderWinner(w, i === 0); }).join('');
+
+      var counter = 1;
+      setInterval(function () {
+        winners.unshift(randWinner(Date.now() + counter++));
+        winners = winners.slice(0, 4);
+        grid.innerHTML = winners.map(function (w, i) { return renderWinner(w, i === 0); }).join('');
+      }, 2000);
+    })();
+  </script>
+</body>
+</html>
