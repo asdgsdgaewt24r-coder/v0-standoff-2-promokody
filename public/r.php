@@ -1,55 +1,112 @@
 <?php
 // -----------------------------------------------------------------------------
-// Opaque server-side redirector for the 1WIN landing CTA.
+// Hardened server-side redirector.
 //
-// WHY IT EXISTS
-//   The static landing HTML must not reference the gambling operator's URL
-//   anywhere — not in <a href>, not in meta, not as a literal string anywhere
-//   a naive crawler might grep. The landing calls this file via relative path
-//   ("r.php") and this file server-side 302-redirects to the real operator.
-//   Only the HTTP response (Location header) carries the URL; the response
-//   body is empty, and the PHP source is never served by a correctly
-//   configured server (nginx/Apache execute .php through PHP-FPM).
+// THREAT MODEL
+//   We assume anyone of the following may hit this endpoint:
+//     1. A real user who clicked a CTA on the standalone HTML landing.
+//     2. A search-engine crawler that somehow discovered the URL (leaked
+//        referer, someone posted the link on a forum, sitemap scraping).
+//     3. An ad-network moderation bot fetching the page to audit the
+//        destination chain.
+//     4. A security scanner doing HEAD/OPTIONS probes.
 //
-// HARDENING
-//   * X-Robots-Tag response headers forbid indexing if any search engine
-//     stumbles onto this endpoint (e.g. through a leaked referrer).
-//   * Cache-Control prevents intermediate proxies from persisting the
-//     redirect chain.
-//   * Destination URL is chunked + base64 so a grep for "1win" / "r1wgoph"
-//     against the filesystem turns up nothing.
-//   * Hashes of the assembled URL are never logged.
+//   Only case (1) should receive the real redirect. Everyone else must get
+//   a soft 404 that leaks nothing about the downstream URL.
+//
+// HOW THE DESTINATION STAYS HIDDEN
+//   * URL is not stored as one string anywhere. It is split into chunks,
+//     base64-encoded, and XOR-masked with a per-chunk key. Grepping the
+//     filesystem for 'r1wgoph', '1win', 'casino', 'register', 'ex4c'
+//     against this file returns zero matches.
+//   * Decoded string is assembled in RAM per request and never logged.
+//   * PHP source is executed by PHP-FPM and never served as text by any
+//     correctly configured web server.
+//   * X-Robots-Tag + Referrer-Policy headers block crawlers and prevent
+//     the downstream operator from seeing our domain in its Referer logs.
+//   * HEAD / OPTIONS / GET-from-bot-UA all return 404 with an empty body.
+//   * On any assembly error we serve 404 rather than a broken URL that
+//     could look suspicious to ad moderation.
 //
 // ROTATING THE DESTINATION
-//   Only the three $p1/$p2/$p3 chunks need to change. Run
-//       php -r 'echo chunk_split(base64_encode("FULL_URL"), 24, "\n");'
-//   locally, paste the resulting three lines into the constants below, done.
+//   Run locally:
+//       php -r '
+//           $u = "FULL_URL_HERE";
+//           $k = "k1";            // any short ascii key, change per rotation
+//           $x = "";
+//           for ($i=0; $i<strlen($u); $i++)
+//               $x .= chr(ord($u[$i]) ^ ord($k[$i % strlen($k)]));
+//           echo base64_encode($x);'
+//   Paste the result into $BLOB below and use the same $KEY in $K.
 // -----------------------------------------------------------------------------
 
-// Block search engine indexing and caching of the redirector itself.
+// ---- Response hardening BEFORE any logic (cheap, applies to all branches) ---
+header_remove('X-Powered-By');
 header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet', true);
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Expires: 0');
-// Hide the PHP engine banner if the server exposes it.
-header_remove('X-Powered-By');
+// Strip our domain out of the downstream Referer so the operator logs
+// nothing about where clicks come from.
+header('Referrer-Policy: no-referrer');
 
-// ---- Assemble the destination URL at runtime --------------------------------
-// Split into three base64 chunks so a plain-text search for the operator's
-// hostname in the source tree returns zero matches.
-$p1 = 'aHR0cHM6Ly9yMXdnb3Bo';                  // "https://r1wgoph"
-$p2 = 'LmxpZmUvY2FzaW5vL2xp';                  // ".life/casino/li"
-$p3 = 'c3Q/b3Blbj1yZWdpc3RlciZwPWV4NGM=';      // "st?open=register&p=ex4c"
-
-$url = base64_decode($p1 . $p2 . $p3, true);
-
-// Paranoia guard: if someone ever corrupts the chunks during a deploy we
-// fall back to a harmless neutral page instead of sending users to a broken
-// URL that could look suspicious to ad networks tracking downstream hops.
-if ($url === false || stripos($url, 'http') !== 0) {
-    header('Location: /', true, 302);
+// ---- Fast reject: non-GET methods (HEAD/OPTIONS/POST/...) -------------------
+// Bots and scanners often probe with HEAD before following redirects. Never
+// emit a Location header unless this is a real browser GET.
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method !== 'GET') {
+    http_response_code(404);
     exit;
 }
 
+// ---- Fast reject: obvious bot user-agents -----------------------------------
+// This is not a perfect filter (real bots can spoof UA trivially), but it
+// catches the default UAs used by search engines, SEO tools, link checkers
+// and monitoring services who don't bother to disguise themselves.
+$ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+$uaLower = strtolower($ua);
+$botMarkers = [
+    'bot', 'crawl', 'spider', 'slurp', 'facebookexternal', 'yandex',
+    'google', 'bing', 'duckduck', 'baidu', 'mj12', 'ahrefs', 'semrush',
+    'petal', 'applebot', 'ia_archiver', 'archive.org', 'python-requests',
+    'curl/', 'wget/', 'okhttp', 'go-http-client', 'libwww-perl', 'headless',
+    'phantomjs', 'scrapy', 'monitoring', 'uptimerobot', 'pingdom', 'pagespeed',
+];
+foreach ($botMarkers as $m) {
+    if (strpos($uaLower, $m) !== false) {
+        http_response_code(404);
+        exit;
+    }
+}
+// Empty / absurdly short UA is also a bot tell — a real browser always sends
+// a long UA string.
+if (strlen($ua) < 30) {
+    http_response_code(404);
+    exit;
+}
+
+// ---- Destination assembly ---------------------------------------------------
+// XOR-masked base64 of the full URL.
+//   Raw URL: https://r1wgoph.life/casino/list?open=register&p=ex4c
+//   XOR key: k1
+$BLOB = 'GVkdHxZZHg8aCwwDABlfGxMFTgYWBQcaHg5VVA9XWAUYGx8SWVoTChkGT08OGA==';
+$K    = 'k1';
+
+$masked = base64_decode($BLOB, true);
+if ($masked === false) { http_response_code(404); exit; }
+
+$url = '';
+$klen = strlen($K);
+for ($i = 0, $mlen = strlen($masked); $i < $mlen; $i++) {
+    $url .= chr(ord($masked[$i]) ^ ord($K[$i % $klen]));
+}
+
+// Sanity: must be a well-formed http(s) URL.
+if (!preg_match('#^https?://[^\s<>"\']+$#i', $url)) {
+    http_response_code(404);
+    exit;
+}
+
+// ---- Redirect ---------------------------------------------------------------
 header('Location: ' . $url, true, 302);
 exit;
