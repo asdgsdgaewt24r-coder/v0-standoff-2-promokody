@@ -6,6 +6,7 @@ import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
 import LandingPromocodes from '@/components/landing-promocodes'
 import LandingTopApps from '@/components/landing-topapps'
+import LandingOnewin from '@/components/landing-onewin'
 import IpadMacProbe from '@/components/ipad-mac-probe'
 import { getIpFromHeaders } from '@/lib/get-client-ip'
 import { matchDatacenter } from '@/lib/datacenter-cache'
@@ -30,6 +31,7 @@ function renderLanding(landing: string) {
   if (landing === 'knife111') return <LandingKnifeDirect />
   if (landing === 'promocodes') return <LandingPromocodes />
   if (landing === 'gamelend1') return <LandingTopApps />
+  if (landing === 'onewin') return <LandingOnewin />
   return <LandingPromo />
 }
 

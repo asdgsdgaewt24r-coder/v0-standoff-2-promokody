@@ -160,6 +160,7 @@ export default function AnalyticsDashboard() {
       knife111: init(),
       promocodes: init(),
       gamelend1: init(),
+      onewin: init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -185,6 +186,7 @@ export default function AnalyticsDashboard() {
     knife111: 'Премиум нож (промокод)',
     promocodes: 'Промокоды (ЯД)',
     gamelend1: 'Топ-100 приложений (ЯД)',
+    onewin: '1WIN (бело-синий)',
   }
 
   // Daily stats for chart

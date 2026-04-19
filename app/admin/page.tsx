@@ -57,8 +57,16 @@ export default function AdminPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loginAttempts, setLoginAttempts] = useState<LoginAttempt[]>([])
   const [redirectUrl, setRedirectUrl] = useState('')
+  const [regRedirectUrl, setRegRedirectUrl] = useState('')
   const [activeLanding, setActiveLanding] = useState<
-    'promo' | 'knife' | 'knife2' | 'landl' | 'knife111' | 'promocodes' | 'gamelend1'
+    | 'promo'
+    | 'knife'
+    | 'knife2'
+    | 'landl'
+    | 'knife111'
+    | 'promocodes'
+    | 'gamelend1'
+    | 'onewin'
   >('promo')
   const [pushPromptOnCta, setPushPromptOnCta] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -120,6 +128,7 @@ export default function AdminPage() {
 
       if (settingsRes?.redirect_url !== undefined) {
         setRedirectUrl(settingsRes.redirect_url)
+        setRegRedirectUrl(settingsRes.reg_redirect_url || '')
         setActiveLanding(settingsRes.active_landing || 'promo')
         setPushPromptOnCta(!!settingsRes.push_prompt_on_cta)
       }
@@ -208,6 +217,7 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           redirect_url: redirectUrl,
+          reg_redirect_url: regRedirectUrl,
           active_landing: activeLanding,
           push_prompt_on_cta: pushPromptOnCta,
         }),
@@ -536,6 +546,35 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {/* 1WIN landing (/jtfyudyhdf1d) — gambling promo page with
+                  rotating winners ticker and sticky bonus banner. The
+                  main CTA routes to /reg which gates on the security
+                  stack before redirecting to reg_redirect_url. */}
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('onewin')}
+                style={{
+                  borderColor: activeLanding === 'onewin' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'onewin' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-5 h-5 rounded border-2"
+                    style={{
+                      borderColor: activeLanding === 'onewin' ? '#ff6b35' : '#2a3f5f',
+                      backgroundColor: activeLanding === 'onewin' ? '#ff6b35' : 'transparent',
+                    }}
+                  />
+                  <div>
+                    <div className="font-bold">1WIN (бело-синий)</div>
+                    <div className="text-sm text-[#8892a0]">
+                      Live-выигрыши · бонус 5000 ₽ · /jtfyudyhdf1d · CTA → /reg
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Promocodes landing — whitelist-compliant (Yandex.Direct),
                   categories + codes managed in the dedicated admin tab. */}
               <div
@@ -620,6 +659,24 @@ export default function AdminPage() {
               />
               <p className="text-xs text-[#8892a0] mt-2">
                 URL, на который будут перенаправляться пользователи при нажатии кнопки
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                URL для /reg (1WIN редирект)
+              </label>
+              <input
+                type="text"
+                value={regRedirectUrl}
+                onChange={(e) => setRegRedirectUrl(e.target.value)}
+                className="w-full px-4 py-2 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35]"
+                placeholder="https://1wingku.top/?p=abcd"
+              />
+              <p className="text-xs text-[#8892a0] mt-2">
+                Куда редиректятся живые посетители со страницы /reg (клик по
+                кнопке на лендинге 1WIN). Боты/десктоп/датацентры/блэклист
+                увидят лендинг &laquo;Топ-100 приложений&raquo;. Если поле
+                пустое — используется основной URL выше.
               </p>
             </div>
             <button

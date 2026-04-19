@@ -7,7 +7,12 @@ import { invalidateDatacenterCache } from '@/lib/datacenter-cache'
 // Fields that public callers (GET without admin session) are allowed to see.
 // Everything else — including all security toggles — is admin-only so that
 // an attacker can't probe which protections are active before an attack.
-const PUBLIC_FIELDS = new Set(['redirect_url', 'active_landing', 'push_prompt_on_cta'])
+const PUBLIC_FIELDS = new Set([
+  'redirect_url',
+  'reg_redirect_url',
+  'active_landing',
+  'push_prompt_on_cta',
+])
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,6 +33,7 @@ export async function GET(request: NextRequest) {
 
 const ALLOWED_SETTINGS = new Set([
   'redirect_url',
+  'reg_redirect_url',
   'active_landing',
   'push_prompt_on_cta',
   'protection_master_enabled',
