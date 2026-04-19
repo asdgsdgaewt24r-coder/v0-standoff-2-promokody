@@ -55,7 +55,7 @@ function CookieBanner() {
         <p className="text-sm text-slate-700 leading-relaxed">
           Мы используем файлы cookie для работы сайта и анализа посещаемости. Продолжая
           использовать сайт, вы соглашаетесь с{' '}
-          <a href="/privacy" className="underline text-slate-900">
+          <a href="/gamelend1/privacy" className="underline text-slate-900">
             Политикой конфиденциальности
           </a>
           .
@@ -138,10 +138,10 @@ export default function LandingTopApps() {
             <a href="#top" className="hover:text-slate-900 transition">
               Рейтинг
             </a>
-            <a href="/privacy" className="hover:text-slate-900 transition">
+            <a href="/gamelend1/privacy" className="hover:text-slate-900 transition">
               Политика
             </a>
-            <a href="/terms" className="hover:text-slate-900 transition">
+            <a href="/gamelend1/terms" className="hover:text-slate-900 transition">
               Условия
             </a>
           </nav>
@@ -276,7 +276,7 @@ export default function LandingTopApps() {
           <div className="bg-slate-50 rounded-xl p-5 text-sm text-slate-600 leading-relaxed">
             <p className="font-semibold text-slate-900 mb-2">Важная информация</p>
             <p>
-              Данный сайт представляет собой информационный обзор популярных мобильных
+              Данный сайт пре��ставляет собой информационный обзор популярных мобильных
               приложений. Мы не являемся официальным представителем, правообладателем или
               разработчиком упомянутых приложений. Названия, логотипы и торговые марки
               принадлежат их правообладателям и используются в описательных целях.
@@ -310,12 +310,12 @@ export default function LandingTopApps() {
               <div className="text-white font-semibold text-sm mb-3">Информация</div>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="/privacy" className="hover:text-white transition">
+                  <a href="/gamelend1/privacy" className="hover:text-white transition">
                     Политика конфиденциальности
                   </a>
                 </li>
                 <li>
-                  <a href="/terms" className="hover:text-white transition">
+                  <a href="/gamelend1/terms" className="hover:text-white transition">
                     Пользовательское соглашение
                   </a>
                 </li>
@@ -324,12 +324,15 @@ export default function LandingTopApps() {
             <div>
               <div className="text-white font-semibold text-sm mb-3">Контакты</div>
               <p className="text-sm text-slate-400">
-                По вопросам и предложениям — через форму на странице{' '}
-                <a href="/privacy" className="underline hover:text-white">
-                  Политика
+                По вопросам и предложениям:{' '}
+                <a
+                  href="mailto:info@rfurso2ga.org"
+                  className="underline hover:text-white"
+                >
+                  info@rfurso2ga.org
                 </a>
-                .
               </p>
+              <p className="text-xs text-slate-500 mt-2">rfurso2ga.org</p>
             </div>
           </div>
           <div
