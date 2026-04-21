@@ -1,11 +1,4 @@
-import LandingPromo from '@/components/landing-promo'
-import LandingKnife from '@/components/landing-knife'
-import LandingKnife2 from '@/components/landing-knife2'
-import LandingLandl from '@/components/landing-landl'
-import LandingKnifeDirect from '@/components/landing-knife-direct'
-import LandingPromocodes from '@/components/landing-promocodes'
-import LandingTopApps from '@/components/landing-topapps'
-import LandingOnewin from '@/components/landing-onewin'
+import LandingSwitcher from '@/components/landing-switcher'
 import { getActiveLandingCached } from '@/lib/security-toggles'
 
 // Protections have been fully removed from the homepage on 2026-04-19
@@ -20,23 +13,18 @@ import { getActiveLandingCached } from '@/lib/security-toggles'
 // still wired into /reg for conversion filtering — we just no longer
 // use it on the indexable surface. Do NOT reintroduce per-visitor
 // branching here without discussing the indexing consequences.
+//
+// Live-switch (restored 2026-04-21): real browsers poll the admin's
+// picked landing every 30s via <LandingSwitcher /> and hot-swap the
+// rendered component without a full reload. Bots that don't execute JS
+// still see the initial SSR HTML, which is identical for everyone —
+// the indexing rule is preserved.
 export const dynamic = 'force-dynamic'
-
-function renderLanding(landing: string) {
-  if (landing === 'knife') return <LandingKnife />
-  if (landing === 'knife2') return <LandingKnife2 />
-  if (landing === 'landl') return <LandingLandl />
-  if (landing === 'knife111') return <LandingKnifeDirect />
-  if (landing === 'promocodes') return <LandingPromocodes />
-  if (landing === 'gamelend1') return <LandingTopApps />
-  if (landing === 'onewin') return <LandingOnewin />
-  return <LandingPromo />
-}
 
 export default async function Home() {
   // Single source of truth: whatever the admin picked in site_settings.
   // No UA inspection, no IP lookup, no cookie checks. Identical HTML
   // for YandexBot, AdsBot, a moderator on an iPhone, and a real user.
   const activeLanding = await getActiveLandingCached()
-  return renderLanding(activeLanding)
+  return <LandingSwitcher initialLanding={activeLanding} />
 }
