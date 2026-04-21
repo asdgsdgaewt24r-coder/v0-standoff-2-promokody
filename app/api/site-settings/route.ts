@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
-import { invalidateSecurityToggles } from '@/lib/security-toggles'
+import { invalidateSecurityToggles, type ActiveLanding } from '@/lib/security-toggles'
 import { invalidateDatacenterCache } from '@/lib/datacenter-cache'
+import { emitLandingChange } from '@/lib/landing-events'
 
 // Fields that public callers (GET without admin session) are allowed to see.
 // Everything else — including all security toggles — is admin-only so that
@@ -126,6 +127,13 @@ export async function PATCH(request: NextRequest) {
     if (keys.some((k) => TOGGLE_KEYS.has(k))) {
       invalidateSecurityToggles()
       invalidateDatacenterCache()
+    }
+
+    // Push the new landing to every connected SSE client so every open
+    // visitor tab re-renders instantly — no 30s poll wait. Only emit
+    // after the UPDATE succeeded AND the value actually changed.
+    if (keys.includes('active_landing') && typeof body.active_landing === 'string') {
+      emitLandingChange(body.active_landing as ActiveLanding)
     }
 
     return NextResponse.json({

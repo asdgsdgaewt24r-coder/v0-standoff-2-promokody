@@ -11,19 +11,23 @@ import LandingPromocodes from '@/components/landing-promocodes'
 import LandingTopApps from '@/components/landing-topapps'
 import LandingOnewin from '@/components/landing-onewin'
 
-// Live-switch: every 30s the client polls /api/site-settings and, if the
-// admin has picked a different active_landing, unmounts the current
-// landing component and mounts the new one — WITHOUT a full page reload.
-// This matches the server-side cache TTL (30s in lib/security-toggles.ts)
-// so in the worst case a visitor sees the old landing for ~60s after the
-// admin flips it; in the best case (server cache already expired) ~30s.
+// Instant landing switch.
 //
-// SEO note: SSR still returns the correct HTML for the initial landing,
-// so YandexBot/Googlebot see the same thing the admin picked. Bots that
-// don't execute JS (the majority of crawlers) never hit the poll loop
-// and get a single stable snapshot — exactly what the indexing rule
-// mentioned in app/page.tsx requires.
-const POLL_INTERVAL_MS = 30_000
+// Primary channel: Server-Sent Events via /api/landing-stream. When the
+// admin flips active_landing the PATCH handler emits an in-process event
+// which the SSE route pushes to every open page. Latency ≈ one RTT
+// (50–200 ms typical) — visually instant.
+//
+// Fallback channel: 60s /api/site-settings poll. Runs only while SSE is
+// unavailable (proxy that strips text/event-stream, browser with
+// EventSource disabled, cold boot before the stream connects). Without
+// this a user behind an aggressive proxy would be stuck on the stale
+// landing forever.
+//
+// SEO note: SSR in app/page.tsx still returns the HTML for the current
+// active_landing, so crawlers (which don't execute JS) always index the
+// admin-selected page. The switcher only affects already-open sessions.
+const FALLBACK_POLL_INTERVAL_MS = 60_000
 
 function renderLanding(landing: ActiveLanding) {
   switch (landing) {
@@ -54,38 +58,90 @@ export default function LandingSwitcher({
 }) {
   const [landing, setLanding] = useState<ActiveLanding>(initialLanding)
 
+  // If SSR and the first client render disagree (tab restored from bfcache
+  // while the admin flipped the setting), honour the latest SSR value.
   useEffect(() => {
-    // Keep the mounted landing in sync if the admin flips it between
-    // SSR and the first client render (e.g. tab opened from cache).
     setLanding(initialLanding)
   }, [initialLanding])
 
   useEffect(() => {
     let cancelled = false
+    let es: EventSource | null = null
+    let fallbackTimer: number | null = null
+    // Flag flips to true once the SSE connection is proven alive
+    // (first message arrived). Until then we keep the poll fallback
+    // running so a broken proxy can't silently strip updates.
+    let sseAlive = false
 
-    async function checkActiveLanding() {
+    const applyLanding = (next: unknown) => {
+      if (cancelled) return
+      if (typeof next !== 'string') return
+      setLanding((prev) => (prev === next ? prev : (next as ActiveLanding)))
+    }
+
+    const pollOnce = async () => {
       try {
-        // `cache: 'no-store'` is critical — otherwise the browser HTTP
-        // cache would hand us the same response for the whole session
-        // and the poll would be a no-op. Server route is also dynamic.
         const res = await fetch('/api/site-settings', { cache: 'no-store' })
         if (!res.ok) return
         const data = (await res.json()) as { active_landing?: string }
-        if (cancelled) return
-        const next = data.active_landing as ActiveLanding | undefined
-        if (!next) return
-        // Functional updater so we always compare against the latest
-        // state, not the value captured when the interval was created.
-        setLanding((prev) => (prev === next ? prev : next))
+        applyLanding(data.active_landing)
       } catch {
-        // Network hiccup — retry on next tick. Nothing to surface.
+        // Network blip — next tick will retry.
       }
     }
 
-    const id = window.setInterval(checkActiveLanding, POLL_INTERVAL_MS)
+    const startFallbackPolling = () => {
+      if (fallbackTimer !== null) return
+      fallbackTimer = window.setInterval(pollOnce, FALLBACK_POLL_INTERVAL_MS)
+    }
+
+    const stopFallbackPolling = () => {
+      if (fallbackTimer === null) return
+      window.clearInterval(fallbackTimer)
+      fallbackTimer = null
+    }
+
+    // Some browsers (old Edge, a few Russian carrier proxies) strip
+    // text/event-stream. Feature-check before opening.
+    const hasEventSource = typeof window !== 'undefined' && 'EventSource' in window
+
+    if (hasEventSource) {
+      try {
+        es = new EventSource('/api/landing-stream')
+        es.addEventListener('landing', (e) => {
+          try {
+            const payload = JSON.parse((e as MessageEvent).data) as {
+              active_landing?: string
+            }
+            sseAlive = true
+            // SSE proved to work — stop the poll to save requests.
+            stopFallbackPolling()
+            applyLanding(payload.active_landing)
+          } catch {
+            // Malformed frame — ignore and wait for the next one.
+          }
+        })
+        es.onerror = () => {
+          // EventSource auto-reconnects; we just make sure the poll
+          // is running in case this isn't a transient blip.
+          if (!sseAlive) startFallbackPolling()
+        }
+      } catch {
+        startFallbackPolling()
+      }
+    } else {
+      startFallbackPolling()
+    }
+
+    // Always start the poll immediately; SSE will stop it once the
+    // first frame confirms the stream is live. This guarantees that a
+    // visitor is never stuck on a stale landing even if SSE is blocked.
+    startFallbackPolling()
+
     return () => {
       cancelled = true
-      window.clearInterval(id)
+      stopFallbackPolling()
+      if (es) es.close()
     }
   }, [])
 
