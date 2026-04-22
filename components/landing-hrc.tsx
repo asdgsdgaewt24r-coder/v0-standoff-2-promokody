@@ -54,7 +54,7 @@ const FALLBACK: HrcSettings = {
   subtitle:
     'Клановый центр Standoff 2: гайды, спарринги, турниры и свежая мета. Всё в одном канале.',
   cta_text: 'Вступить в HRC',
-  cta_url: 'https://t.me/new_stend',
+  cta_url: 'https://t.me/global_news_so2',
   cta_note: 'Бесплатно. Без регистрации.',
   stat_1_value: '42K',
   stat_1_label: 'Игроков в клане',
@@ -75,7 +75,7 @@ const FALLBACK: HrcSettings = {
   bottom_title: 'Готов апнуть ранг?',
   bottom_subtitle: 'Присоединяйся к HRC — и перестань тащить соло.',
   bottom_cta_text: 'Открыть канал',
-  bottom_cta_url: 'https://t.me/new_stend',
+  bottom_cta_url: 'https://t.me/global_news_so2',
 }
 
 // Palette — 4 colors total, well within the 3-5 guideline:
@@ -576,7 +576,7 @@ export default function LandingHrc() {
           style={{ background: NAVY, color: CREAM, border: `2px solid ${YELLOW}` }}
         >
           <p className="text-sm leading-relaxed mb-3">
-            Мы используем cookies для работы сайта и анализа трафика. Продолжая использовать сайт,
+            Мы используем cookies для работы сайта и ана��иза трафика. Продолжая использовать сайт,
             вы соглашаетесь с нашей{' '}
             <Link href="/privacy" className="font-bold hover:underline" style={{ color: YELLOW }}>
               политикой конфиденциальности
