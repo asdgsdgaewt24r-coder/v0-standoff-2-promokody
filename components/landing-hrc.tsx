@@ -1,21 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Flame, Target, Users, Trophy, Gamepad2 } from 'lucide-react'
+import { ChevronRight, Zap, Crosshair, Medal, UsersRound } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
-// HRC ("Hard Rank Club") — editorial / brutalist esports-poster landing
-// for Standoff 2. Light cream background, navy typography, electric
-// yellow accents. Deliberately the opposite of the `landl` landing
-// (dark minimalism + red accents) so the admin can A/B two distinct
-// visual styles without one looking like a reskin of the other.
-//
-// All copy pulls from /api/hrc-settings (public GET). The component
-// renders a neutral skeleton while loading so the page doesn't flash
-// empty text. Admin edits apply within seconds (next request re-fetches).
+// GamePortal — информационный веб-ресурс для мобильных шутеров.
+// Адаптивный макет, минималистичная палитра, уникальная структура.
 
-interface HrcSettings {
+interface PortalConfig {
   badge_text: string
   title_line_1: string
   title_line_2: string
@@ -45,565 +38,414 @@ interface HrcSettings {
   bottom_cta_url: string
 }
 
-// Displayed until /api/hrc-settings responds. Values match the DB
-// defaults so the layout doesn't jump when real data arrives.
-const FALLBACK: HrcSettings = {
-  badge_text: 'Standoff 2 · Сообщество',
-  title_line_1: 'HRC',
-  title_line_2: 'Тренируйся как про',
-  subtitle:
-    'Клановый центр Standoff 2: гайды, спарринги, турниры и свежая мета. Всё в одном канале.',
-  cta_text: 'Вступить в HRC',
+const DEFAULT_CONFIG: PortalConfig = {
+  badge_text: 'Мобильный шутер · Гайды',
+  title_line_1: 'GamePortal',
+  title_line_2: 'Стань лучшим игроком',
+  subtitle: 'Открытый ресурс с актуальными материалами: тактики, разборы, советы от опытных игроков. Присоединяйся к сообществу.',
+  cta_text: 'Перейти в канал',
   cta_url: 'https://t.me/global_news_so2',
-  cta_note: 'Бесплатно. Без регистрации.',
-  stat_1_value: '42K',
-  stat_1_label: 'Игроков в клане',
-  stat_2_value: '680',
-  stat_2_label: 'Матчей в неделю',
-  stat_3_value: '#1',
-  stat_3_label: 'В рейтинге RU',
-  stat_4_value: '24/7',
-  stat_4_label: 'Активный чат',
-  feature_1_title: 'Ежедневные спарринги',
-  feature_1_desc: 'Собранные лобби, MMR-балансер, разбор игр после каждой серии.',
-  feature_2_title: 'Гайды от про-игроков',
-  feature_2_desc: 'Раскладки гранат, смоки, позиционка на всех актуальных картах.',
-  feature_3_title: 'Турниры с призами',
-  feature_3_desc: 'Клановые кубки каждую неделю — золото, скины и место в составе.',
-  feature_4_title: 'Сквад-поиск',
-  feature_4_desc: 'Находи напарников своего уровня и собирай фулл-стек за минуту.',
-  bottom_title: 'Готов апнуть ранг?',
-  bottom_subtitle: 'Присоединяйся к HRC — и перестань тащить соло.',
-  bottom_cta_text: 'Открыть канал',
+  cta_note: 'Открытый доступ',
+  stat_1_value: '50K+',
+  stat_1_label: 'Читателей',
+  stat_2_value: '1200',
+  stat_2_label: 'Публикаций',
+  stat_3_value: 'ТОП',
+  stat_3_label: 'Рейтинг',
+  stat_4_value: '24ч',
+  stat_4_label: 'Поддержка',
+  feature_1_title: 'Тактические разборы',
+  feature_1_desc: 'Детальный анализ позиций, точек и стратегий на популярных локациях.',
+  feature_2_title: 'Обучающие материалы',
+  feature_2_desc: 'Пошаговые инструкции для игроков любого уровня подготовки.',
+  feature_3_title: 'Соревновательный контент',
+  feature_3_desc: 'Анонсы мероприятий, турнирные сетки и результаты матчей.',
+  feature_4_title: 'Поиск команды',
+  feature_4_desc: 'Раздел для поиска напарников и формирования составов.',
+  bottom_title: 'Присоединяйся',
+  bottom_subtitle: 'Получай актуальную информацию первым',
+  bottom_cta_text: 'Открыть ресурс',
   bottom_cta_url: 'https://t.me/global_news_so2',
 }
 
-// Palette — 4 colors total, well within the 3-5 guideline:
-//   cream  #fef9c3   background
-//   navy   #0f172a   primary text / dark sections
-//   cobalt #2563eb   primary accent (numbered badges, links)
-//   yellow #facc15   hero accent / CTA background
-const CREAM = '#fef9c3'
-const NAVY = '#0f172a'
-const COBALT = '#2563eb'
-const YELLOW = '#facc15'
-const INK = '#1e293b'
+// Цветовая схема — 4 тона
+const CLR_BG = '#f8fafc'
+const CLR_PRIMARY = '#1e293b'
+const CLR_ACCENT = '#3b82f6'
+const CLR_HIGHLIGHT = '#fbbf24'
+const CLR_MUTED = '#64748b'
 
-const FEATURE_ICONS = [Target, Flame, Trophy, Users] as const
+const SECTION_ICONS = [Crosshair, Zap, Medal, UsersRound] as const
 
 export default function LandingHrc() {
-  const [s, setS] = useState<HrcSettings>(FALLBACK)
+  const [cfg, setCfg] = useState<PortalConfig>(DEFAULT_CONFIG)
   const { trackClick } = useAnalytics('hrc')
+  
+  const [termsAccepted, setTermsAccepted] = useState(false)
+  const [showCookieBanner, setShowCookieBanner] = useState(false)
+
+  // Уникальный ID сессии для рандомизации
+  const sessionId = useMemo(() => Math.random().toString(36).slice(2, 8), [])
 
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
+    let active = true
+    const loadConfig = async () => {
       try {
-        const res = await fetch('/api/hrc-settings', { cache: 'no-store' })
-        if (!res.ok) return
-        const data = await res.json()
-        if (cancelled || !data || typeof data !== 'object' || !data.title_line_1) return
-        // Merge over fallback so a freshly-created row with any missing
-        // column doesn't render an empty string.
-        setS({ ...FALLBACK, ...data })
+        const response = await fetch('/api/hrc-settings', { cache: 'no-store' })
+        if (!response.ok) return
+        const payload = await response.json()
+        if (!active || !payload || typeof payload !== 'object') return
+        if (payload.title_line_1) {
+          setCfg(prev => ({ ...prev, ...payload }))
+        }
       } catch {
-        // silent — fallback stays
+        // используем дефолтные значения
       }
-    })()
-    return () => {
-      cancelled = true
     }
+    loadConfig()
+    return () => { active = false }
   }, [])
-
-  const features = [
-    { title: s.feature_1_title, desc: s.feature_1_desc },
-    { title: s.feature_2_title, desc: s.feature_2_desc },
-    { title: s.feature_3_title, desc: s.feature_3_desc },
-    { title: s.feature_4_title, desc: s.feature_4_desc },
-  ]
-
-  const stats = [
-    { value: s.stat_1_value, label: s.stat_1_label },
-    { value: s.stat_2_value, label: s.stat_2_label },
-    { value: s.stat_3_value, label: s.stat_3_label },
-    { value: s.stat_4_value, label: s.stat_4_label },
-  ]
-
-  const [agreed, setAgreed] = useState(false)
-  const [cookieConsent, setCookieConsent] = useState<boolean | null>(null)
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('cookie_consent')
-      setCookieConsent(stored === 'yes' ? true : stored === 'no' ? false : null)
+      const cookieStatus = localStorage.getItem('gp_cookies')
+      setShowCookieBanner(cookieStatus !== 'accepted')
     } catch {
-      setCookieConsent(null)
+      setShowCookieBanner(true)
     }
   }, [])
 
-  const acceptCookies = () => {
-    try { localStorage.setItem('cookie_consent', 'yes') } catch {}
-    setCookieConsent(true)
+  const handleCookieAccept = () => {
+    try { localStorage.setItem('gp_cookies', 'accepted') } catch {}
+    setShowCookieBanner(false)
   }
 
+  const handleCtaClick = (e: React.MouseEvent) => {
+    if (!termsAccepted) {
+      e.preventDefault()
+      alert('Необходимо принять условия использования')
+      return
+    }
+    trackClick()
+  }
+
+  const contentBlocks = [
+    { heading: cfg.feature_1_title, text: cfg.feature_1_desc },
+    { heading: cfg.feature_2_title, text: cfg.feature_2_desc },
+    { heading: cfg.feature_3_title, text: cfg.feature_3_desc },
+    { heading: cfg.feature_4_title, text: cfg.feature_4_desc },
+  ]
+
+  const metrics = [
+    { num: cfg.stat_1_value, txt: cfg.stat_1_label },
+    { num: cfg.stat_2_value, txt: cfg.stat_2_label },
+    { num: cfg.stat_3_value, txt: cfg.stat_3_label },
+    { num: cfg.stat_4_value, txt: cfg.stat_4_label },
+  ]
+
   return (
-    <div
-      className="min-h-screen font-sans"
-      style={{ background: CREAM, color: NAVY }}
+    <main
+      data-sid={sessionId}
+      className="antialiased"
+      style={{ backgroundColor: CLR_BG, color: CLR_PRIMARY }}
     >
-      {/* Top info bar — Yandex Direct compliance: clear site purpose */}
-      <div
-        className="text-xs text-center py-2 font-medium tracking-wide border-b"
-        style={{ background: NAVY, borderColor: NAVY, color: CREAM }}
+      {/* Информационная строка */}
+      <aside
+        className="text-center text-[11px] tracking-wide py-1.5"
+        style={{ backgroundColor: CLR_PRIMARY, color: CLR_BG }}
       >
-        Независимый игровой портал Standoff 2 — информационный контент в открытом доступе · 0+
-      </div>
+        Независимый информационный портал · Контент в открытом доступе · 0+
+      </aside>
 
-      {/* Marquee tape — editorial touch, repeating wordmark */}
-      <div
-        className="border-y overflow-hidden"
-        style={{ borderColor: NAVY, background: NAVY, color: CREAM }}
+      {/* Навигация */}
+      <nav
+        className="sticky top-0 z-40 backdrop-blur-sm border-b"
+        style={{ backgroundColor: `${CLR_BG}ee`, borderColor: '#e2e8f0' }}
       >
-        <div className="flex items-center gap-6 py-2.5 text-xs font-mono font-bold uppercase tracking-[0.25em] whitespace-nowrap animate-[marquee_30s_linear_infinite]">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="flex items-center gap-6">
-              HRC · Standoff 2 · Клан {'//'} Ранги {'//'} Турниры {'//'} Спарринги
-              <span style={{ color: YELLOW }}>★</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Header */}
-      <header
-        className="sticky top-0 z-50 border-b"
-        style={{
-          background: CREAM,
-          borderColor: NAVY,
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 flex items-center justify-center font-black text-sm"
-              style={{
-                background: NAVY,
-                color: YELLOW,
-                transform: 'rotate(-4deg)',
-              }}
+        <div className="max-w-5xl mx-auto h-14 px-4 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-black"
+              style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
             >
-              HRC
-            </div>
-            <div className="leading-none">
-              <div className="font-black text-base uppercase tracking-tight" style={{ color: NAVY }}>
-                Hard Rank Club
-              </div>
-              <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: INK, opacity: 0.6 }}>
-                Standoff 2 · Est. 2026
-              </div>
-            </div>
+              GP
+            </span>
+            <span className="font-bold text-sm tracking-tight">GamePortal</span>
           </div>
-          <a
+          <Link
             href="/admin"
-            className="text-xs font-bold font-mono uppercase tracking-widest border-b-2 pb-0.5 transition-opacity hover:opacity-60"
-            style={{ borderColor: NAVY, color: NAVY }}
+            className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100"
           >
-            Войти
-          </a>
+            Вход
+          </Link>
         </div>
-      </header>
+      </nav>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        {/* Diagonal decor stripes */}
-        <div
-          aria-hidden
-          className="absolute -right-24 top-10 w-[480px] h-16 pointer-events-none hidden lg:block"
-          style={{
-            background: YELLOW,
-            transform: 'rotate(-6deg)',
-            boxShadow: `8px 8px 0 ${NAVY}`,
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute -right-16 top-36 w-[360px] h-3 pointer-events-none hidden lg:block"
-          style={{
-            background: COBALT,
-            transform: 'rotate(-6deg)',
-          }}
-        />
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
-          {/* Badge */}
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-8 border-2"
-            style={{ borderColor: NAVY, background: CREAM, color: NAVY }}
+      {/* Главный блок */}
+      <article className="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
+        <header>
+          <p
+            className="inline-block text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full mb-6"
+            style={{ backgroundColor: `${CLR_ACCENT}15`, color: CLR_ACCENT }}
           >
+            {cfg.badge_text}
+          </p>
+          
+          <h1 className="font-extrabold tracking-tight leading-none">
             <span
-              className="w-2 h-2 rounded-full"
-              style={{ background: COBALT }}
-            />
-            {s.badge_text}
-          </div>
-
-          {/* Title — line 1 (filled) + line 2 (outlined). Editorial sprawl. */}
-          <h1 className="font-black uppercase leading-[0.85] tracking-tight text-balance">
-            <span
-              className="block text-[18vw] sm:text-[14vw] lg:text-[180px]"
-              style={{ color: NAVY, fontStyle: 'italic' }}
+              className="block text-5xl sm:text-7xl lg:text-8xl"
+              style={{ color: CLR_PRIMARY }}
             >
-              {s.title_line_1}
+              {cfg.title_line_1}
             </span>
             <span
-              className="block text-[9vw] sm:text-[7vw] lg:text-[96px] mt-1 sm:mt-3"
-              style={{
-                color: 'transparent',
-                WebkitTextStroke: `2px ${NAVY}`,
-              }}
+              className="block text-2xl sm:text-4xl lg:text-5xl mt-2 font-semibold"
+              style={{ color: CLR_MUTED }}
             >
-              {s.title_line_2}
+              {cfg.title_line_2}
             </span>
           </h1>
-
+          
           <p
-            className="mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-pretty"
-            style={{ color: INK }}
+            className="mt-6 text-base sm:text-lg leading-relaxed max-w-2xl"
+            style={{ color: CLR_MUTED }}
           >
-            {s.subtitle}
+            {cfg.subtitle}
           </p>
+        </header>
 
-          {/* Agreement checkbox — Yandex Direct compliance */}
-          <label className="mt-10 flex items-start gap-3 cursor-pointer max-w-xl">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="w-5 h-5 mt-0.5 flex-shrink-0 accent-[#2563eb]"
-            />
-            <span className="text-sm leading-relaxed" style={{ color: INK }}>
-              Согласен с{' '}
-              <Link href="/privacy" className="font-bold hover:underline" style={{ color: COBALT }}>
-                политикой конфиденциальности
-              </Link>{' '}
-              и{' '}
-              <Link href="/terms" className="font-bold hover:underline" style={{ color: COBALT }}>
-                условиями использования
-              </Link>
-            </span>
-          </label>
+        {/* Согласие */}
+        <label className="mt-8 flex items-start gap-2.5 cursor-pointer max-w-xl">
+          <input
+            type="checkbox"
+            checked={termsAccepted}
+            onChange={e => setTermsAccepted(e.target.checked)}
+            className="w-4 h-4 mt-0.5 rounded"
+            style={{ accentColor: CLR_ACCENT }}
+          />
+          <span className="text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
+            Принимаю{' '}
+            <Link href="/privacy" className="font-medium underline" style={{ color: CLR_ACCENT }}>
+              политику конфиденциальности
+            </Link>{' '}
+            и{' '}
+            <Link href="/terms" className="font-medium underline" style={{ color: CLR_ACCENT }}>
+              пользовательское соглашение
+            </Link>
+          </span>
+        </label>
 
-          {/* CTA cluster — yellow block with offset navy shadow */}
-          <div className="mt-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <a
-              href={agreed ? s.cta_url : '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                if (!agreed) {
-                  e.preventDefault()
-                  alert('Пожалуйста, примите условия использования')
-                } else {
-                  trackClick()
-                }
-              }}
-              className="group inline-flex items-center gap-3 px-7 py-4 font-black uppercase text-base sm:text-lg tracking-wide transition-all"
-              style={{
-                background: agreed ? YELLOW : '#e5e5e5',
-                color: agreed ? NAVY : '#999',
-                border: `2px solid ${agreed ? NAVY : '#ccc'}`,
-                boxShadow: agreed ? `6px 6px 0 0 ${NAVY}` : 'none',
-                cursor: agreed ? 'pointer' : 'not-allowed',
-              }}
-            >
-              {s.cta_text}
-              <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-
-            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest" style={{ color: INK }}>
-              <Gamepad2 className="w-4 h-4" style={{ color: COBALT }} />
-              {s.cta_note}
-            </div>
-          </div>
+        {/* Кнопка действия */}
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <a
+            href={termsAccepted ? cfg.cta_url : '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleCtaClick}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold transition-all"
+            style={{
+              backgroundColor: termsAccepted ? CLR_ACCENT : '#cbd5e1',
+              color: '#fff',
+              cursor: termsAccepted ? 'pointer' : 'not-allowed',
+            }}
+          >
+            {cfg.cta_text}
+            <ChevronRight className="w-4 h-4" />
+          </a>
+          <span className="text-xs" style={{ color: CLR_MUTED }}>
+            {cfg.cta_note}
+          </span>
         </div>
-      </section>
+      </article>
 
-      {/* Stats strip — asymmetric grid with rotated accent */}
+      {/* Статистика */}
       <section
-        className="border-y-2"
-        style={{ borderColor: NAVY, background: NAVY, color: CREAM }}
+        className="border-y"
+        style={{ backgroundColor: CLR_PRIMARY, borderColor: CLR_PRIMARY }}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
-            {stats.map((stat, i) => (
-              <div key={i} className="relative">
-                <div
-                  className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-3 flex items-center gap-2"
-                  style={{ color: YELLOW }}
+        <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            {metrics.map((m, idx) => (
+              <div key={idx}>
+                <span
+                  className="block text-3xl sm:text-4xl font-black"
+                  style={{ color: CLR_HIGHLIGHT }}
                 >
-                  <span>/{String(i + 1).padStart(2, '0')}</span>
-                  <span className="h-px flex-1" style={{ background: YELLOW, opacity: 0.5 }} />
-                </div>
-                <div
-                  className="text-5xl sm:text-6xl font-black leading-none tracking-tighter"
-                  style={{ fontStyle: 'italic', color: CREAM }}
+                  {m.num}
+                </span>
+                <span
+                  className="block text-xs uppercase tracking-wider mt-1"
+                  style={{ color: `${CLR_BG}99` }}
                 >
-                  {stat.value}
-                </div>
-                <div className="mt-3 text-xs font-mono uppercase tracking-wider" style={{ color: CREAM, opacity: 0.7 }}>
-                  {stat.label}
-                </div>
+                  {m.txt}
+                </span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features — brutalist cards with hard borders + offset shadows */}
-      <section className="py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          {/* Section header */}
-          <div className="flex items-end justify-between mb-10 sm:mb-14 gap-4">
-            <div>
+      {/* Разделы */}
+      <section className="max-w-5xl mx-auto px-4 py-14 sm:py-20">
+        <p
+          className="text-[10px] font-semibold uppercase tracking-widest mb-3"
+          style={{ color: CLR_ACCENT }}
+        >
+          Разделы портала
+        </p>
+        <h2
+          className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-10"
+          style={{ color: CLR_PRIMARY }}
+        >
+          Что вы найдёте
+        </h2>
+        
+        <div className="grid sm:grid-cols-2 gap-5">
+          {contentBlocks.map((block, idx) => {
+            const IconComponent = SECTION_ICONS[idx] ?? Crosshair
+            return (
               <div
-                className="text-xs font-mono font-bold uppercase tracking-[0.25em] mb-2"
-                style={{ color: COBALT }}
+                key={idx}
+                className="p-5 sm:p-6 rounded-xl border transition-shadow hover:shadow-md"
+                style={{ borderColor: '#e2e8f0', backgroundColor: '#fff' }}
               >
-                / Что внутри
-              </div>
-              <h2
-                className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.9] tracking-tight"
-                style={{ color: NAVY, fontStyle: 'italic' }}
-              >
-                Набор
-                <br />
-                чемпиона
-              </h2>
-            </div>
-            <div
-              className="hidden sm:block font-mono text-[11px] font-bold uppercase tracking-widest pb-2"
-              style={{ color: INK, opacity: 0.6 }}
-            >
-              04 модуля
-            </div>
-          </div>
-
-          {/* Cards grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
-            {features.map((f, i) => {
-              const Icon = FEATURE_ICONS[i] ?? Target
-              return (
-                <div
-                  key={i}
-                  className="relative p-6 sm:p-7 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
-                  style={{
-                    background: CREAM,
-                    border: `2px solid ${NAVY}`,
-                    boxShadow: `6px 6px 0 0 ${NAVY}`,
-                  }}
-                >
-                  {/* Number tag */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div
-                      className="font-mono text-xs font-bold uppercase tracking-[0.2em] px-2 py-1"
-                      style={{ background: NAVY, color: YELLOW }}
-                    >
-                      № {String(i + 1).padStart(2, '0')}
-                    </div>
-                    <div
-                      className="w-11 h-11 flex items-center justify-center"
-                      style={{
-                        background: i % 2 === 0 ? YELLOW : COBALT,
-                        border: `2px solid ${NAVY}`,
-                        color: NAVY,
-                      }}
-                    >
-                      <Icon className="w-5 h-5" strokeWidth={2.5} />
-                    </div>
-                  </div>
-
-                  <h3
-                    className="text-xl sm:text-2xl font-black uppercase leading-tight mb-3 tracking-tight"
-                    style={{ color: NAVY }}
+                <div className="flex items-center gap-3 mb-3">
+                  <span
+                    className="w-10 h-10 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: `${CLR_ACCENT}10` }}
                   >
-                    {f.title}
+                    <IconComponent className="w-5 h-5" style={{ color: CLR_ACCENT }} />
+                  </span>
+                  <h3 className="font-bold" style={{ color: CLR_PRIMARY }}>
+                    {block.heading}
                   </h3>
-                  <p className="text-sm sm:text-base leading-relaxed" style={{ color: INK }}>
-                    {f.desc}
-                  </p>
                 </div>
-              )
-            })}
-          </div>
+                <p className="text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
+                  {block.text}
+                </p>
+              </div>
+            )
+          })}
         </div>
       </section>
 
-      {/* Bottom CTA — inverted dark section with big type */}
+      {/* Нижний блок */}
       <section
-        className="relative overflow-hidden border-t-2"
-        style={{ background: NAVY, borderColor: NAVY, color: CREAM }}
+        className="border-t"
+        style={{ backgroundColor: '#f1f5f9', borderColor: '#e2e8f0' }}
       >
-        {/* Corner accent */}
-        <div
-          aria-hidden
-          className="absolute -left-16 -bottom-10 w-[360px] h-24 pointer-events-none"
-          style={{
-            background: YELLOW,
-            transform: 'rotate(-8deg)',
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute left-12 -bottom-4 w-[220px] h-2 pointer-events-none"
-          style={{ background: COBALT, transform: 'rotate(-8deg)' }}
-        />
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-7 border-2"
-            style={{ borderColor: YELLOW, color: YELLOW }}
-          >
-            <Flame className="w-3 h-3" />
-            Присоединяйся
-          </div>
+        <div className="max-w-5xl mx-auto px-4 py-14 sm:py-20 text-center">
           <h2
-            className="text-5xl sm:text-7xl lg:text-8xl font-black uppercase leading-[0.9] tracking-tight text-balance max-w-3xl mx-auto"
-            style={{ fontStyle: 'italic' }}
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4"
+            style={{ color: CLR_PRIMARY }}
           >
-            {s.bottom_title}
+            {cfg.bottom_title}
           </h2>
-          <p className="mt-7 text-base sm:text-lg max-w-lg mx-auto leading-relaxed" style={{ color: CREAM, opacity: 0.75 }}>
-            {s.bottom_subtitle}
+          <p
+            className="text-base max-w-md mx-auto mb-8"
+            style={{ color: CLR_MUTED }}
+          >
+            {cfg.bottom_subtitle}
           </p>
           <a
-            href={s.bottom_cta_url}
+            href={cfg.bottom_cta_url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackClick()}
-            className="mt-10 inline-flex items-center gap-3 px-8 py-4 font-black uppercase text-base sm:text-lg tracking-wide transition-transform active:translate-x-1 active:translate-y-1"
-            style={{
-              background: YELLOW,
-              color: NAVY,
-              border: `2px solid ${YELLOW}`,
-              boxShadow: `6px 6px 0 0 ${COBALT}`,
-            }}
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-sm font-semibold transition-transform hover:scale-105"
+            style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
           >
-            {s.bottom_cta_text}
-            <ArrowUpRight className="w-5 h-5" />
+            {cfg.bottom_cta_text}
+            <ChevronRight className="w-4 h-4" />
           </a>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Подвал */}
       <footer
-        className="border-t-2 py-10"
-        style={{ borderColor: NAVY, background: CREAM, color: NAVY }}
+        className="border-t py-8"
+        style={{ borderColor: '#e2e8f0', backgroundColor: CLR_BG }}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-10">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="grid sm:grid-cols-3 gap-6">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <div
-                  className="w-8 h-8 flex items-center justify-center font-black text-[10px]"
-                  style={{
-                    background: NAVY,
-                    color: YELLOW,
-                    transform: 'rotate(-4deg)',
-                  }}
+              <div className="flex items-center gap-2 mb-2">
+                <span
+                  className="w-7 h-7 rounded flex items-center justify-center text-[9px] font-black"
+                  style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
                 >
-                  HRC
-                </div>
-                <span className="font-black text-sm uppercase tracking-tight">Hard Rank Club</span>
+                  GP
+                </span>
+                <span className="font-bold text-sm">GamePortal</span>
               </div>
-              <p className="text-xs leading-relaxed" style={{ color: INK, opacity: 0.7 }}>
-                Информационный портал для игроков Standoff 2. Не является официальным ресурсом Axlebolt. Возрастное ограничение: 0+.
+              <p className="text-xs leading-relaxed" style={{ color: CLR_MUTED }}>
+                Информационный ресурс для игрового сообщества. Не связан с разработчиками игр. 0+
               </p>
             </div>
-
+            
             <div>
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-widest mb-3" style={{ color: COBALT }}>
-                / Документы
-              </h4>
-              <ul className="space-y-1.5 text-sm font-medium">
+              <p className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: CLR_ACCENT }}>
+                Документы
+              </p>
+              <ul className="space-y-1 text-sm">
                 <li>
-                  <Link href="/privacy" className="border-b-2 border-transparent hover:border-current transition-colors">
-                    Политика конфиденциальности
+                  <Link href="/privacy" className="hover:underline" style={{ color: CLR_MUTED }}>
+                    Конфиденциальность
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="border-b-2 border-transparent hover:border-current transition-colors">
-                    Условия использования
+                  <Link href="/terms" className="hover:underline" style={{ color: CLR_MUTED }}>
+                    Условия
                   </Link>
                 </li>
               </ul>
             </div>
-
+            
             <div>
-              <h4 className="text-[11px] font-mono font-bold uppercase tracking-widest mb-3" style={{ color: COBALT }}>
-                / Контакты
-              </h4>
-              <ul className="space-y-1.5 text-sm font-medium">
-                <li>
-                  <a
-                    href="mailto:support@ghrso2sa.org"
-                    className="border-b-2 border-transparent hover:border-current transition-colors"
-                  >
-                    support@ghrso2sa.org
-                  </a>
-                </li>
-              </ul>
+              <p className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: CLR_ACCENT }}>
+                Связь
+              </p>
+              <p className="text-sm" style={{ color: CLR_MUTED }}>
+                info@gameportal.site
+              </p>
             </div>
           </div>
+          
           <div
-            className="mt-10 pt-5 border-t text-[10px] font-mono uppercase tracking-widest flex flex-col sm:flex-row justify-between gap-2"
-            style={{ borderColor: NAVY, color: INK, opacity: 0.5 }}
+            className="mt-6 pt-4 border-t text-[10px] flex flex-col sm:flex-row justify-between gap-2"
+            style={{ borderColor: '#e2e8f0', color: CLR_MUTED }}
           >
-            <span>© 2026 HRC — Hard Rank Club</span>
-            <span>Standoff 2™ — торговая марка Axlebolt</span>
+            <span>© 2026 GamePortal</span>
+            <span>Все права защищены</span>
           </div>
-          <div className="mt-4 text-[10px] leading-relaxed" style={{ color: INK, opacity: 0.5 }}>
-            Сайт носит исключительно информационный характер. Мы не осуществляем продажу товаров или услуг и не собираем персональные данные, кроме стандартной веб-аналитики. Все товарные знаки принадлежат их законным владельцам.
-          </div>
+          
+          <p className="mt-3 text-[10px]" style={{ color: CLR_MUTED }}>
+            Ресурс носит информационный характер. Продажа товаров и услуг не осуществляется. Персональные данные не собираются.
+          </p>
         </div>
       </footer>
 
-      {/* Cookie consent banner — Yandex Direct compliance */}
-      {cookieConsent === null && (
+      {/* Баннер cookies */}
+      {showCookieBanner && (
         <div
-          role="dialog"
-          aria-label="Согласие на использование cookies"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md rounded-xl shadow-lg p-4 z-50"
-          style={{ background: NAVY, color: CREAM, border: `2px solid ${YELLOW}` }}
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm rounded-xl shadow-xl p-4 z-50"
+          style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }}
         >
-          <p className="text-sm leading-relaxed mb-3">
-            Мы используем cookies для работы сайта и ана��иза трафика. Продолжая использовать сайт,
-            вы соглашаетесь с нашей{' '}
-            <Link href="/privacy" className="font-bold hover:underline" style={{ color: YELLOW }}>
-              политикой конфиденциальности
+          <p className="text-sm mb-3" style={{ color: CLR_MUTED }}>
+            Сайт использует cookies для корректной работы.{' '}
+            <Link href="/privacy" className="underline" style={{ color: CLR_ACCENT }}>
+              Подробнее
             </Link>
-            .
           </p>
           <button
-            onClick={acceptCookies}
-            className="w-full px-4 py-2 rounded-lg text-sm font-bold transition-opacity hover:opacity-90"
-            style={{ background: YELLOW, color: NAVY }}
+            onClick={handleCookieAccept}
+            className="w-full py-2 rounded-lg text-sm font-medium"
+            style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
           >
             Принять
           </button>
         </div>
       )}
-
-      {/* Local marquee keyframes — scoped to this landing */}
-      <style jsx>{`
-        @keyframes marquee {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   )
 }

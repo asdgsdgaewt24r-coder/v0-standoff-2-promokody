@@ -141,10 +141,10 @@ export default function HrcEditor() {
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Gamepad2 className="w-5 h-5 text-[#ff6b35]" />
-            HRC — Standoff 2
+            GamePortal
           </h2>
           <p className="text-sm text-[#8892a0] mt-1">
-            Тексты и ссылки лендинга Hard Rank Club. Видно на /hrc и при active_landing = hrc.
+            Настройки информационного лендинга. Отображается на /hrc и при active_landing = hrc.
           </p>
         </div>
         <div className="flex items-center gap-2">
