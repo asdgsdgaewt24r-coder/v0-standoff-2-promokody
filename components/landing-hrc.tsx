@@ -199,7 +199,7 @@ export default function LandingHrc() {
                 Hard Rank Club
               </div>
               <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: INK, opacity: 0.6 }}>
-                Standoff 2 · Est. 2024
+                Standoff 2 · Est. 2026
               </div>
             </div>
           </div>
