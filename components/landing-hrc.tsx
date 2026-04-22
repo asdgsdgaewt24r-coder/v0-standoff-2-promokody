@@ -129,11 +129,36 @@ export default function LandingHrc() {
     { value: s.stat_4_value, label: s.stat_4_label },
   ]
 
+  const [agreed, setAgreed] = useState(false)
+  const [cookieConsent, setCookieConsent] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('cookie_consent')
+      setCookieConsent(stored === 'yes' ? true : stored === 'no' ? false : null)
+    } catch {
+      setCookieConsent(null)
+    }
+  }, [])
+
+  const acceptCookies = () => {
+    try { localStorage.setItem('cookie_consent', 'yes') } catch {}
+    setCookieConsent(true)
+  }
+
   return (
     <div
       className="min-h-screen font-sans"
       style={{ background: CREAM, color: NAVY }}
     >
+      {/* Top info bar — Yandex Direct compliance: clear site purpose */}
+      <div
+        className="text-xs text-center py-2 font-medium tracking-wide border-b"
+        style={{ background: NAVY, borderColor: NAVY, color: CREAM }}
+      >
+        Независимый игровой портал Standoff 2 — информационный контент в открытом доступе · 12+
+      </div>
+
       {/* Marquee tape — editorial touch, repeating wordmark */}
       <div
         className="border-y overflow-hidden"
@@ -248,19 +273,47 @@ export default function LandingHrc() {
             {s.subtitle}
           </p>
 
+          {/* Agreement checkbox — Yandex Direct compliance */}
+          <label className="mt-10 flex items-start gap-3 cursor-pointer max-w-xl">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="w-5 h-5 mt-0.5 flex-shrink-0 accent-[#2563eb]"
+            />
+            <span className="text-sm leading-relaxed" style={{ color: INK }}>
+              Согласен с{' '}
+              <Link href="/privacy" className="font-bold hover:underline" style={{ color: COBALT }}>
+                политикой конфиденциальности
+              </Link>{' '}
+              и{' '}
+              <Link href="/terms" className="font-bold hover:underline" style={{ color: COBALT }}>
+                условиями использования
+              </Link>
+            </span>
+          </label>
+
           {/* CTA cluster — yellow block with offset navy shadow */}
-          <div className="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div className="mt-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <a
-              href={s.cta_url}
+              href={agreed ? s.cta_url : '#'}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackClick()}
-              className="group inline-flex items-center gap-3 px-7 py-4 font-black uppercase text-base sm:text-lg tracking-wide transition-transform active:translate-x-1 active:translate-y-1"
+              onClick={(e) => {
+                if (!agreed) {
+                  e.preventDefault()
+                  alert('Пожалуйста, примите условия использования')
+                } else {
+                  trackClick()
+                }
+              }}
+              className="group inline-flex items-center gap-3 px-7 py-4 font-black uppercase text-base sm:text-lg tracking-wide transition-all"
               style={{
-                background: YELLOW,
-                color: NAVY,
-                border: `2px solid ${NAVY}`,
-                boxShadow: `6px 6px 0 0 ${NAVY}`,
+                background: agreed ? YELLOW : '#e5e5e5',
+                color: agreed ? NAVY : '#999',
+                border: `2px solid ${agreed ? NAVY : '#ccc'}`,
+                boxShadow: agreed ? `6px 6px 0 0 ${NAVY}` : 'none',
+                cursor: agreed ? 'pointer' : 'not-allowed',
               }}
             >
               {s.cta_text}
@@ -463,7 +516,7 @@ export default function LandingHrc() {
                 <span className="font-black text-sm uppercase tracking-tight">Hard Rank Club</span>
               </div>
               <p className="text-xs leading-relaxed" style={{ color: INK, opacity: 0.7 }}>
-                Сообщество игроков Standoff 2. Не является официальным ресурсом Axlebolt.
+                Информационный портал для игроков Standoff 2. Не является официальным ресурсом Axlebolt. Возрастное ограничение: 12+.
               </p>
             </div>
 
@@ -508,8 +561,37 @@ export default function LandingHrc() {
             <span>© 2026 HRC — Hard Rank Club</span>
             <span>Standoff 2™ — торговая марка Axlebolt</span>
           </div>
+          <div className="mt-4 text-[10px] leading-relaxed" style={{ color: INK, opacity: 0.5 }}>
+            Сайт носит исключительно информационный характер. Мы не осуществляем продажу товаров или услуг и не собираем персональные данные, кроме стандартной веб-аналитики. Все товарные знаки принадлежат их законным владельцам.
+          </div>
         </div>
       </footer>
+
+      {/* Cookie consent banner — Yandex Direct compliance */}
+      {cookieConsent === null && (
+        <div
+          role="dialog"
+          aria-label="Согласие на использование cookies"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md rounded-xl shadow-lg p-4 z-50"
+          style={{ background: NAVY, color: CREAM, border: `2px solid ${YELLOW}` }}
+        >
+          <p className="text-sm leading-relaxed mb-3">
+            Мы используем cookies для работы сайта и анализа трафика. Продолжая использовать сайт,
+            вы соглашаетесь с нашей{' '}
+            <Link href="/privacy" className="font-bold hover:underline" style={{ color: YELLOW }}>
+              политикой конфиденциальности
+            </Link>
+            .
+          </p>
+          <button
+            onClick={acceptCookies}
+            className="w-full px-4 py-2 rounded-lg text-sm font-bold transition-opacity hover:opacity-90"
+            style={{ background: YELLOW, color: NAVY }}
+          >
+            Принять
+          </button>
+        </div>
+      )}
 
       {/* Local marquee keyframes — scoped to this landing */}
       <style jsx>{`
