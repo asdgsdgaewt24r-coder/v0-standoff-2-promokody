@@ -61,12 +61,6 @@ export default function LandingSwitcher({
 }) {
   const [landing, setLanding] = useState<ActiveLanding>(initialLanding)
 
-  // If SSR and the first client render disagree (tab restored from bfcache
-  // while the admin flipped the setting), honour the latest SSR value.
-  useEffect(() => {
-    setLanding(initialLanding)
-  }, [initialLanding])
-
   useEffect(() => {
     let cancelled = false
     let es: EventSource | null = null
@@ -79,7 +73,13 @@ export default function LandingSwitcher({
     const applyLanding = (next: unknown) => {
       if (cancelled) return
       if (typeof next !== 'string') return
-      setLanding((prev) => (prev === next ? prev : (next as ActiveLanding)))
+      // Only update state if the value actually changed — avoids a
+      // spurious re-render (and visible flicker) when the poll/SSE
+      // returns the same landing that SSR already rendered.
+      setLanding((prev) => {
+        if (prev === (next as ActiveLanding)) return prev
+        return next as ActiveLanding
+      })
     }
 
     const pollOnce = async () => {
@@ -136,9 +136,13 @@ export default function LandingSwitcher({
       startFallbackPolling()
     }
 
-    // Always start the poll immediately; SSE will stop it once the
-    // first frame confirms the stream is live. This guarantees that a
-    // visitor is never stuck on a stale landing even if SSE is blocked.
+    // Start the fallback poll but do NOT fire an immediate pollOnce()
+    // on mount — SSR already delivered the correct landing via
+    // initialLanding. An instant poll on mount is the root cause of the
+    // ~100 ms flicker: it triggers a setLanding() re-render even when
+    // the value hasn't changed. The interval fires after the first
+    // FALLBACK_POLL_INTERVAL_MS window, which is plenty of time for SSE
+    // to prove itself alive and cancel the poll entirely.
     startFallbackPolling()
 
     return () => {
