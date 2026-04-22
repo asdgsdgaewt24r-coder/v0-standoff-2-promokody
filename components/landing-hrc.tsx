@@ -156,7 +156,7 @@ export default function LandingHrc() {
         className="text-xs text-center py-2 font-medium tracking-wide border-b"
         style={{ background: NAVY, borderColor: NAVY, color: CREAM }}
       >
-        Независимый игровой портал Standoff 2 — информационный контент в открытом доступе · 12+
+        Независимый игровой портал Standoff 2 — информационный контент в открытом доступе · 0+
       </div>
 
       {/* Marquee tape — editorial touch, repeating wordmark */}
@@ -516,7 +516,7 @@ export default function LandingHrc() {
                 <span className="font-black text-sm uppercase tracking-tight">Hard Rank Club</span>
               </div>
               <p className="text-xs leading-relaxed" style={{ color: INK, opacity: 0.7 }}>
-                Информационный портал для игроков Standoff 2. Не является официальным ресурсом Axlebolt. Возрастное ограничение: 12+.
+                Информационный портал для игроков Standoff 2. Не является официальным ресурсом Axlebolt. Возрастное ограничение: 0+.
               </p>
             </div>
 
