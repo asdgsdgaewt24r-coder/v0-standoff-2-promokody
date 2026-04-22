@@ -10,6 +10,7 @@ import LandingKnifeDirect from '@/components/landing-knife-direct'
 import LandingPromocodes from '@/components/landing-promocodes'
 import LandingTopApps from '@/components/landing-topapps'
 import LandingOnewin from '@/components/landing-onewin'
+import LandingHrc from '@/components/landing-hrc'
 
 // Instant landing switch.
 //
@@ -45,6 +46,8 @@ function renderLanding(landing: ActiveLanding) {
       return <LandingTopApps />
     case 'onewin':
       return <LandingOnewin />
+    case 'hrc':
+      return <LandingHrc />
     case 'promo':
     default:
       return <LandingPromo />

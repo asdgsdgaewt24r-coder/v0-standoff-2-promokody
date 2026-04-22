@@ -161,6 +161,7 @@ export default function AnalyticsDashboard() {
       promocodes: init(),
       gamelend1: init(),
       onewin: init(),
+      hrc: init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -187,6 +188,7 @@ export default function AnalyticsDashboard() {
     promocodes: 'Промокоды (ЯД)',
     gamelend1: 'Топ-100 приложений (ЯД)',
     onewin: '1WIN (бело-синий)',
+    hrc: 'HRC (Standoff 2)',
   }
 
   // Daily stats for chart

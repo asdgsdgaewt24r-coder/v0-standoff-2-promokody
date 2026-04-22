@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Tag, Smartphone } from 'lucide-react'
+import { LogOut, Send, BarChart3, Settings, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Tag, Smartphone, Gamepad2 } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -14,8 +14,9 @@ import SecurityToggles from '@/components/admin/security-toggles'
 import ProtectionLogViewer from '@/components/admin/protection-log-viewer'
 import PromocodesEditor from '@/components/admin/promocodes-editor'
 import TopAppsEditor from '@/components/admin/top-apps-editor'
+import HrcEditor from '@/components/admin/hrc-editor'
 
-type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links' | 'promocodes' | 'topapps'
+type Tab = 'analytics' | 'notifications' | 'settings' | 'subscriptions' | 'landings' | 'security' | 'tasks' | 'reviews' | 'completion' | 'links' | 'promocodes' | 'topapps' | 'hrc'
 
 interface Analytics {
   event_type: string
@@ -67,6 +68,7 @@ export default function AdminPage() {
     | 'promocodes'
     | 'gamelend1'
     | 'onewin'
+    | 'hrc'
   >('promo')
   const [pushPromptOnCta, setPushPromptOnCta] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -360,6 +362,7 @@ export default function AdminPage() {
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'promocodes' as Tab, label: 'Промокоды', icon: Tag },
             { id: 'topapps' as Tab, label: 'Топ приложений', icon: Smartphone },
+            { id: 'hrc' as Tab, label: 'HRC (Standoff 2)', icon: Gamepad2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Layout },
@@ -397,6 +400,10 @@ export default function AdminPage() {
         {/* Top-apps Tab — CRUD for the editorial "Top-10 mobile apps"
             landing (active_landing === 'gamelend1' or /gamelend1 direct). */}
         {activeTab === 'topapps' && <TopAppsEditor />}
+
+        {/* HRC Tab — editable copy for the HRC (Standoff 2) landing.
+            Renders on /hrc and when active_landing === 'hrc'. */}
+        {activeTab === 'hrc' && <HrcEditor />}
 
         {/* Completion Screen Tab */}
         {activeTab === 'completion' && <CompletionScreenEditor />}
@@ -620,6 +627,33 @@ export default function AdminPage() {
                     <div className="font-bold">Промокоды (Яндекс.Директ)</div>
                     <div className="text-sm text-[#8892a0]">
                       Каталог промокодов по категориям · правовая информация · /
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* HRC landing — editorial/brutalist Standoff 2 community page.
+                  Editable copy from the dedicated "HRC" admin tab. */}
+              <div
+                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
+                onClick={() => setActiveLanding('hrc')}
+                style={{
+                  borderColor: activeLanding === 'hrc' ? '#ff6b35' : '#2a3f5f',
+                  backgroundColor: activeLanding === 'hrc' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-5 h-5 rounded border-2"
+                    style={{
+                      borderColor: activeLanding === 'hrc' ? '#ff6b35' : '#2a3f5f',
+                      backgroundColor: activeLanding === 'hrc' ? '#ff6b35' : 'transparent',
+                    }}
+                  />
+                  <div>
+                    <div className="font-bold">HRC (Standoff 2 — editorial)</div>
+                    <div className="text-sm text-[#8892a0]">
+                      Светлый brutalist-постер · редактируется во вкладке «HRC» · /hrc
                     </div>
                   </div>
                 </div>

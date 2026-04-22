@@ -27,6 +27,7 @@ export type ActiveLanding =
   | 'promocodes'
   | 'gamelend1'
   | 'onewin'
+  | 'hrc'
 
 export interface SecurityToggles {
   protection_master_enabled: boolean
@@ -75,6 +76,7 @@ const VALID_LANDINGS: readonly ActiveLanding[] = [
   'promocodes',
   'gamelend1',
   'onewin',
+  'hrc',
 ]
 // Compile-time guard: if you extend ActiveLanding but forget VALID_LANDINGS
 // (or vice-versa), this assignment errors out. Keeps the two lists in sync.

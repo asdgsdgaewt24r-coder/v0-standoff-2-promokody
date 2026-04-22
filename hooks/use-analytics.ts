@@ -16,6 +16,7 @@ type LandingType =
   | 'promocodes'
   | 'gamelend1'
   | 'onewin'
+  | 'hrc'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'
