@@ -63,7 +63,6 @@ export default function AdminPage() {
     | 'promo'
     | 'knife'
     | 'knife2'
-    | 'landl'
     | 'knife111'
     | 'promocodes'
     | 'gamelend1'
@@ -509,25 +508,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div
-                className="p-4 border-2 rounded-lg cursor-pointer transition-all"
-                onClick={() => setActiveLanding('landl')}
-                style={{
-                  borderColor: activeLanding === 'landl' ? '#ff6b35' : '#2a3f5f',
-                  backgroundColor: activeLanding === 'landl' ? 'rgba(255, 107, 53, 0.1)' : '#0f3460'
-                }}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-5 h-5 rounded border-2" style={{
-                    borderColor: activeLanding === 'landl' ? '#ff6b35' : '#2a3f5f',
-                    backgroundColor: activeLanding === 'landl' ? '#ff6b35' : 'transparent'
-                  }} />
-                  <div>
-                    <div className="font-bold">Landl</div>
-                    <div className="text-sm text-[#8892a0]">Тёмный лендинг Standoff 2 Hub</div>
-                  </div>
-                </div>
-              </div>
+
 
               <div
                 className="p-4 border-2 rounded-lg cursor-pointer transition-all"

@@ -115,7 +115,7 @@ export default function LinkShortener() {
             { label: 'Промо', path: '/promo' },
             { label: 'Нож', path: '/knife' },
             { label: 'Нож 2', path: '/knife2' },
-            { label: 'Landl', path: '/landl' },
+            { label: 'HRC', path: '/hrc' },
           ].map(({ label: l, path }) => (
             <button
               key={path}

@@ -11,7 +11,6 @@ type LandingType =
   | 'promo'
   | 'knife'
   | 'knife2'
-  | 'landl'
   | 'knife111'
   | 'promocodes'
   | 'gamelend1'

@@ -22,7 +22,6 @@ export type ActiveLanding =
   | 'promo'
   | 'knife'
   | 'knife2'
-  | 'landl'
   | 'knife111'
   | 'promocodes'
   | 'gamelend1'
@@ -71,7 +70,6 @@ const VALID_LANDINGS: readonly ActiveLanding[] = [
   'promo',
   'knife',
   'knife2',
-  'landl',
   'knife111',
   'promocodes',
   'gamelend1',

@@ -122,9 +122,8 @@ export default function DatacenterProtection() {
       <div>
         <h2 className="text-xl font-bold">Защита от ботов (Datacenter protection)</h2>
         <p className="text-sm text-[#8892a0] mt-1">
-          Боты из облачных хостингов (Yandex Cloud, AWS, Hetzner и др.) перенаправляются
-          на лендинг <span className="text-[#ff6b35] font-semibold">landl</span> — это
-          снижает нагрузку на сервер и скрывает настоящие лендинги от конкурентов.
+          Боты из облачных хостингов (Yandex Cloud, AWS, Hetzner и др.) получают заглушку —
+          это снижает нагрузку на сервер и скрывает настоящие лендинги от конкурентов.
           Обычные пользователи не затрагиваются (их интернет — Ростелеком, МТС, Билайн
           и т.п., а не датацентры).
         </p>

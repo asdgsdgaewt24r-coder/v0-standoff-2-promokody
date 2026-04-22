@@ -5,7 +5,6 @@ import type { ActiveLanding } from '@/lib/security-toggles'
 import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
-import LandingLandl from '@/components/landing-landl'
 import LandingKnifeDirect from '@/components/landing-knife-direct'
 import LandingPromocodes from '@/components/landing-promocodes'
 import LandingTopApps from '@/components/landing-topapps'
@@ -36,8 +35,6 @@ function renderLanding(landing: ActiveLanding) {
       return <LandingKnife />
     case 'knife2':
       return <LandingKnife2 />
-    case 'landl':
-      return <LandingLandl />
     case 'knife111':
       return <LandingKnifeDirect />
     case 'promocodes':
