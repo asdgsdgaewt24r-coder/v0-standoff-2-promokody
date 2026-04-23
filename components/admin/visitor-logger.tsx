@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, Filter, RefreshCw, Search, Trash2, Ban, Tag, FileText, Copy, Check, AlertTriangle, X } from 'lucide-react'
+// Pure functions — safe to import into a client bundle. Used as a
+// fallback when the server row has traffic_source=NULL (rows inserted
+// before the latest deploy or before migration 201 ran).
+import { classifyTrafficSource, extractHost } from '@/lib/traffic-source'
 
 interface LogRow {
   id: string
@@ -644,17 +648,40 @@ export default function VisitorLogger() {
                   <div className="text-[#8892a0]">{[r.browser, r.os].filter(Boolean).join(' · ')}</div>
                 </td>
                 <td className="px-3 py-2 text-xs">
-                  <div
-                    className="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide"
-                    style={trafficSourceStyle(r.traffic_source)}
-                  >
-                    {trafficSourceShort(r.traffic_source)}
-                  </div>
-                  {r.referrer_host && (
-                    <div className="text-[10px] text-[#8892a0] mt-0.5 truncate max-w-[12rem]" title={r.original_referrer || r.referrer_host}>
-                      {r.referrer_host}
-                    </div>
-                  )}
+                  {(() => {
+                    // If the server didn't populate these (old rows /
+                    // stale build) derive them locally so the UI still
+                    // reflects reality.
+                    const src = r.traffic_source || classifyTrafficSource({
+                      referrer: r.original_referrer ?? r.referrer,
+                      utm_source: r.original_utm_source ?? r.utm_source,
+                      utm_medium: r.original_utm_medium ?? r.utm_medium,
+                      yclid: r.original_yclid ?? r.yclid,
+                      gclid: r.original_gclid ?? r.gclid,
+                    })
+                    const host =
+                      r.referrer_host ||
+                      extractHost(r.original_referrer ?? r.referrer) ||
+                      null
+                    return (
+                      <>
+                        <div
+                          className="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide"
+                          style={trafficSourceStyle(src)}
+                        >
+                          {trafficSourceShort(src)}
+                        </div>
+                        {host && (
+                          <div
+                            className="text-[10px] text-[#8892a0] mt-0.5 truncate max-w-[12rem]"
+                            title={r.original_referrer || host}
+                          >
+                            {host}
+                          </div>
+                        )}
+                      </>
+                    )
+                  })()}
                 </td>
                 <td className="px-3 py-2 text-xs text-[#8892a0]">
                   {r.utm_source ? (
