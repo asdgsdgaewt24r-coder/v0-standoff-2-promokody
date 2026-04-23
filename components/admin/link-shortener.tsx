@@ -112,7 +112,6 @@ export default function LinkShortener() {
         <div className="flex flex-wrap gap-2">
           <span className="text-xs text-[#8892a0] self-center">Быстро:</span>
           {[
-            { label: 'Промо', path: '/promo' },
             { label: 'Нож', path: '/knife' },
             { label: 'Нож 2', path: '/knife2' },
             { label: 'HRC', path: '/hrc' },

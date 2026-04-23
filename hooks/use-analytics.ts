@@ -4,18 +4,10 @@ import { useEffect, useRef, useCallback } from 'react'
 
 // All landing identifiers tracked by analytics. MUST stay in sync with
 // the ActiveLanding union in lib/security-toggles.ts, the CHECK constraint
-// in migration 022, and the label map in analytics-dashboard.tsx. When
-// you add a new landing, add it here OR no visits/clicks will ever be
-// recorded for that page.
-type LandingType =
-  | 'promo'
-  | 'knife'
-  | 'knife2'
-  | 'knife111'
-  | 'promocodes'
-  | 'gamelend1'
-  | 'onewin'
-  | 'hrc'
+// on site_settings.active_landing, and the label map in
+// analytics-dashboard.tsx. Adding a new landing here without the other
+// two is a silent data loss.
+type LandingType = 'knife' | 'knife2' | 'hrc'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'

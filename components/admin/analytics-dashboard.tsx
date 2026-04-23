@@ -153,13 +153,8 @@ export default function AnalyticsDashboard() {
   const landingStats = useMemo(() => {
     const init = () => ({ visits: 0, clicks: 0 })
     const stats: Record<string, { visits: number; clicks: number }> = {
-      promo: init(),
       knife: init(),
       knife2: init(),
-      knife111: init(),
-      promocodes: init(),
-      gamelend1: init(),
-      onewin: init(),
       hrc: init(),
     }
     data.forEach(d => {
@@ -179,13 +174,8 @@ export default function AnalyticsDashboard() {
 
   // Labels for landing cards
   const landingLabels: Record<string, string> = {
-    promo: 'Promo (белый)',
-    knife: 'Knife (темный)',
-    knife2: 'Knife 2',
-    knife111: 'Премиум нож (промокод)',
-    promocodes: 'Промокоды (ЯД)',
-    gamelend1: 'Топ-100 приложений (ЯД)',
-    onewin: '1WIN (бело-синий)',
+    knife: 'Премиум нож',
+    knife2: 'Премиум нож 2 (клон)',
     hrc: 'HRC (Standoff 2)',
   }
 

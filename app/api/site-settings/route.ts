@@ -2,16 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
-import { invalidateSecurityToggles, type ActiveLanding } from '@/lib/security-toggles'
-import { invalidateDatacenterCache } from '@/lib/datacenter-cache'
+import { type ActiveLanding } from '@/lib/security-toggles'
 import { emitLandingChange } from '@/lib/landing-events'
 
-// Fields that public callers (GET without admin session) are allowed to see.
-// Everything else — including all security toggles — is admin-only so that
-// an attacker can't probe which protections are active before an attack.
+// Fields that are safe to return to anonymous callers (SSR, public pages).
+// Everything else is admin-only.
 const PUBLIC_FIELDS = new Set([
   'redirect_url',
-  'reg_redirect_url',
   'active_landing',
   'push_prompt_on_cta',
 ])
@@ -22,7 +19,6 @@ export async function GET(request: NextRequest) {
     const row = rows[0] || {}
     const admin = await requireAdmin(request)
     if (admin) return NextResponse.json(row)
-    // Anonymous — strip everything except a small public whitelist.
     const filtered: Record<string, unknown> = {}
     for (const k of Object.keys(row)) {
       if (PUBLIC_FIELDS.has(k)) filtered[k] = row[k]
@@ -33,36 +29,13 @@ export async function GET(request: NextRequest) {
   }
 }
 
-const ALLOWED_SETTINGS = new Set([
-  'redirect_url',
-  'reg_redirect_url',
-  'active_landing',
-  'push_prompt_on_cta',
-  'protection_master_enabled',
-  'ad_bot_blocking_enabled',
-  'ip_blacklist_enabled',
-  'datacenter_protection_enabled',
-  'desktop_blocking_enabled',
-])
-
-// Every key in this set is held inside the security-toggles in-memory cache
-// (see lib/security-toggles.ts). Any mutation to them must invalidate the
-// cache, otherwise the home page keeps serving the stale value for up to
-// 30s (TTL). `active_landing` is here because it's cached alongside the
-// toggles for zero-DB hot-path reads.
-const TOGGLE_KEYS = new Set([
-  'protection_master_enabled',
-  'ad_bot_blocking_enabled',
-  'ip_blacklist_enabled',
-  'datacenter_protection_enabled',
-  'desktop_blocking_enabled',
-  'active_landing',
-])
+// Only fields the admin can mutate via the panel.
+// Removed on 2026-04-23: protection_master_enabled, ad_bot_blocking_enabled,
+// ip_blacklist_enabled, datacenter_protection_enabled, desktop_blocking_enabled,
+// reg_redirect_url — all protection/onewin stack gone.
+const ALLOWED_SETTINGS = new Set(['redirect_url', 'active_landing', 'push_prompt_on_cta'])
 
 export async function PATCH(request: NextRequest) {
-  // ADMIN ONLY — without this check any anonymous visitor could disable the
-  // master kill-switch or change active_landing / redirect_url with a single
-  // curl call. Every mutation goes through requireAdmin().
   const admin = await requireAdmin(request)
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -73,15 +46,11 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'No valid fields' }, { status: 400 })
     }
 
-    // Resilience: if a column is referenced in ALLOWED_SETTINGS but hasn't
-    // been created yet (e.g. admin hasn't run the latest migration),
-    // silently drop it from the UPDATE so the rest of the save succeeds.
-    // Without this, one missing column kills the entire save with a
-    // confusing "column does not exist" error and the admin can't save
-    // anything at all.
+    // Drop any referenced column that doesn't exist yet — lets a partially
+    // migrated DB still save the columns that DO exist rather than failing
+    // the entire UPDATE on one missing column.
     const { rows: cols } = await pool.query<{ column_name: string }>(
-      `SELECT column_name FROM information_schema.columns
-       WHERE table_name = 'site_settings'`
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'site_settings'`
     )
     const existingCols = new Set(cols.map((c) => c.column_name))
     const missing = keys.filter((k) => !existingCols.has(k))
@@ -104,14 +73,10 @@ export async function PATCH(request: NextRequest) {
     try {
       await pool.query(`UPDATE site_settings SET ${fields} WHERE id = 1`, values)
     } catch (err) {
-      // Surface the real Postgres error so the admin can actually debug.
-      // Routed through requireAdmin so not a PII/info-leak risk.
       const e = err as { code?: string; message?: string; detail?: string }
       let hint = ''
       if (e.code === '23514') {
-        hint =
-          ' · CHECK constraint violation. Скорее всего не запущена миграция ' +
-          '022_active_landing_all_values.sql (новые лендинги не в whitelist).'
+        hint = ' · CHECK constraint violation. active_landing должно быть одним из: knife, knife2, hrc.'
       } else if (e.code === '42703') {
         hint = ' · Колонка не существует. Запусти последние миграции.'
       }
@@ -124,24 +89,12 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    // Invalidate in-process caches so new toggle values take effect immediately.
-    if (keys.some((k) => TOGGLE_KEYS.has(k))) {
-      invalidateSecurityToggles()
-      invalidateDatacenterCache()
-    }
-
     // Push the new landing to every connected SSE client so every open
-    // visitor tab re-renders instantly — no 30s poll wait. Only emit
-    // after the UPDATE succeeded AND the value actually changed.
+    // visitor tab re-renders instantly — no 60s poll wait.
     if (keys.includes('active_landing') && typeof body.active_landing === 'string') {
       emitLandingChange(body.active_landing as ActiveLanding)
-      // Tell Next.js to purge the cached RSC payload for the homepage in
-      // EVERY worker (cluster mode) and every visitor's Router Cache.
-      // Without this, a fresh visit to `/` right after a landing swap
-      // can still get served a stale RSC payload from Next.js' data
-      // cache, causing the ~100 ms "flash of previous landing". Works
-      // correctly under PM2 cluster mode because Next.js uses filesystem
-      // cache markers that every worker sees.
+      // Also purge Next.js RSC cache for the homepage in every PM2 worker
+      // so a fresh hit doesn't serve the previous landing's HTML.
       try {
         revalidatePath('/', 'page')
       } catch (err) {

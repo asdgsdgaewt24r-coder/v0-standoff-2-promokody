@@ -2,13 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import type { ActiveLanding } from '@/lib/security-toggles'
-import LandingPromo from '@/components/landing-promo'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
-import LandingKnifeDirect from '@/components/landing-knife-direct'
-import LandingPromocodes from '@/components/landing-promocodes'
-import LandingTopApps from '@/components/landing-topapps'
-import LandingOnewin from '@/components/landing-onewin'
 import LandingHrc from '@/components/landing-hrc'
 
 // Instant landing switch.
@@ -35,19 +30,9 @@ function renderLanding(landing: ActiveLanding) {
       return <LandingKnife />
     case 'knife2':
       return <LandingKnife2 />
-    case 'knife111':
-      return <LandingKnifeDirect />
-    case 'promocodes':
-      return <LandingPromocodes />
-    case 'gamelend1':
-      return <LandingTopApps />
-    case 'onewin':
-      return <LandingOnewin />
     case 'hrc':
-      return <LandingHrc />
-    case 'promo':
     default:
-      return <LandingPromo />
+      return <LandingHrc />
   }
 }
 
@@ -62,17 +47,11 @@ export default function LandingSwitcher({
     let cancelled = false
     let es: EventSource | null = null
     let fallbackTimer: number | null = null
-    // Flag flips to true once the SSE connection is proven alive
-    // (first message arrived). Until then we keep the poll fallback
-    // running so a broken proxy can't silently strip updates.
     let sseAlive = false
 
     const applyLanding = (next: unknown) => {
       if (cancelled) return
       if (typeof next !== 'string') return
-      // Only update state if the value actually changed — avoids a
-      // spurious re-render (and visible flicker) when the poll/SSE
-      // returns the same landing that SSR already rendered.
       setLanding((prev) => (prev === (next as ActiveLanding) ? prev : (next as ActiveLanding)))
     }
 
@@ -83,7 +62,7 @@ export default function LandingSwitcher({
         const data = (await res.json()) as { active_landing?: string }
         applyLanding(data.active_landing)
       } catch {
-        // Network blip — next tick will retry.
+        // Network blip — next tick retries.
       }
     }
 
@@ -98,8 +77,6 @@ export default function LandingSwitcher({
       fallbackTimer = null
     }
 
-    // Some browsers (old Edge, a few Russian carrier proxies) strip
-    // text/event-stream. Feature-check before opening.
     const hasEventSource = typeof window !== 'undefined' && 'EventSource' in window
 
     if (hasEventSource) {
@@ -111,16 +88,13 @@ export default function LandingSwitcher({
               active_landing?: string
             }
             sseAlive = true
-            // SSE proved to work — stop the poll to save requests.
             stopFallbackPolling()
             applyLanding(payload.active_landing)
           } catch {
-            // Malformed frame — ignore and wait for the next one.
+            // Malformed frame — wait for next.
           }
         })
         es.onerror = () => {
-          // EventSource auto-reconnects; we just make sure the poll
-          // is running in case this isn't a transient blip.
           if (!sseAlive) startFallbackPolling()
         }
       } catch {
@@ -130,13 +104,6 @@ export default function LandingSwitcher({
       startFallbackPolling()
     }
 
-    // Start the fallback poll but do NOT fire an immediate pollOnce()
-    // on mount — SSR already delivered the correct landing via
-    // initialLanding. An instant poll on mount is the root cause of the
-    // ~100 ms flicker: it triggers a setLanding() re-render even when
-    // the value hasn't changed. The interval fires after the first
-    // FALLBACK_POLL_INTERVAL_MS window, which is plenty of time for SSE
-    // to prove itself alive and cancel the poll entirely.
     startFallbackPolling()
 
     return () => {
