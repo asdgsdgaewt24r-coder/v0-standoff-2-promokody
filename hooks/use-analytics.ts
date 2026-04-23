@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useCallback } from 'react'
 
-// All landing identifiers tracked by analytics. MUST stay in sync with
-// the ActiveLanding union in lib/security-toggles.ts, the CHECK constraint
-// on site_settings.active_landing, and the label map in
-// analytics-dashboard.tsx. Adding a new landing here without the other
-// two is a silent data loss.
-type LandingType = 'knife' | 'knife2' | 'hrc'
+// All page identifiers tracked by analytics. The three landings MUST
+// stay in sync with the ActiveLanding union in lib/security-toggles.ts,
+// the CHECK constraint on site_settings.active_landing, and the label
+// map in analytics-dashboard.tsx. 'sub' is the task-flow page —
+// technically not a landing but we still want its visit/click funnel
+// in the dashboard.
+type LandingType = 'knife' | 'knife2' | 'hrc' | 'sub'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'
@@ -53,6 +54,7 @@ function getUTMParams(): Record<string, string | null> {
 
 export function useAnalytics(landingType: LandingType) {
   const tracked = useRef(false)
+  const lastClickAt = useRef(0)
 
   const trackEvent = useCallback((data: AnalyticsData) => {
     try {
@@ -94,16 +96,33 @@ export function useAnalytics(landingType: LandingType) {
     }
   }, [landingType])
 
-  // Track page visit on mount
+  // Track page visit on mount, but only once per session per landing
+  // type. Previously, when landing-switcher.tsx remounted a different
+  // landing component after the admin flipped active_landing mid-session,
+  // useAnalytics re-fired a `visit` event for the new landing — a single
+  // human got counted twice in funnel numbers. We key on the landing
+  // type so legitimately navigating between /sub and a landing still
+  // records one visit per page type.
   useEffect(() => {
-    if (!tracked.current) {
-      tracked.current = true
-      trackEvent({ event_type: 'visit', landing_type: landingType })
+    if (tracked.current) return
+    tracked.current = true
+
+    if (typeof window !== 'undefined') {
+      const key = `analytics_visited_${landingType}`
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, '1')
     }
+
+    trackEvent({ event_type: 'visit', landing_type: landingType })
   }, [trackEvent, landingType])
 
-  // Return function to track clicks
+  // Return function to track clicks, throttled to 1 click per 800ms.
+  // Double-tap on mobile and fat-finger presses otherwise inflate CTR
+  // without any real user intent change.
   const trackClick = useCallback(() => {
+    const now = Date.now()
+    if (now - lastClickAt.current < 800) return
+    lastClickAt.current = now
     trackEvent({ event_type: 'click', landing_type: landingType })
   }, [trackEvent, landingType])
 

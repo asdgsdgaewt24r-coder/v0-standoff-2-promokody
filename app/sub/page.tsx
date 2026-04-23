@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
 import PushPromptBanner from '@/components/sub/push-prompt-banner'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 interface SubTask {
   id: string
@@ -161,10 +162,12 @@ function CompletionScreen({
   completionScreen,
   confettiRef,
   router,
+  trackClick,
 }: {
   completionScreen: CompletionScreenData | null
   confettiRef: React.RefObject<HTMLCanvasElement | null>
   router: ReturnType<typeof useRouter>
+  trackClick: () => void
 }) {
   const [reviews, setReviews] = useState<Review[]>([])
   const btnColor = completionScreen?.button_color ?? '#ff6b35'
@@ -223,6 +226,7 @@ function CompletionScreen({
         {/* CTA Button */}
         <button
           onClick={() => {
+            trackClick()
             const url = completionScreen?.button_url ?? '/go'
             if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
             else router.push(url)
@@ -279,6 +283,10 @@ function CompletionScreen({
 
 export default function SubPage() {
   const router = useRouter()
+  // Records the /sub page visit + one click per CTA press. Was missing
+  // entirely before — admin couldn't see the task-flow funnel and had
+  // no idea at which step (task 1/2/3 or final) users dropped off.
+  const { trackClick } = useAnalytics('sub')
   const [tasks, setTasks] = useState<SubTask[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [completed, setCompleted] = useState<Set<string>>(new Set())
@@ -429,6 +437,9 @@ export default function SubPage() {
       handlePushTask()
       return
     }
+    // Track the outbound CTA on each task. Throttled inside the hook so
+    // a double-tap doesn't inflate the count.
+    trackClick()
     const url = pickUrl(task.button_url)
     window.open(url, '_blank', 'noopener,noreferrer')
     if (task.is_verify_task) {
@@ -518,6 +529,7 @@ export default function SubPage() {
         completionScreen={completionScreen}
         confettiRef={confettiRef}
         router={router}
+        trackClick={trackClick}
       />
     )
   }

@@ -156,6 +156,7 @@ export default function AnalyticsDashboard() {
       knife: init(),
       knife2: init(),
       hrc: init(),
+      sub: init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -177,6 +178,7 @@ export default function AnalyticsDashboard() {
     knife: 'Премиум нож',
     knife2: 'Премиум нож 2 (клон)',
     hrc: 'HRC (Standoff 2)',
+    sub: 'Страница заданий /sub',
   }
 
   // Daily stats for chart
