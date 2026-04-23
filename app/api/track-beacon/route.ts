@@ -7,19 +7,17 @@ import pool from '@/lib/db'
 // browser before it completes.
 export async function POST(req: NextRequest) {
   try {
-    // sendBeacon with a Blob of type application/json works in every
-    // current browser — fall back to text() in case the body arrives
-    // with a different content-type (some engines rewrite it).
+    // sendBeacon with a Blob of type application/json — some engines
+    // rewrite the Content-Type to text/plain, which breaks req.json().
+    // We must read the raw text ONCE and then parse manually; calling
+    // req.text() after a failed req.json() throws "body already used"
+    // on most runtimes (Node 18+, edge).
     let body: Record<string, unknown> = {}
     try {
-      body = await req.json()
-    } catch {
       const raw = await req.text()
-      try {
-        body = raw ? JSON.parse(raw) : {}
-      } catch {
-        body = {}
-      }
+      if (raw) body = JSON.parse(raw)
+    } catch {
+      body = {}
     }
 
     if (!body.id) return NextResponse.json({ error: 'id required' }, { status: 400 })

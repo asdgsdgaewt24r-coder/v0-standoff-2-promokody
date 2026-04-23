@@ -14,31 +14,61 @@ function extractIp(req: NextRequest): { ip: string; chain: string } {
   return { ip: first, chain }
 }
 
-// Geolocate via a free endpoint. ip-api.com allows 45 requests/minute
-// without a key and returns country/region/city/isp/asn in one hop.
-// Wrapped with a hard timeout so a slow upstream never blocks the
-// track request for more than 600ms.
-async function lookupGeo(ip: string): Promise<{
+type GeoData = {
   country?: string
   region?: string
   city?: string
   isp?: string
   asn?: string
   isDatacenter?: boolean
-} | null> {
-  if (!ip || ip === 'unknown' || ip.startsWith('127.') || ip.startsWith('10.') || ip.startsWith('192.168.')) {
+}
+
+// In-process geo cache. ip-api.com rate-limits at 45 req/min on the
+// free tier; under click-fraud load (tens of visits per second) we
+// would blow past that and every /api/track would stall for 600 ms
+// waiting for a 429 response. Caching by IP for 24h collapses the
+// actual outbound calls to once per unique IP per day.
+const geoCache = new Map<string, { geo: GeoData | null; at: number }>()
+const GEO_TTL_MS = 24 * 60 * 60 * 1000
+const GEO_MAX_ENTRIES = 20_000
+
+async function lookupGeo(ip: string): Promise<GeoData | null> {
+  if (
+    !ip || ip === 'unknown' ||
+    ip.startsWith('127.') || ip.startsWith('10.') ||
+    ip.startsWith('192.168.') || ip.startsWith('::') || ip === 'localhost'
+  ) {
     return null
   }
+  const cached = geoCache.get(ip)
+  if (cached && Date.now() - cached.at < GEO_TTL_MS) return cached.geo
+
+  // Keep the cache bounded so a scripted attack cycling IPs can't
+  // exhaust memory. Drops the oldest chunk when the cap is hit.
+  if (geoCache.size >= GEO_MAX_ENTRIES) {
+    const cutoff = Math.floor(GEO_MAX_ENTRIES / 4)
+    let i = 0
+    for (const k of geoCache.keys()) {
+      geoCache.delete(k)
+      if (++i >= cutoff) break
+    }
+  }
+
   const ctl = new AbortController()
-  const t = setTimeout(() => ctl.abort(), 600)
+  const t = setTimeout(() => ctl.abort(), 500)
   try {
     const res = await fetch(
       `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=country,regionName,city,isp,as,hosting,proxy`,
       { signal: ctl.signal, cache: 'no-store' }
     )
-    if (!res.ok) return null
+    if (!res.ok) {
+      // Rate-limited or upstream failure — still cache a `null` for a
+      // short while so we don't hammer the service with repeat misses.
+      geoCache.set(ip, { geo: null, at: Date.now() - (GEO_TTL_MS - 60_000) })
+      return null
+    }
     const data = await res.json()
-    return {
+    const geo: GeoData = {
       country: data.country || undefined,
       region: data.regionName || undefined,
       city: data.city || undefined,
@@ -46,6 +76,8 @@ async function lookupGeo(ip: string): Promise<{
       asn: data.as || undefined,
       isDatacenter: Boolean(data.hosting || data.proxy),
     }
+    geoCache.set(ip, { geo, at: Date.now() })
+    return geo
   } catch {
     return null
   } finally {

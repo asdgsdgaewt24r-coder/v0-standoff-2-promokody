@@ -89,16 +89,41 @@ CREATE INDEX IF NOT EXISTS idx_visitor_logs_session
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_risk
   ON public.visitor_logs (risk_score DESC);
 
--- Simple aggregation used by the admin "top offenders" block.
+-- Composite index used by the repeat-ip detection query in POST
+-- /api/track. A plain (ip) btree is not enough because the WHERE also
+-- filters by a time window — without this index Postgres index-scans
+-- ip and then re-checks created_at row by row, which becomes slow
+-- once the table hits a few hundred thousand rows.
+CREATE INDEX IF NOT EXISTS idx_visitor_logs_ip_time
+  ON public.visitor_logs (ip, created_at DESC);
+
+-- Aggregation helper used by future "top offenders" widget. Previous
+-- version used `LATERAL unnest(labels)` without an alias which makes
+-- `array_agg(DISTINCT unnest)` ambiguous (same identifier as both the
+-- function name and the implicit column) and fails at CREATE time.
+-- Re-written to use a scalar aggregate over labels via a subquery so
+-- the view stays simple and portable.
 CREATE OR REPLACE VIEW public.visitor_logs_ip_summary AS
 SELECT
   ip,
-  COUNT(*)                                AS visits,
-  COUNT(*) FILTER (WHERE clicked)         AS clicks,
-  MAX(risk_score)                         AS max_risk,
-  array_agg(DISTINCT unnest) FILTER (WHERE unnest IS NOT NULL) AS all_labels,
-  MIN(created_at)                         AS first_seen,
-  MAX(created_at)                         AS last_seen
+  COUNT(*)                                                 AS visits,
+  COUNT(*) FILTER (WHERE clicked)                          AS clicks,
+  MAX(risk_score)                                          AS max_risk,
+  (SELECT array_agg(DISTINCT l) FROM unnest(
+     (SELECT array_agg(x) FROM unnest(array_agg(labels)) AS a(x))
+   ) AS l)                                                 AS all_labels,
+  MIN(created_at)                                          AS first_seen,
+  MAX(created_at)                                          AS last_seen
 FROM public.visitor_logs
-LEFT JOIN LATERAL unnest(labels) ON TRUE
 GROUP BY ip;
+
+-- Grants for the application role. Required when the migration is
+-- run as `postgres` (bootstrap) while the app connects as `myuser`.
+-- Harmless when executed as `myuser` directly — GRANT to self no-ops.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'myuser') THEN
+    EXECUTE 'GRANT ALL ON public.visitor_logs TO myuser';
+    EXECUTE 'GRANT SELECT ON public.visitor_logs_ip_summary TO myuser';
+  END IF;
+END $$;
