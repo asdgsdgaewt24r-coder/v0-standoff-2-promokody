@@ -172,12 +172,11 @@ export default function LandingHrc() {
             </span>
             <span className="font-bold text-sm tracking-tight">GamePortal</span>
           </div>
-          <Link
-            href="/admin"
-            className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100"
-          >
-            Вход
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link href="/about" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>О нас</Link>
+            <Link href="/faq" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>FAQ</Link>
+            <Link href="/contact" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>Контакты</Link>
+          </div>
         </div>
       </nav>
 
@@ -237,10 +236,8 @@ export default function LandingHrc() {
 
         {/* Кнопка действия */}
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <a
-            href={termsAccepted ? cfg.cta_url : '#'}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={termsAccepted ? '/go' : '#'}
             onClick={handleCtaClick}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold transition-all"
             style={{
@@ -251,7 +248,7 @@ export default function LandingHrc() {
           >
             {cfg.cta_text}
             <ChevronRight className="w-4 h-4" />
-          </a>
+          </Link>
           <span className="text-xs" style={{ color: CLR_MUTED }}>
             {cfg.cta_note}
           </span>
@@ -347,17 +344,15 @@ export default function LandingHrc() {
           >
             {cfg.bottom_subtitle}
           </p>
-          <a
-            href={cfg.bottom_cta_url}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/go"
             onClick={() => trackClick()}
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-sm font-semibold transition-transform hover:scale-105"
             style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
           >
             {cfg.bottom_cta_text}
             <ChevronRight className="w-4 h-4" />
-          </a>
+          </Link>
         </div>
       </section>
 
