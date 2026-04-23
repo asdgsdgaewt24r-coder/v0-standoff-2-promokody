@@ -32,6 +32,20 @@ interface LogRow {
   yclid: string | null
   gclid: string | null
   landing_type: string | null
+  // First-touch attribution — set on every row to the values from the
+  // session's landing page-view so internal navigations still show
+  // the real origin.
+  original_referrer: string | null
+  original_page_url: string | null
+  original_utm_source: string | null
+  original_utm_medium: string | null
+  original_utm_campaign: string | null
+  original_utm_content: string | null
+  original_utm_term: string | null
+  original_yclid: string | null
+  original_gclid: string | null
+  referrer_host: string | null
+  traffic_source: string | null
   clicked: boolean
   first_click_ms: number | null
   time_on_page_ms: number | null
@@ -64,6 +78,8 @@ interface Filters {
   min_risk: string
   clicked: string
   search: string
+  traffic_source: string
+  referrer_host: string
 }
 
 const EMPTY_FILTERS: Filters = {
@@ -79,6 +95,8 @@ const EMPTY_FILTERS: Filters = {
   min_risk: '',
   clicked: '',
   search: '',
+  traffic_source: '',
+  referrer_host: '',
 }
 
 const LABEL_COLORS: Record<string, string> = {
@@ -143,6 +161,8 @@ export default function VisitorLogger() {
     if (filters.min_risk) p.set('min_risk', filters.min_risk)
     if (filters.clicked) p.set('clicked', filters.clicked)
     if (filters.search) p.set('search', filters.search)
+    if (filters.traffic_source) p.set('traffic_source', filters.traffic_source)
+    if (filters.referrer_host) p.set('referrer_host', filters.referrer_host)
     Object.entries(extra).forEach(([k, v]) => p.set(k, v))
     return p.toString()
   }, [filters])
@@ -246,6 +266,46 @@ export default function VisitorLogger() {
 
   const riskColor = (n: number) =>
     n >= 70 ? '#ef4444' : n >= 40 ? '#f59e0b' : n >= 20 ? '#eab308' : '#22c55e'
+
+  // Short pill label for the traffic-source column — kept compact so
+  // the table stays narrow on laptop screens.
+  const trafficSourceShort = (s: string | null): string => {
+    switch (s) {
+      case 'yandex_direct':  return 'Директ'
+      case 'yandex_organic': return 'Яндекс'
+      case 'google_ads':     return 'Google Ads'
+      case 'google_organic': return 'Google'
+      case 'vk_ads':         return 'VK Ads'
+      case 'vk_organic':     return 'VK'
+      case 'telegram':       return 'Telegram'
+      case 'facebook':       return 'FB'
+      case 'instagram':      return 'IG'
+      case 'tiktok':         return 'TikTok'
+      case 'youtube':        return 'YouTube'
+      case 'twitter':        return 'X'
+      case 'reddit':         return 'Reddit'
+      case 'email':          return 'Email'
+      case 'direct':         return 'Прямой'
+      case 'referral':       return 'Реферал'
+      default:               return '?'
+    }
+  }
+
+  // Color by "vibe" — paid traffic in green (positive, expected),
+  // organic yellow, social blue, direct/ref grey, unknown red.
+  const trafficSourceStyle = (s: string | null): React.CSSProperties => {
+    const paid = s === 'yandex_direct' || s === 'google_ads' || s === 'vk_ads'
+    const organic = s === 'yandex_organic' || s === 'google_organic' || s === 'vk_organic'
+    const social =
+      s === 'telegram' || s === 'facebook' || s === 'instagram' ||
+      s === 'tiktok' || s === 'youtube' || s === 'twitter' || s === 'reddit'
+    const direct = s === 'direct' || s === 'referral' || s === 'email'
+    if (paid)    return { background: 'rgba(34,197,94,0.15)',  color: '#4ade80', borderColor: 'rgba(34,197,94,0.4)' }
+    if (organic) return { background: 'rgba(234,179,8,0.15)',  color: '#facc15', borderColor: 'rgba(234,179,8,0.4)' }
+    if (social)  return { background: 'rgba(59,130,246,0.15)', color: '#60a5fa', borderColor: 'rgba(59,130,246,0.4)' }
+    if (direct)  return { background: 'rgba(148,163,184,0.15)', color: '#94a3b8', borderColor: 'rgba(148,163,184,0.4)' }
+    return { background: 'rgba(239,68,68,0.15)', color: '#f87171', borderColor: 'rgba(239,68,68,0.4)' }
+  }
 
   const stats = useMemo(() => {
     const clicks = rows.filter((r) => r.clicked).length
@@ -365,6 +425,42 @@ export default function VisitorLogger() {
             value={filters.landing}
             options={['', ...(facets.landings || [])]}
             onChange={(v) => setFilters((f) => ({ ...f, landing: v }))}
+          />
+          <FilterSelect
+            label="Источник"
+            value={filters.traffic_source}
+            options={[
+              '',
+              'yandex_direct', 'yandex_organic',
+              'google_ads', 'google_organic',
+              'vk_ads', 'vk_organic',
+              'telegram', 'facebook', 'instagram', 'tiktok', 'youtube',
+              'email', 'direct', 'referral', 'unknown',
+            ]}
+            labelsMap={{
+              '': 'любой',
+              yandex_direct: 'Яндекс.Директ',
+              yandex_organic: 'Яндекс (поиск)',
+              google_ads: 'Google Ads',
+              google_organic: 'Google (поиск)',
+              vk_ads: 'VK реклама',
+              vk_organic: 'VK',
+              telegram: 'Telegram',
+              facebook: 'Facebook',
+              instagram: 'Instagram',
+              tiktok: 'TikTok',
+              youtube: 'YouTube',
+              email: 'Email',
+              direct: 'Прямой заход',
+              referral: 'Реферал',
+              unknown: 'Неизвестно',
+            }}
+            onChange={(v) => setFilters((f) => ({ ...f, traffic_source: v }))}
+          />
+          <FilterInput
+            placeholder="Referrer host (напр. yandex.ru)"
+            value={filters.referrer_host}
+            onChange={(v) => setFilters((f) => ({ ...f, referrer_host: v }))}
           />
           <FilterSelect
             label="UTM source"
@@ -500,6 +596,7 @@ export default function VisitorLogger() {
               <th className="px-3 py-2 text-left text-[#8892a0]">IP</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">География</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Устройство</th>
+              <th className="px-3 py-2 text-left text-[#8892a0]">Источник</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">UTM</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Клик</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Метки</th>
@@ -508,7 +605,7 @@ export default function VisitorLogger() {
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-[#8892a0]">
+                <td colSpan={10} className="py-12 text-center text-[#8892a0]">
                   {loading ? 'Загрузка…' : 'Нет записей под текущим фильтром'}
                 </td>
               </tr>
@@ -545,6 +642,19 @@ export default function VisitorLogger() {
                 <td className="px-3 py-2 text-xs">
                   <div className="capitalize">{r.device_type || '?'}</div>
                   <div className="text-[#8892a0]">{[r.browser, r.os].filter(Boolean).join(' · ')}</div>
+                </td>
+                <td className="px-3 py-2 text-xs">
+                  <div
+                    className="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold uppercase tracking-wide"
+                    style={trafficSourceStyle(r.traffic_source)}
+                  >
+                    {trafficSourceShort(r.traffic_source)}
+                  </div>
+                  {r.referrer_host && (
+                    <div className="text-[10px] text-[#8892a0] mt-0.5 truncate max-w-[12rem]" title={r.original_referrer || r.referrer_host}>
+                      {r.referrer_host}
+                    </div>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-xs text-[#8892a0]">
                   {r.utm_source ? (
@@ -787,8 +897,25 @@ function DetailModal({ row, onClose }: { row: LogRow; onClose: () => void }) {
           <button onClick={onClose} className="text-[#8892a0] hover:text-white">✕</button>
         </div>
         <div className="p-5 space-y-4 text-sm">
-          <Section title="Трафик">
-            <Kv k="Страница" v={row.page_url} />
+          <Section title="Источник (первый заход в сессии)">
+            <Kv k="Классификация" v={trafficSourceHumanLabel(row.traffic_source)} />
+            <Kv k="Referrer host" v={row.referrer_host || '—'} mono />
+            <Kv k="Первый URL" v={row.original_page_url || row.page_url || '—'} />
+            <Kv k="Первый referrer" v={row.original_referrer || row.referrer || '—'} />
+            <Kv
+              k="Первый UTM (source/medium)"
+              v={[row.original_utm_source, row.original_utm_medium].filter(Boolean).join(' / ') || '—'}
+            />
+            <Kv
+              k="Первый UTM (campaign/content)"
+              v={[row.original_utm_campaign, row.original_utm_content].filter(Boolean).join(' / ') || '—'}
+            />
+            <Kv k="Первый yclid" v={row.original_yclid || '—'} mono />
+            <Kv k="Первый gclid" v={row.original_gclid || '—'} mono />
+          </Section>
+
+          <Section title="Текущая страница">
+            <Kv k="URL" v={row.page_url} />
             <Kv k="Referrer" v={row.referrer || '—'} />
             <Kv k="UTM source / medium" v={[row.utm_source, row.utm_medium].filter(Boolean).join(' / ') || '—'} />
             <Kv k="UTM campaign / content" v={[row.utm_campaign, row.utm_content].filter(Boolean).join(' / ') || '—'} />
@@ -849,4 +976,29 @@ function Kv({ k, v, mono }: { k: string; v: string | null | undefined; mono?: bo
       <div className={`flex-1 break-all ${mono ? 'font-mono text-xs' : ''}`}>{v || '—'}</div>
     </div>
   )
+}
+
+// Human-readable label for traffic_source — used in the detail modal
+// where we have room for the full name unlike the compact pill.
+function trafficSourceHumanLabel(s: string | null | undefined): string {
+  switch (s) {
+    case 'yandex_direct':  return 'Яндекс.Директ (платная реклама)'
+    case 'yandex_organic': return 'Яндекс — поиск / карты / сервисы'
+    case 'google_ads':     return 'Google Ads (платная реклама)'
+    case 'google_organic': return 'Google — органический поиск'
+    case 'vk_ads':         return 'VK — рекламный кабинет'
+    case 'vk_organic':     return 'VK — пост или переход из ленты'
+    case 'telegram':       return 'Telegram'
+    case 'facebook':       return 'Facebook'
+    case 'instagram':      return 'Instagram'
+    case 'tiktok':         return 'TikTok'
+    case 'youtube':        return 'YouTube'
+    case 'twitter':        return 'X / Twitter'
+    case 'reddit':         return 'Reddit'
+    case 'email':          return 'Email-рассылка'
+    case 'direct':         return 'Прямой заход (URL вбит вручную)'
+    case 'referral':       return 'Переход с другого сайта'
+    case 'unknown':
+    default:               return 'Неопознанный источник'
+  }
 }

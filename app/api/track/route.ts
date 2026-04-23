@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { classifyVisitor, parseUA } from '@/lib/visitor-classify'
+import { classifyTrafficSource, extractHost } from '@/lib/traffic-source'
 
 // Best-effort: X-Forwarded-For is set by nginx ("proxy_set_header
 // X-Forwarded-For $proxy_add_x_forwarded_for" — already in the
@@ -131,6 +132,27 @@ export async function POST(req: NextRequest) {
       cls.risk = Math.min(cls.risk + 25, 100)
     }
 
+    // First-touch attribution. If the client captured an original
+    // referrer/UTM on the landing page-view (stored in sessionStorage),
+    // use THOSE for traffic-source classification — they describe
+    // where the user actually came from. When the row is the first
+    // page-view of the session, original_* === current, so behavior
+    // stays correct.
+    const origReferrer = body.original_referrer ?? body.referrer ?? null
+    const origUtmSource = body.original_utm_source ?? body.utm_source ?? null
+    const origUtmMedium = body.original_utm_medium ?? body.utm_medium ?? null
+    const origYclid = body.original_yclid ?? body.yclid ?? null
+    const origGclid = body.original_gclid ?? body.gclid ?? null
+
+    const referrerHost = extractHost(origReferrer)
+    const trafficSource = classifyTrafficSource({
+      referrer: origReferrer,
+      utm_source: origUtmSource,
+      utm_medium: origUtmMedium,
+      yclid: origYclid,
+      gclid: origGclid,
+    })
+
     const { rows } = await pool.query(
       `INSERT INTO visitor_logs (
          visitor_id, session_id,
@@ -141,6 +163,11 @@ export async function POST(req: NextRequest) {
          page_url, referrer,
          utm_source, utm_medium, utm_campaign, utm_content, utm_term,
          yclid, gclid, landing_type,
+         original_referrer, original_page_url,
+         original_utm_source, original_utm_medium, original_utm_campaign,
+         original_utm_content, original_utm_term,
+         original_yclid, original_gclid,
+         referrer_host, traffic_source,
          labels, risk_score
        ) VALUES (
          $1,$2,
@@ -151,7 +178,12 @@ export async function POST(req: NextRequest) {
          $26,$27,
          $28,$29,$30,$31,$32,
          $33,$34,$35,
-         $36,$37
+         $36,$37,
+         $38,$39,$40,
+         $41,$42,
+         $43,$44,
+         $45,$46,
+         $47,$48
        ) RETURNING id`,
       [
         body.visitor_id ?? null, body.session_id ?? null,
@@ -162,6 +194,11 @@ export async function POST(req: NextRequest) {
         body.page_url ?? null, body.referrer ?? null,
         body.utm_source ?? null, body.utm_medium ?? null, body.utm_campaign ?? null, body.utm_content ?? null, body.utm_term ?? null,
         body.yclid ?? null, body.gclid ?? null, body.landing_type ?? null,
+        origReferrer, body.original_page_url ?? body.page_url ?? null,
+        origUtmSource, origUtmMedium, body.original_utm_campaign ?? body.utm_campaign ?? null,
+        body.original_utm_content ?? body.utm_content ?? null, body.original_utm_term ?? body.utm_term ?? null,
+        origYclid, origGclid,
+        referrerHost, trafficSource,
         cls.labels, cls.risk,
       ]
     )

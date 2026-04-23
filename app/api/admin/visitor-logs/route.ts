@@ -80,6 +80,16 @@ export async function GET(req: NextRequest) {
   if (clicked === 'true') where.push('clicked = true')
   else if (clicked === 'false') where.push('clicked = false')
 
+  // First-touch traffic source (e.g. yandex_direct, telegram, direct).
+  // Populated at insert time by classifyTrafficSource on the server.
+  const trafficSource = u.searchParams.get('traffic_source')
+  if (trafficSource) add('traffic_source = ?', trafficSource)
+
+  // Referrer host substring match — lets the admin type "yandex.ru"
+  // and see every visitor that arrived from any Yandex subdomain.
+  const referrerHost = u.searchParams.get('referrer_host')
+  if (referrerHost) add('referrer_host ILIKE ?', `%${referrerHost.replace(/^https?:\/\//, '').replace(/\/$/, '')}%`)
+
   const search = u.searchParams.get('search')
   if (search) {
     // Single bound parameter reused across all 4 columns — $n can be
@@ -119,7 +129,12 @@ export async function GET(req: NextRequest) {
     const q = `
       SELECT
         created_at, ip, country, city, isp, device_type, browser, os,
-        landing_type, utm_source, utm_medium, utm_campaign, yclid, gclid,
+        landing_type,
+        traffic_source, referrer_host,
+        original_referrer, original_page_url,
+        original_utm_source, original_utm_medium, original_utm_campaign,
+        original_yclid, original_gclid,
+        utm_source, utm_medium, utm_campaign, yclid, gclid,
         referrer, risk_score, labels, clicked, first_click_ms,
         time_on_page_ms, mouse_moves, user_agent
       FROM visitor_logs
@@ -130,7 +145,12 @@ export async function GET(req: NextRequest) {
     const { rows } = await pool.query(q, params)
     const header = [
       'created_at','ip','country','city','isp','device_type','browser','os',
-      'landing_type','utm_source','utm_medium','utm_campaign','yclid','gclid',
+      'landing_type',
+      'traffic_source','referrer_host',
+      'original_referrer','original_page_url',
+      'original_utm_source','original_utm_medium','original_utm_campaign',
+      'original_yclid','original_gclid',
+      'utm_source','utm_medium','utm_campaign','yclid','gclid',
       'referrer','risk_score','labels','clicked','first_click_ms',
       'time_on_page_ms','mouse_moves','user_agent',
     ]
