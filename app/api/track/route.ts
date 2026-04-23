@@ -1,0 +1,208 @@
+import { NextRequest, NextResponse } from 'next/server'
+import pool from '@/lib/db'
+import { classifyVisitor, parseUA } from '@/lib/visitor-classify'
+
+// Best-effort: X-Forwarded-For is set by nginx ("proxy_set_header
+// X-Forwarded-For $proxy_add_x_forwarded_for" — already in the
+// deployment nginx config). We take the leftmost hop as the true
+// client IP, falling back to X-Real-IP and remote_addr.
+function extractIp(req: NextRequest): { ip: string; chain: string } {
+  const xff = req.headers.get('x-forwarded-for') || ''
+  const xri = req.headers.get('x-real-ip') || ''
+  const chain = xff || xri || ''
+  const first = chain.split(',')[0]?.trim() || xri || 'unknown'
+  return { ip: first, chain }
+}
+
+// Geolocate via a free endpoint. ip-api.com allows 45 requests/minute
+// without a key and returns country/region/city/isp/asn in one hop.
+// Wrapped with a hard timeout so a slow upstream never blocks the
+// track request for more than 600ms.
+async function lookupGeo(ip: string): Promise<{
+  country?: string
+  region?: string
+  city?: string
+  isp?: string
+  asn?: string
+  isDatacenter?: boolean
+} | null> {
+  if (!ip || ip === 'unknown' || ip.startsWith('127.') || ip.startsWith('10.') || ip.startsWith('192.168.')) {
+    return null
+  }
+  const ctl = new AbortController()
+  const t = setTimeout(() => ctl.abort(), 600)
+  try {
+    const res = await fetch(
+      `http://ip-api.com/json/${encodeURIComponent(ip)}?fields=country,regionName,city,isp,as,hosting,proxy`,
+      { signal: ctl.signal, cache: 'no-store' }
+    )
+    if (!res.ok) return null
+    const data = await res.json()
+    return {
+      country: data.country || undefined,
+      region: data.regionName || undefined,
+      city: data.city || undefined,
+      isp: data.isp || undefined,
+      asn: data.as || undefined,
+      isDatacenter: Boolean(data.hosting || data.proxy),
+    }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+// POST /api/track — creates a new log row at page load and returns its
+// id so the client can PATCH later (click event, time-on-page beacon).
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}))
+
+    const { ip, chain } = extractIp(req)
+    const ua = req.headers.get('user-agent') || ''
+    const { deviceType, browser, browserVersion, os, osVersion } = parseUA(ua)
+
+    // Geo lookup is best-effort; missing data just means no geo columns.
+    const geo = await lookupGeo(ip)
+
+    const cls = classifyVisitor({
+      userAgent: ua,
+      ipChain: chain,
+      referrer: body.referrer,
+      utmSource: body.utm_source,
+      utmMedium: body.utm_medium,
+      yclid: body.yclid,
+      gclid: body.gclid,
+      screenWidth: body.screen_width,
+      screenHeight: body.screen_height,
+      viewportWidth: body.viewport_width,
+      viewportHeight: body.viewport_height,
+      timezone: body.timezone,
+      language: body.language,
+      deviceType,
+      hardwareConcurrency: body.hardware_concurrency,
+      touchSupport: body.touch_support,
+      isDatacenterIp: geo?.isDatacenter ?? null,
+    })
+
+    // Boost risk & add label when this IP has already been seen many
+    // times in a short window. Uses a single fast query on the ip index.
+    const { rows: recent } = await pool.query(
+      `SELECT COUNT(*)::int AS n
+       FROM visitor_logs
+       WHERE ip = $1 AND created_at > NOW() - INTERVAL '1 hour'`,
+      [ip]
+    )
+    if ((recent[0]?.n ?? 0) >= 5) {
+      cls.labels.push('repeat-ip')
+      cls.risk = Math.min(cls.risk + 25, 100)
+    }
+
+    const { rows } = await pool.query(
+      `INSERT INTO visitor_logs (
+         visitor_id, session_id,
+         ip, ip_chain, country, region, city, isp, asn, is_datacenter,
+         user_agent, device_type, browser, browser_version, os, os_version,
+         screen_width, screen_height, viewport_width, viewport_height,
+         pixel_ratio, timezone, language, touch_support, hardware_concurrency,
+         page_url, referrer,
+         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
+         yclid, gclid, landing_type,
+         labels, risk_score
+       ) VALUES (
+         $1,$2,
+         $3,$4,$5,$6,$7,$8,$9,$10,
+         $11,$12,$13,$14,$15,$16,
+         $17,$18,$19,$20,
+         $21,$22,$23,$24,$25,
+         $26,$27,
+         $28,$29,$30,$31,$32,
+         $33,$34,$35,
+         $36,$37
+       ) RETURNING id`,
+      [
+        body.visitor_id ?? null, body.session_id ?? null,
+        ip, chain || null, geo?.country ?? null, geo?.region ?? null, geo?.city ?? null, geo?.isp ?? null, geo?.asn ?? null, geo?.isDatacenter ?? null,
+        ua, deviceType, browser, browserVersion || null, os, osVersion || null,
+        body.screen_width ?? null, body.screen_height ?? null, body.viewport_width ?? null, body.viewport_height ?? null,
+        body.pixel_ratio ?? null, body.timezone ?? null, body.language ?? null, body.touch_support ?? null, body.hardware_concurrency ?? null,
+        body.page_url ?? null, body.referrer ?? null,
+        body.utm_source ?? null, body.utm_medium ?? null, body.utm_campaign ?? null, body.utm_content ?? null, body.utm_term ?? null,
+        body.yclid ?? null, body.gclid ?? null, body.landing_type ?? null,
+        cls.labels, cls.risk,
+      ]
+    )
+
+    return NextResponse.json({ id: rows[0].id })
+  } catch (err) {
+    console.error('[track POST]', err)
+    return NextResponse.json({ error: 'track failed' }, { status: 500 })
+  }
+}
+
+// PATCH /api/track — incremental update from the client: click event,
+// time on page, mouse-moves counter, scroll depth. Can be called from
+// navigator.sendBeacon on page unload, so we use a Blob with JSON text
+// as input (sendBeacon can't set custom headers reliably).
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => ({}))
+    if (!body.id) return NextResponse.json({ error: 'id required' }, { status: 400 })
+
+    // Re-classify with behavioural signals and MERGE labels/risk —
+    // preserving the initial fingerprint labels from POST.
+    const behaviourLabels: string[] = []
+    let bonus = 0
+    if (typeof body.first_click_ms === 'number' && body.first_click_ms < 1500) {
+      behaviourLabels.push('fast-click')
+      bonus += 40
+    }
+    if (
+      typeof body.mouse_moves === 'number' &&
+      body.mouse_moves === 0 &&
+      (body.time_on_page_ms ?? 0) > 2500
+    ) {
+      behaviourLabels.push('no-mouse')
+      bonus += 25
+    }
+    if (
+      typeof body.time_on_page_ms === 'number' &&
+      body.time_on_page_ms > 0 &&
+      body.time_on_page_ms < 800
+    ) {
+      behaviourLabels.push('insta-bounce')
+      bonus += 25
+    }
+
+    await pool.query(
+      `UPDATE visitor_logs
+       SET clicked         = COALESCE($2, clicked),
+           first_click_ms  = COALESCE($3, first_click_ms),
+           time_on_page_ms = COALESCE($4, time_on_page_ms),
+           mouse_moves     = COALESCE($5, mouse_moves),
+           scroll_depth    = COALESCE($6, scroll_depth),
+           labels          = (
+             SELECT ARRAY(SELECT DISTINCT e FROM unnest(labels || $7::text[]) AS e)
+           ),
+           risk_score      = LEAST(risk_score + $8, 100),
+           updated_at      = NOW()
+       WHERE id = $1`,
+      [
+        body.id,
+        body.clicked ?? null,
+        body.first_click_ms ?? null,
+        body.time_on_page_ms ?? null,
+        body.mouse_moves ?? null,
+        body.scroll_depth ?? null,
+        behaviourLabels,
+        bonus,
+      ]
+    )
+
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    console.error('[track PATCH]', err)
+    return NextResponse.json({ error: 'patch failed' }, { status: 500 })
+  }
+}

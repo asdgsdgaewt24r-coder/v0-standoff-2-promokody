@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Gamepad2 } from 'lucide-react'
+import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Gamepad2, Radar } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -9,9 +9,11 @@ import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 import ReviewsEditor from '@/components/admin/reviews-editor'
 import LinkShortener from '@/components/admin/link-shortener'
 import HrcEditor from '@/components/admin/hrc-editor'
+import VisitorLogger from '@/components/admin/visitor-logger'
 
 type Tab =
   | 'analytics'
+  | 'logger'
   | 'notifications'
   | 'subscriptions'
   | 'landings'
@@ -314,6 +316,7 @@ export default function AdminPage() {
         <div className="flex gap-6 overflow-x-auto">
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
+            { id: 'logger' as Tab, label: 'Логгер / анти-склик', icon: Radar },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
@@ -342,6 +345,8 @@ export default function AdminPage() {
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         {activeTab === 'analytics' && <AnalyticsDashboard />}
+
+        {activeTab === 'logger' && <VisitorLogger />}
 
         {activeTab === 'tasks' && <TasksEditor />}
 

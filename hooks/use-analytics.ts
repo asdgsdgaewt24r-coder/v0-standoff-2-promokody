@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useCallback } from 'react'
+import { useVisitorLog } from '@/hooks/use-visitor-log'
 
 // All page identifiers tracked by analytics. The three landings MUST
 // stay in sync with the ActiveLanding union in lib/security-toggles.ts,
@@ -55,6 +56,12 @@ function getUTMParams(): Record<string, string | null> {
 export function useAnalytics(landingType: LandingType) {
   const tracked = useRef(false)
   const lastClickAt = useRef(0)
+  // Detailed per-visit logger runs in parallel to the lightweight
+  // aggregated analytics. The hook below posts a visit row on mount
+  // and returns its own trackClick() which we fan-out to from the
+  // outer trackClick so every landing gets rich logs for free without
+  // touching its component code.
+  const vlog = useVisitorLog(landingType)
 
   const trackEvent = useCallback((data: AnalyticsData) => {
     try {
@@ -124,7 +131,10 @@ export function useAnalytics(landingType: LandingType) {
     if (now - lastClickAt.current < 800) return
     lastClickAt.current = now
     trackEvent({ event_type: 'click', landing_type: landingType })
-  }, [trackEvent, landingType])
+    // Also mark the corresponding visitor_log row as clicked so we can
+    // later filter & export non-clicking IPs as suspected fraud.
+    vlog.trackClick()
+  }, [trackEvent, landingType, vlog])
 
   return { trackClick }
 }
