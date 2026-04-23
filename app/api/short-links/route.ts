@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
-export async function GET() {
+// GET /api/short-links — admin only.
+// The list of all shortlinks is internal (it exposes what redirects the
+// team has set up and their target URLs). Individual resolution for
+// visitors happens via GET /api/short-links/by-code, which stays public.
+export async function GET(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const { rows } = await pool.query(`SELECT * FROM short_links ORDER BY created_at DESC`)
     return NextResponse.json(rows)
@@ -10,7 +18,14 @@ export async function GET() {
   }
 }
 
+// POST /api/short-links — admin only.
+// CRITICAL: without auth anyone could mint a /<code> redirect to any URL
+// they wanted and share it pretending it's from our domain — trivial
+// phishing vehicle.
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const { code, target_url, label } = await request.json()
 

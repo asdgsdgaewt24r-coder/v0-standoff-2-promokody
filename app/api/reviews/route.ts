@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
+// GET /api/reviews — PUBLIC. /sub page renders testimonials from this.
 export async function GET() {
   try {
     const { rows } = await pool.query(`SELECT * FROM reviews ORDER BY created_at DESC`)
@@ -16,7 +18,14 @@ export async function GET() {
   }
 }
 
+// POST /api/reviews — admin only.
+// Reviews are a static, curated pool edited by the admin. We never want
+// open submissions — without auth anyone could spam the landing with
+// arbitrary text ("Scammers, don't trust this site!" etc.).
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const { username, text, rating } = await request.json()
     const { rows } = await pool.query(

@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import webpush from 'web-push'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
 export const runtime = 'nodejs'
 
@@ -11,7 +12,14 @@ if (vapidPrivateKey) {
   webpush.setVapidDetails('mailto:support@ghrso2sa.org', vapidPublicKey, vapidPrivateKey)
 }
 
-export async function POST(request: Request) {
+// POST /api/push/send — admin only.
+// Blasts a push notification to every active subscription. Without auth
+// anyone could send spam (or phishing) to the entire subscriber base
+// using our VAPID key — a catastrophic abuse vector.
+export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const body = await request.json()
     const { title, message, body: bodyText, image_url, url, action_url, btn1_label, btn1_url, btn2_label, btn2_url } = body

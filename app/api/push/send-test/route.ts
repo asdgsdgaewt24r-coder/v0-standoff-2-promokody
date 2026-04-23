@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import webpush from 'web-push'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
 export const runtime = 'nodejs'
 
@@ -11,7 +12,14 @@ if (vapidPrivateKey) {
   webpush.setVapidDetails('mailto:support@ghrso2sa.org', vapidPublicKey, vapidPrivateKey)
 }
 
-export async function POST(request: Request) {
+// POST /api/push/send-test — admin only.
+// Sends a [ТЕСТ] push to the most recently subscribed browser so the admin
+// can preview what the real broadcast will look like. Same abuse concerns
+// as /api/push/send — must require auth.
+export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const body = await request.json()
     const { title, message, body: bodyText, image_url, url, action_url, btn1_label, btn1_url, btn2_label, btn2_url } = body

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
+// GET /api/sub-tasks — PUBLIC. Visitors read the task list to render /sub.
 export async function GET() {
   try {
     const { rows } = await pool.query(`SELECT * FROM sub_tasks ORDER BY position ASC`)
@@ -15,7 +17,13 @@ export async function GET() {
   }
 }
 
+// POST /api/sub-tasks — admin only.
+// Without auth anyone could insert tasks pointing button_url at malicious
+// sites — instant phishing on our domain.
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const body = await request.json()
     const { rows } = await pool.query(

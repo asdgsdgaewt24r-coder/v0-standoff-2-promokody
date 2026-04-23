@@ -10,6 +10,10 @@
 --   psql "$DATABASE_URL" -f scripts/000_full_schema.sql
 --
 -- После этого создай администратора через /api/admin/setup (см. README).
+--
+-- ВНИМАНИЕ: имена колонок ниже должны точно совпадать с теми, что реально
+-- использует приложение в запросах INSERT/UPDATE/SELECT в app/api/**/route.ts.
+-- Любое расхождение = runtime ошибка при первом же запросе.
 -- ============================================================================
 
 BEGIN;
@@ -104,6 +108,8 @@ CREATE TABLE IF NOT EXISTS public.admin_login_attempts (
 
 CREATE INDEX IF NOT EXISTS idx_admin_login_attempts_ip
   ON public.admin_login_attempts(ip_address, attempted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_admin_login_attempts_attempted
+  ON public.admin_login_attempts(attempted_at DESC);
 
 -- ---------------------------------------------------------------------------
 -- 4. Аналитика
@@ -139,72 +145,74 @@ CREATE INDEX IF NOT EXISTS idx_analytics_event_created  ON public.analytics(even
 -- ---------------------------------------------------------------------------
 -- 5. Push-уведомления
 -- ---------------------------------------------------------------------------
+-- push_subscriptions — одна строка на каждый браузер, подписавшийся на push.
+-- Ключ для upsert — endpoint (уникальный URL push-службы браузера). Поэтому
+-- повторная подписка того же браузера не создаёт дубликат.
 CREATE TABLE IF NOT EXISTS public.push_subscriptions (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   endpoint    TEXT NOT NULL UNIQUE,
   p256dh      TEXT NOT NULL,
   auth        TEXT NOT NULL,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  user_agent  TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS idx_push_subscriptions_endpoint
   ON public.push_subscriptions(endpoint);
 
+-- push_notifications — история разосланных пушей. Список колонок ТОЧНО
+-- соответствует INSERT в app/api/push/send/route.ts и SELECT в
+-- app/api/push/history/route.ts. При переименовании любой колонки нужно
+-- править оба файла, иначе отправка / история упадут в рантайме.
 CREATE TABLE IF NOT EXISTS public.push_notifications (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title            TEXT NOT NULL,
   body             TEXT NOT NULL,
-  icon             TEXT,
-  badge            TEXT,
-  image            TEXT,
-  tag              TEXT,
-  url              TEXT,
-  sent_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  recipient_count  BIGINT NOT NULL DEFAULT 0
+  image_url        TEXT,
+  action_url       TEXT,
+  btn1_label       TEXT,
+  btn2_label       TEXT,
+  recipient_count  INTEGER NOT NULL DEFAULT 0,
+  status           TEXT NOT NULL DEFAULT 'sent'
+                   CHECK (status IN ('sent', 'failed')),
+  sent_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS idx_push_notifications_sent_at
   ON public.push_notifications(sent_at DESC);
 
-CREATE TABLE IF NOT EXISTS public.notification_delivery (
-  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  notification_id   UUID NOT NULL REFERENCES public.push_notifications(id) ON DELETE CASCADE,
-  subscription_id   UUID NOT NULL REFERENCES public.push_subscriptions(id) ON DELETE CASCADE,
-  status            TEXT NOT NULL CHECK (status IN ('delivered', 'failed')),
-  delivered_at      TIMESTAMPTZ
-);
-
-CREATE INDEX IF NOT EXISTS idx_notification_delivery_notification_id
-  ON public.notification_delivery(notification_id);
-CREATE INDEX IF NOT EXISTS idx_notification_delivery_subscription_id
-  ON public.notification_delivery(subscription_id);
-
 -- ---------------------------------------------------------------------------
 -- 6. Отзывы
 -- ---------------------------------------------------------------------------
+-- Имена колонок (username / rating) зеркалят ключи из админ-UI
+-- (components/admin/reviews-editor.tsx) и из POST /api/reviews.
+-- Исторические имена "name / stars" были в старой схеме, но к ним никогда
+-- не обращался ни один запрос, поэтому и рантайм эта таблица пережить
+-- не могла. Здесь — правильные имена.
 CREATE TABLE IF NOT EXISTS public.reviews (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name        TEXT NOT NULL,
+  username    TEXT NOT NULL,
   avatar      TEXT NOT NULL DEFAULT 'A',
   text        TEXT NOT NULL,
-  stars       INTEGER NOT NULL DEFAULT 5 CHECK (stars BETWEEN 1 AND 5),
+  rating      INTEGER NOT NULL DEFAULT 5 CHECK (rating BETWEEN 1 AND 5),
   is_visible  BOOLEAN NOT NULL DEFAULT TRUE,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS idx_reviews_created_at
   ON public.reviews(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reviews_visible
+  ON public.reviews(is_visible, created_at DESC) WHERE is_visible = TRUE;
 
 -- Посев демо-отзывов (только если таблица пустая)
-INSERT INTO public.reviews (name, avatar, text, stars)
+INSERT INTO public.reviews (username, avatar, text, rating)
 SELECT * FROM (VALUES
   ('Артём К.', 'А', 'Получил нож за пару минут! Реально работает, спасибо!', 5),
-  ('Денис М.', 'Д', 'Не верил что даст нож, но всё пришло. Красавчики', 5),
-  ('Влад Р.',  'В', 'Норм сайт, выполнил 2 задания и получил промокод', 5),
-  ('Кирилл С.','К', 'Butterfly Gambit теперь у меня! Топ!', 5),
-  ('Максим Т.','М', 'Быстро и без обмана. Уже хвастаюсь перед друзьями', 5)
-) AS v(name, avatar, text, stars)
+  ('Денис М.', 'Д', 'Не верил что даст нож, но всё пришло. Красавчики',       5),
+  ('Влад Р.',  'В', 'Норм сайт, выполнил 2 задания и получил промокод',        5),
+  ('Кирилл С.','К', 'Butterfly Gambit теперь у меня! Топ!',                    5),
+  ('Максим Т.','М', 'Быстро и без обмана. Уже хвастаюсь перед друзьями',        5)
+) AS v(username, avatar, text, rating)
 WHERE NOT EXISTS (SELECT 1 FROM public.reviews);
 
 -- ---------------------------------------------------------------------------
@@ -265,6 +273,9 @@ CREATE TABLE IF NOT EXISTS public.short_links (
   clicks      BIGINT NOT NULL DEFAULT 0,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS idx_short_links_code
+  ON public.short_links(code);
 
 COMMIT;
 

@@ -1,13 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
+import { requireAdmin } from '@/lib/admin-auth'
 
+// Whitelist of mutable fields. Anything outside this set is silently
+// dropped so a rogue client can't sneak 'id' or a made-up column into
+// the UPDATE statement.
 const ALLOWED_FIELDS = new Set([
   'title', 'description', 'image_url', 'image_position', 'image_scale', 'image_fit',
   'button_text', 'button_url', 'button_color', 'badge_text', 'is_active',
   'position', 'timer_enabled', 'timer_seconds', 'is_push_task', 'is_verify_task',
 ])
 
+// PATCH /api/sub-tasks/[id] — admin only. See POST /api/sub-tasks for rationale.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const { id } = await params
     const body = await request.json()
@@ -24,7 +32,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 }
 
-export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+// DELETE /api/sub-tasks/[id] — admin only.
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const admin = await requireAdmin(request)
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   try {
     const { id } = await params
     await pool.query(`DELETE FROM sub_tasks WHERE id = $1`, [id])
