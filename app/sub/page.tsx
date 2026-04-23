@@ -117,6 +117,46 @@ interface Review {
   is_visible?: boolean
 }
 
+// Renders the task cover image but only once the browser has actually
+// decoded it. Before that (and on any error) nothing is rendered, so the
+// user never sees an empty grey 180px placeholder on slow networks.
+function TaskImage({ task }: { task: SubTask }) {
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  if (failed) return null
+
+  return (
+    <div className="px-5 pt-4">
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          height: loaded ? 180 : 0,
+          opacity: loaded ? 1 : 0,
+          background: 'rgba(255,255,255,0.03)',
+          border: loaded ? '1px solid rgba(255,255,255,0.05)' : 'none',
+          transition: 'height 250ms ease, opacity 250ms ease',
+        }}
+      >
+        <img
+          src={task.image_url || ''}
+          alt={task.title}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
+            objectPosition: task.image_position || 'center',
+            transform: `scale(${(task.image_scale || 100) / 100})`,
+            transformOrigin: task.image_position || 'center',
+          }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      </div>
+    </div>
+  )
+}
+
 function CompletionScreen({
   completionScreen,
   confettiRef,
@@ -420,15 +460,30 @@ export default function SubPage() {
     setTimeout(() => {
       if (currentIndex + 1 >= tasks.length) {
         setAllDone(true)
+        // Jump instantly to top so the confetti + CTA are in frame.
+        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       } else {
         setCurrentIndex(currentIndex + 1)
         setSlideDir('in')
         setTimeout(() => setSlideDir(null), 400)
+        // On mobile the previous task card could be tall enough that the
+        // next task's header is below the fold. Without this scroll the
+        // user sees the middle of the new task and often assumes nothing
+        // happened.
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
       }
     }, 300)
   }
 
-  const progress = tasks.length > 0 ? (completed.size / tasks.length) * 100 : 0
+  // Count the active task as ~40% done so the bar already shows movement
+  // on the very first step. A 0% bar on step 1/3 signals "long way to go"
+  // and measurably increases early drop-off.
+  const progress =
+    tasks.length > 0
+      ? Math.min(((completed.size + (taskDone ? 0.8 : 0.4)) / tasks.length) * 100, 100)
+      : 0
 
   // Loading
   if (loading) {
@@ -599,30 +654,9 @@ export default function SubPage() {
               </div>
             )}
 
-          {/* Image */}
-          {task.image_url && (
-            <div className="px-5 pt-4">
-              <div
-                className="rounded-2xl overflow-hidden"
-                style={{ height: 180, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
-              >
-                <img
-                  src={task.image_url}
-                  alt={task.title}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: (task.image_fit || 'cover') as 'cover' | 'contain' | 'fill',
-                    objectPosition: task.image_position || 'center',
-                    transform: `scale(${(task.image_scale || 100) / 100})`,
-                    transformOrigin: task.image_position || 'center',
-                  }}
-                  onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }}
-                />
-
-                </div>
-              </div>
-            )}
+          {/* Image — only rendered when the URL loads successfully,
+              so a slow network or a 404 never shows a grey 180px box. */}
+          {task.image_url && <TaskImage task={task} />}
 
             {/* Title & Description */}
             <div className="px-5 pt-5 pb-1">

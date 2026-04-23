@@ -29,9 +29,13 @@ export default function PushPromptBanner() {
   const firedRef = useRef(false)
 
   useEffect(() => {
-    // Only trigger when user just arrived from the knife landing CTA.
+    // Only trigger when user arrived from either knife landing CTA.
+    // The banner was originally scoped to "knife" only — when the
+    // knife2 variant was added, its CTA silently stopped triggering
+    // the push prompt because this check didn't accept it.
     const params = new URLSearchParams(window.location.search)
-    if (params.get('from') !== 'knife') return
+    const from = params.get('from')
+    if (from !== 'knife' && from !== 'knife2') return
 
     // Avoid re-triggering if user refreshes the page or comes back.
     try {

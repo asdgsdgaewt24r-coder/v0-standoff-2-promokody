@@ -78,6 +78,44 @@ export default function LandingKnife() {
 
   return (
     <div className="min-h-screen bg-[#090c18] text-white overflow-x-hidden">
+      {/*
+        Inline keyframes — Tailwind v4 can't resolve these from a global
+        stylesheet without explicit @keyframes registrations, and the
+        knife2 landing already uses the same pattern. Missing this block
+        was tanking the knife landing visually: btn didn't pulse, title
+        didn't shimmer, the knife icon didn't float, and new feed items
+        popped in instantly instead of sliding. Keep the class names
+        scoped with a non-numbered suffix so both landings can coexist.
+      */}
+      <style>{`
+        @keyframes glow-pulse {
+          0%, 100% { box-shadow: 0 0 24px rgba(249,115,22,0.5); }
+          50% { box-shadow: 0 0 48px rgba(249,115,22,0.9), 0 0 80px rgba(249,115,22,0.2); }
+        }
+        @keyframes slide-in {
+          0% { opacity: 0; transform: translateY(-12px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+        }
+        .btn-glow { animation: glow-pulse 2s ease-in-out infinite; }
+        .feed-new { animation: slide-in 0.5s ease-out; }
+        .shimmer-text {
+          background: linear-gradient(90deg, #f97316 0%, #fbbf24 40%, #f97316 60%, #ef4444 100%);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmer 3s linear infinite;
+        }
+        .knife-float { animation: float 3s ease-in-out infinite; }
+      `}</style>
 
       {/* Sticky top bar */}
       <div className="sticky top-0 z-50 bg-[#090c18]/90 backdrop-blur-md border-b border-white/5">
@@ -172,7 +210,7 @@ export default function LandingKnife() {
         <div className="space-y-3">
           {[
             { n: '1', text: 'Нажми "Получить промокод"' },
-            { n: '2', text: 'Выполни 2 простых задания' },
+            { n: '2', text: 'Выполни несколько простых заданий' },
             { n: '3', text: 'Получи код и активируй в Standoff 2' },
           ].map((s) => (
             <div key={s.n} className="flex items-center gap-4 bg-[#111525] rounded-xl px-4 py-3 border border-white/5">

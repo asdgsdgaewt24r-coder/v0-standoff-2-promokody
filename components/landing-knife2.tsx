@@ -138,7 +138,7 @@ export default function LandingKnife2() {
         </p>
 
         <a
-          href="/sub"
+          href="/sub?from=knife2"
           onClick={() => trackClick()}
           className="btn-glow-2 flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
         >
@@ -197,7 +197,7 @@ export default function LandingKnife2() {
         <div className="space-y-3">
           {[
             { n: '1', text: 'Нажми "Получить промо на нож"' },
-            { n: '2', text: 'Выполни 2 простых задания' },
+            { n: '2', text: 'Выполни несколько простых заданий' },
             { n: '3', text: 'Получи код и активируй в Standoff 2' },
           ].map((s) => (
             <div key={s.n} className="flex items-center gap-4 bg-[#111525] rounded-xl px-4 py-3 border border-white/5">
@@ -213,7 +213,7 @@ export default function LandingKnife2() {
       {/* Bottom CTA */}
       <div className="max-w-lg mx-auto px-4 pb-10">
         <a
-          href="/sub"
+          href="/sub?from=knife2"
           onClick={() => trackClick()}
           className="btn-glow-2 flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl text-white font-bold text-base active:scale-95 transition-transform"
         >
