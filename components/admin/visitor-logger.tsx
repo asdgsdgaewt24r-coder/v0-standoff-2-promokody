@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Download, Filter, RefreshCw, Search, Trash2, Ban, Tag, FileText, Copy, Check } from 'lucide-react'
+import { Download, Filter, RefreshCw, Search, Trash2, Ban, Tag, FileText, Copy, Check, AlertTriangle, X } from 'lucide-react'
 
 interface LogRow {
   id: string
@@ -118,6 +118,11 @@ export default function VisitorLogger() {
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
   const [detail, setDetail] = useState<LogRow | null>(null)
   const [copied, setCopied] = useState(false)
+  // Purge modal state — kept here instead of a separate component so
+  // it has direct access to load() and can re-fetch after wiping.
+  const [purgeOpen, setPurgeOpen] = useState(false)
+  const [purgeBusy, setPurgeBusy] = useState(false)
+  const [purgeConfirm, setPurgeConfirm] = useState('')
 
   const LIMIT = 100
 
@@ -183,6 +188,32 @@ export default function VisitorLogger() {
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
     setExportMenuOpen(false)
+  }
+
+  // Danger-zone purge. `scope` matches the API contract in
+  // /api/admin/visitor-logs/purge. We re-load from offset 0 after a
+  // successful purge so the UI doesn't stay paginated past the new
+  // (smaller) total.
+  const runPurge = async (scope: string, days?: number) => {
+    setPurgeBusy(true)
+    try {
+      const res = await fetch('/api/admin/visitor-logs/purge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope, days }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        alert(`Не удалось очистить: ${data.error || res.status}`)
+        return
+      }
+      setPurgeOpen(false)
+      setPurgeConfirm('')
+      setSelected(new Set())
+      await load(0)
+    } finally {
+      setPurgeBusy(false)
+    }
   }
 
   const doBulkAction = async (action: string, extra: Record<string, unknown> = {}) => {
@@ -251,6 +282,15 @@ export default function VisitorLogger() {
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
               Обновить
+            </button>
+
+            <button
+              onClick={() => { setPurgeOpen(true); setPurgeConfirm('') }}
+              className="flex items-center gap-1 px-3 py-1.5 bg-red-900/40 hover:bg-red-900/60 border border-red-800/60 text-red-200 rounded text-sm"
+              title="Удалить логи"
+            >
+              <Trash2 size={14} />
+              Очистить
             </button>
 
             <div className="relative">
@@ -570,6 +610,113 @@ export default function VisitorLogger() {
 
       {/* Detail modal */}
       {detail && <DetailModal row={detail} onClose={() => setDetail(null)} />}
+
+      {/* Danger-zone purge modal. Typed DELETE confirmation for the
+          destructive "all" scope prevents accidental wipes. */}
+      {purgeOpen && (
+        <div
+          className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+          onClick={() => !purgeBusy && setPurgeOpen(false)}
+        >
+          <div
+            className="bg-[#0a0e27] border border-red-900/60 rounded-lg p-6 max-w-lg w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="text-red-400" size={22} />
+                <h3 className="text-lg font-bold text-red-200">Очистка логов</h3>
+              </div>
+              <button
+                onClick={() => !purgeBusy && setPurgeOpen(false)}
+                className="text-[#8892a0] hover:text-white"
+                aria-label="Закрыть"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-sm text-[#8892a0] mb-4">
+              Действие необратимо. Выбери что именно удалить:
+            </p>
+
+            <div className="space-y-2">
+              <button
+                disabled={purgeBusy}
+                onClick={() => runPurge('older_than', 7)}
+                className="w-full text-left px-4 py-3 bg-[#16213e] hover:bg-[#1a2a4a] border border-[#2a3f5f] rounded disabled:opacity-50 flex items-center justify-between"
+              >
+                <div>
+                  <div className="font-semibold">Удалить старше 7 дней</div>
+                  <div className="text-xs text-[#8892a0]">Рекомендуется для ротации</div>
+                </div>
+                <Trash2 size={16} className="text-[#8892a0]" />
+              </button>
+
+              <button
+                disabled={purgeBusy}
+                onClick={() => runPurge('older_than', 30)}
+                className="w-full text-left px-4 py-3 bg-[#16213e] hover:bg-[#1a2a4a] border border-[#2a3f5f] rounded disabled:opacity-50 flex items-center justify-between"
+              >
+                <div>
+                  <div className="font-semibold">Удалить старше 30 дней</div>
+                  <div className="text-xs text-[#8892a0]">Долгая история не нужна для анти-склика</div>
+                </div>
+                <Trash2 size={16} className="text-[#8892a0]" />
+              </button>
+
+              <button
+                disabled={purgeBusy}
+                onClick={() => runPurge('not_clicked')}
+                className="w-full text-left px-4 py-3 bg-[#16213e] hover:bg-[#1a2a4a] border border-[#2a3f5f] rounded disabled:opacity-50 flex items-center justify-between"
+              >
+                <div>
+                  <div className="font-semibold">Удалить без клика</div>
+                  <div className="text-xs text-[#8892a0]">Оставить только реальные конверсии</div>
+                </div>
+                <Trash2 size={16} className="text-[#8892a0]" />
+              </button>
+
+              <button
+                disabled={purgeBusy}
+                onClick={() => runPurge('blocked')}
+                className="w-full text-left px-4 py-3 bg-[#16213e] hover:bg-[#1a2a4a] border border-[#2a3f5f] rounded disabled:opacity-50 flex items-center justify-between"
+              >
+                <div>
+                  <div className="font-semibold">Удалить отмеченные «Блок»</div>
+                  <div className="text-xs text-[#8892a0]">После экспорта IP в Директ</div>
+                </div>
+                <Trash2 size={16} className="text-[#8892a0]" />
+              </button>
+
+              <div className="mt-4 pt-4 border-t border-red-900/40">
+                <div className="text-xs uppercase tracking-wide text-red-400 font-bold mb-2">
+                  Полная очистка
+                </div>
+                <p className="text-xs text-[#8892a0] mb-2">
+                  Удалит <span className="text-red-300 font-semibold">ВСЕ</span> записи из таблицы. Для подтверждения введи <span className="font-mono text-red-300">DELETE</span>:
+                </p>
+                <input
+                  type="text"
+                  value={purgeConfirm}
+                  onChange={(e) => setPurgeConfirm(e.target.value)}
+                  placeholder="DELETE"
+                  className="w-full bg-[#0f1428] border border-red-900/40 rounded px-3 py-2 text-sm mb-2 font-mono"
+                  disabled={purgeBusy}
+                />
+                <button
+                  disabled={purgeBusy || purgeConfirm !== 'DELETE'}
+                  onClick={() => runPurge('all')}
+                  className="w-full px-4 py-2.5 bg-red-700 hover:bg-red-600 disabled:bg-red-950 disabled:text-red-700 disabled:cursor-not-allowed rounded text-sm font-semibold flex items-center justify-center gap-2"
+                >
+                  <AlertTriangle size={14} />
+                  Удалить ВСЕ логи
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
