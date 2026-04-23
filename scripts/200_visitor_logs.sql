@@ -97,25 +97,26 @@ CREATE INDEX IF NOT EXISTS idx_visitor_logs_risk
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_ip_time
   ON public.visitor_logs (ip, created_at DESC);
 
--- Aggregation helper used by future "top offenders" widget. Previous
--- version used `LATERAL unnest(labels)` without an alias which makes
--- `array_agg(DISTINCT unnest)` ambiguous (same identifier as both the
--- function name and the implicit column) and fails at CREATE time.
--- Re-written to use a scalar aggregate over labels via a subquery so
--- the view stays simple and portable.
+-- Aggregation helper used by future "top offenders" widget. We keep
+-- the main GROUP BY simple and use a correlated subquery for the
+-- distinct-labels list — Postgres forbids nesting aggregates like
+-- `array_agg(array_agg(...))` but a correlated subquery that re-scans
+-- the table per group works fine and is cheap thanks to the (ip) btree.
 CREATE OR REPLACE VIEW public.visitor_logs_ip_summary AS
 SELECT
-  ip,
-  COUNT(*)                                                 AS visits,
-  COUNT(*) FILTER (WHERE clicked)                          AS clicks,
-  MAX(risk_score)                                          AS max_risk,
-  (SELECT array_agg(DISTINCT l) FROM unnest(
-     (SELECT array_agg(x) FROM unnest(array_agg(labels)) AS a(x))
-   ) AS l)                                                 AS all_labels,
-  MIN(created_at)                                          AS first_seen,
-  MAX(created_at)                                          AS last_seen
-FROM public.visitor_logs
-GROUP BY ip;
+  v.ip,
+  COUNT(*)                          AS visits,
+  COUNT(*) FILTER (WHERE v.clicked) AS clicks,
+  MAX(v.risk_score)                 AS max_risk,
+  MIN(v.created_at)                 AS first_seen,
+  MAX(v.created_at)                 AS last_seen,
+  ARRAY(
+    SELECT DISTINCT label
+    FROM public.visitor_logs v2, unnest(v2.labels) AS label
+    WHERE v2.ip = v.ip
+  )                                 AS all_labels
+FROM public.visitor_logs v
+GROUP BY v.ip;
 
 -- Grants for the application role. Required when the migration is
 -- run as `postgres` (bootstrap) while the app connects as `myuser`.
