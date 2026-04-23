@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GamePortal — Игровой информационный портал</title>
+  <meta name="description" content="Актуальные материалы, советы и гайды для мобильных геймеров. Открытый ресурс сообщества." />
+  <meta name="robots" content="index, follow" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f8fafc;
+      --primary:   #1e293b;
+      --accent:    #3b82f6;
+      --highlight: #fbbf24;
+      --muted:     #64748b;
+      --border:    #e2e8f0;
+      --white:     #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--primary);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ---------- UTILITY ---------- */
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
+
+    /* ---------- INFO BAR ---------- */
+    .info-bar {
+      background: var(--primary);
+      color: var(--bg);
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .06em;
+      padding: .375rem 1rem;
+    }
+
+    /* ---------- NAV ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248,250,252,.93);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .625rem;
+    }
+    .nav-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-logo-name {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+    }
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: .375rem .75rem;
+      border-radius: 6px;
+      transition: background .15s;
+    }
+    .nav-links a:hover { background: #f1f5f9; }
+
+    /* ---------- HERO ---------- */
+    .hero { padding: 4rem 0 5rem; }
+    @media (min-width: 640px) { .hero { padding: 5rem 0 6rem; } }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: .25rem .625rem;
+      border-radius: 999px;
+      background: rgba(59,130,246,.1);
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title-main {
+      display: block;
+      font-size: clamp(2.8rem, 10vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: -.04em;
+      line-height: 1;
+      color: var(--primary);
+    }
+    .hero-title-sub {
+      display: block;
+      font-size: clamp(1.4rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      color: var(--muted);
+      margin-top: .5rem;
+    }
+
+    .hero-desc {
+      margin-top: 1.5rem;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 600px;
+    }
+    @media (min-width: 640px) { .hero-desc { font-size: 1.1rem; } }
+
+    /* checkbox */
+    .terms-label {
+      display: flex;
+      align-items: flex-start;
+      gap: .625rem;
+      cursor: pointer;
+      margin-top: 2rem;
+      max-width: 560px;
+    }
+    .terms-label input[type=checkbox] {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .terms-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .terms-text a { color: var(--accent); text-decoration: underline; }
+
+    /* CTA */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity .15s, transform .15s;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-disabled { background: #cbd5e1; color: #fff; cursor: not-allowed; }
+    .btn-disabled:hover { opacity: 1; transform: none; }
+    .cta-note { font-size: 12px; color: var(--muted); }
+
+    /* Arrow icon inline */
+    .ico { width: 16px; height: 16px; display: inline-block; vertical-align: middle; }
+
+    /* ---------- STATS ---------- */
+    .stats-section {
+      background: var(--primary);
+      padding: 2.5rem 0;
+    }
+    @media (min-width: 640px) { .stats-section { padding: 3.5rem 0; } }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem 2rem;
+    }
+    @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-num {
+      display: block;
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 900;
+      color: var(--highlight);
+      line-height: 1;
+    }
+    .stat-lbl {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(248,250,252,.6);
+      margin-top: .25rem;
+    }
+
+    /* ---------- FEATURES ---------- */
+    .features-section { padding: 3.5rem 0 5rem; }
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--accent);
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      color: var(--primary);
+      margin-bottom: 2.5rem;
+    }
+    .features-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+    .feature-card {
+      padding: 1.25rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      transition: box-shadow .2s;
+    }
+    .feature-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .feature-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(59,130,246,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: .75rem;
+    }
+    .feature-icon-wrap svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .feature-title { font-weight: 700; font-size: 15px; color: var(--primary); margin-bottom: .375rem; }
+    .feature-desc { font-size: 13px; line-height: 1.65; color: var(--muted); }
+
+    /* ---------- CTA BOTTOM ---------- */
+    .cta-bottom {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      padding: 3.5rem 0 5rem;
+      text-align: center;
+    }
+    .cta-bottom-title {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .cta-bottom-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 2rem 0;
+    }
+    .footer-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .5rem;
+    }
+    .footer-logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .footer-logo-name { font-weight: 700; font-size: 14px; }
+    .footer-desc { font-size: 12px; line-height: 1.6; color: var(--muted); }
+    .footer-col-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--accent);
+      margin-bottom: .5rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: .25rem; }
+    .footer-links a { font-size: 14px; color: var(--muted); }
+    .footer-links a:hover { text-decoration: underline; }
+    .footer-email { font-size: 14px; color: var(--muted); }
+    .footer-bottom {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .5rem;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .footer-disclaimer { margin-top: .75rem; font-size: 10px; color: var(--muted); line-height: 1.6; }
+
+    /* ---------- COOKIE BANNER ---------- */
+    .cookie-banner {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      left: 1rem;
+      max-width: 380px;
+      margin-left: auto;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.12);
+      padding: 1rem;
+      z-index: 999;
+    }
+    .cookie-text { font-size: 13px; color: var(--muted); margin-bottom: .75rem; line-height: 1.55; }
+    .cookie-text a { color: var(--accent); text-decoration: underline; }
+    .cookie-btn {
+      width: 100%;
+      padding: .5rem;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Info bar -->
+  <div class="info-bar">
+    Независимый информационный портал&nbsp;·&nbsp;Контент в открытом доступе&nbsp;·&nbsp;0+
+  </div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="nav-logo">
+        <span class="nav-logo-badge">GP</span>
+        <span class="nav-logo-name">GamePortal</span>
+      </div>
+      <div class="nav-links">
+        <a href="about.html">О нас</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Контакты</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <article>
+    <div class="container hero">
+      <header>
+        <span class="badge">Мобильный шутер · Гайды</span>
+        <h1>
+          <span class="hero-title-main">GamePortal</span>
+          <span class="hero-title-sub">Стань лучшим игроком</span>
+        </h1>
+        <p class="hero-desc">
+          Открытый ресурс с актуальными материалами: тактики, разборы, советы от опытных игроков. Присоединяйся к сообществу.
+        </p>
+      </header>
+
+      <!-- Checkbox -->
+      <label class="terms-label">
+        <input type="checkbox" id="terms-check" />
+        <span class="terms-text">
+          Принимаю
+          <a href="privacy.html">политику конфиденциальности</a>
+          и
+          <a href="terms.html">пользовательское соглашение</a>
+        </span>
+      </label>
+
+      <!-- CTA -->
+      <div class="cta-row">
+        <a id="cta-btn" href="#" class="btn btn-disabled">
+          Перейти в канал
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+        <span class="cta-note">Открытый доступ</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- Stats -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div><span class="stat-num">50K+</span><span class="stat-lbl">Читателей</span></div>
+        <div><span class="stat-num">1200</span><span class="stat-lbl">Публикаций</span></div>
+        <div><span class="stat-num">ТОП</span><span class="stat-lbl">Рейтинг</span></div>
+        <div><span class="stat-num">24ч</span><span class="stat-lbl">Поддержка</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section">
+    <div class="container">
+      <p class="section-label">Разделы портала</p>
+      <h2 class="section-title">Что вы найдёте</h2>
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+          </div>
+          <p class="feature-title">Тактические разборы</p>
+          <p class="feature-desc">Детальный анализ позиций, точек и стратегий на популярных локациях.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <p class="feature-title">Обучающие материалы</p>
+          <p class="feature-desc">Пошаговые инструкции для игроков любого уровня подготовки.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <p class="feature-title">Соревновательный контент</p>
+          <p class="feature-desc">Анонсы мероприятий, турнирные сетки и результаты матчей.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrap">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <p class="feature-title">Поиск команды</p>
+          <p class="feature-desc">Раздел для поиска напарников и формирования составов.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="cta-bottom">
+    <div class="container">
+      <h2 class="cta-bottom-title">Присоединяйся</h2>
+      <p class="cta-bottom-sub">Получай актуальную информацию первым</p>
+      <a href="go.html" class="btn btn-primary">
+        Открыть ресурс
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">
+            <span class="footer-logo-badge">GP</span>
+            <span class="footer-logo-name">GamePortal</span>
+          </div>
+          <p class="footer-desc">Информационный ресурс для игрового сообщества. Не связан с разработчиками игр. 0+</p>
+        </div>
+        <div>
+          <p class="footer-col-label">Документы</p>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Конфиденциальность</a></li>
+            <li><a href="terms.html">Условия</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-col-label">Связь</p>
+          <p class="footer-email">info@gameportal.site</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GamePortal</span>
+        <span>Все права защищены</span>
+      </div>
+      <p class="footer-disclaimer">
+        Ресурс носит информационный характер. Продажа товаров и услуг не осуществляется. Персональные данные не собираются.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Cookie banner -->
+  <div class="cookie-banner" id="cookie-banner">
+    <p class="cookie-text">
+      Сайт использует cookies для корректной работы.
+      <a href="privacy.html">Подробнее</a>
+    </p>
+    <button class="cookie-btn" id="cookie-accept">Принять</button>
+  </div>
+
+  <script>
+    // ---- Cookie banner ----
+    const banner = document.getElementById('cookie-banner')
+    if (localStorage.getItem('gp_cookies') === 'accepted') banner.classList.add('hidden')
+    document.getElementById('cookie-accept').addEventListener('click', () => {
+      localStorage.setItem('gp_cookies', 'accepted')
+      banner.classList.add('hidden')
+    })
+
+    // ---- Terms checkbox & CTA ----
+    const TG_URL = 'https://t.me/global_news_so2'
+    const checkbox = document.getElementById('terms-check')
+    const ctaBtn   = document.getElementById('cta-btn')
+
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        ctaBtn.href = 'go.html'
+        ctaBtn.classList.remove('btn-disabled')
+        ctaBtn.classList.add('btn-primary')
+      } else {
+        ctaBtn.href = '#'
+        ctaBtn.classList.add('btn-disabled')
+        ctaBtn.classList.remove('btn-primary')
+      }
+    })
+
+    ctaBtn.addEventListener('click', e => {
+      if (!checkbox.checked) {
+        e.preventDefault()
+        alert('Необходимо принять условия использования')
+      }
+    })
+  </script>
+
+</body>
+</html>

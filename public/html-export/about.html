@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>О нас — GamePortal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; }
+    a { color: #3b82f6; }
+    .nav { background: rgba(248,250,252,.95); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
+    .nav-inner { max-width: 800px; margin: 0 auto; padding: 0 1rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 14px; text-decoration: none; color: inherit; }
+    .nav-badge { width: 30px; height: 30px; border-radius: 7px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .container { max-width: 800px; margin: 0 auto; padding: 3rem 1rem 4rem; }
+    .chip { display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: .2rem .6rem; border-radius: 999px; background: rgba(59,130,246,.1); color: #3b82f6; margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 900; letter-spacing: -.03em; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 .625rem; }
+    p { font-size: 15px; color: #475569; line-height: 1.8; margin-bottom: .75rem; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+    @media (min-width: 480px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; text-align: center; }
+    .stat-val { font-size: 2rem; font-weight: 900; color: #3b82f6; line-height: 1; }
+    .stat-lbl { font-size: 12px; color: #64748b; margin-top: .25rem; }
+    .back { display: inline-block; margin-top: 2rem; font-size: 13px; color: #64748b; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo"><span class="nav-badge">GP</span>GamePortal</a>
+      <a href="index.html" style="font-size:13px;color:#64748b;">← На главную</a>
+    </div>
+  </nav>
+  <div class="container">
+    <span class="chip">О проекте</span>
+    <h1>GamePortal</h1>
+    <p>GamePortal — независимый информационный ресурс для сообщества мобильных геймеров. Мы публикуем тактические разборы, обучающие материалы и актуальные новости соревновательной сцены.</p>
+    <p>Наша цель — сделать профессиональные знания доступными для каждого игрока независимо от уровня подготовки. Весь контент создаётся опытными игроками и проходит проверку перед публикацией.</p>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-val">50K+</div><div class="stat-lbl">Читателей</div></div>
+      <div class="stat-card"><div class="stat-val">1200</div><div class="stat-lbl">Публикаций</div></div>
+      <div class="stat-card"><div class="stat-val">2026</div><div class="stat-lbl">Основан</div></div>
+    </div>
+
+    <h2>Что мы публикуем</h2>
+    <p>Тактические разборы популярных локаций, пошаговые руководства для начинающих и опытных игроков, анонсы турниров и соревновательных событий, а также материалы для поиска команды.</p>
+
+    <h2>Независимость</h2>
+    <p>GamePortal не является официальным ресурсом каких-либо игровых компаний и не связан с разработчиками или издателями игр. Все торговые марки принадлежат их законным владельцам.</p>
+
+    <a href="index.html" class="back">← Вернуться на главную</a>
+  </div>
+</body>
+</html>

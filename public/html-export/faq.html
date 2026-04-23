@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ — GamePortal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; }
+    a { color: #3b82f6; }
+    .nav { background: rgba(248,250,252,.95); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
+    .nav-inner { max-width: 800px; margin: 0 auto; padding: 0 1rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 14px; text-decoration: none; color: inherit; }
+    .nav-badge { width: 30px; height: 30px; border-radius: 7px; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .container { max-width: 800px; margin: 0 auto; padding: 3rem 1rem 4rem; }
+    .chip { display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: .2rem .6rem; border-radius: 999px; background: rgba(59,130,246,.1); color: #3b82f6; margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 900; letter-spacing: -.03em; margin-bottom: 2rem; }
+    details { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; margin-bottom: .75rem; overflow: hidden; }
+    summary { padding: 1rem 1.25rem; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 1.25rem; color: #3b82f6; font-weight: 400; }
+    details[open] summary::after { content: '−'; }
+    .faq-body { padding: .75rem 1.25rem 1.25rem; font-size: 14px; color: #475569; line-height: 1.75; border-top: 1px solid #f1f5f9; }
+    .back { display: inline-block; margin-top: 2rem; font-size: 13px; color: #64748b; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo"><span class="nav-badge">GP</span>GamePortal</a>
+      <a href="index.html" style="font-size:13px;color:#64748b;">← На главную</a>
+    </div>
+  </nav>
+  <div class="container">
+    <span class="chip">Частые вопросы</span>
+    <h1>FAQ</h1>
+
+    <details>
+      <summary>Что такое GamePortal?</summary>
+      <div class="faq-body">GamePortal — независимый информационный ресурс для сообщества мобильных геймеров. Мы публикуем тактические разборы, гайды и новости соревновательной сцены.</div>
+    </details>
+
+    <details>
+      <summary>Портал связан с разработчиками игр?</summary>
+      <div class="faq-body">Нет. GamePortal является полностью независимым проектом и не имеет никакой связи с разработчиками, издателями или официальными представителями игр.</div>
+    </details>
+
+    <details>
+      <summary>Контент на портале платный?</summary>
+      <div class="faq-body">Весь контент предоставляется бесплатно и находится в открытом доступе. Портал не осуществляет продажу товаров, работ или услуг.</div>
+    </details>
+
+    <details>
+      <summary>Вы собираете мои данные?</summary>
+      <div class="faq-body">Портал не собирает персональные данные. Используются только технические cookie для корректной работы интерфейса. Подробности — в <a href="privacy.html">политике конфиденциальности</a>.</div>
+    </details>
+
+    <details>
+      <summary>Как связаться с администрацией?</summary>
+      <div class="faq-body">Пишите на почту <a href="mailto:info@gameportal.site">info@gameportal.site</a>. Отвечаем в течение рабочего дня.</div>
+    </details>
+
+    <details>
+      <summary>Куда ведёт кнопка «Перейти в канал»?</summary>
+      <div class="faq-body">Кнопка ведёт на информационный Telegram-канал сообщества, где публикуются материалы в удобном формате. Вступление добровольное и бесплатное.</div>
+    </details>
+
+    <a href="index.html" class="back">← Вернуться на главную</a>
+  </div>
+</body>
+</html>
