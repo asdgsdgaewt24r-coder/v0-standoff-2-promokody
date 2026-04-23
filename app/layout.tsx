@@ -1,7 +1,14 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Geist } from 'next/font/google'
 import './globals.css'
 import PushNotificationProvider from '@/components/push-notification-provider'
+
+// Yandex.Metrika counter ID. Kept as a top-level constant so we can
+// flip it via env later without touching markup. afterInteractive
+// loading strategy is the official Next.js recommendation for
+// analytics — runs after hydration so it never blocks LCP/TTI.
+const YM_COUNTER_ID = 108736530
 
 // `optional` eliminates the visible font-swap flash that users were
 // perceiving as a "half-second loading glitch": if the woff2 hasn't
@@ -44,6 +51,43 @@ export default function RootLayout({
         <PushNotificationProvider>
           {children}
         </PushNotificationProvider>
+
+        {/* Yandex.Metrika — webvisor + clickmap + accurate bounce
+            + trackLinks. Loaded after the page becomes interactive
+            so the counter never competes with critical CSS/JS for
+            bandwidth on the landing pages. */}
+        <Script id="yandex-metrika" strategy="afterInteractive">
+          {`
+            (function(m,e,t,r,i,k,a){
+              m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+              m[i].l=1*new Date();
+              for (var j = 0; j < document.scripts.length; j++) {
+                if (document.scripts[j].src === r) { return; }
+              }
+              k=e.createElement(t),a=e.getElementsByTagName(t)[0],
+              k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+            })(window, document, 'script',
+               'https://mc.yandex.ru/metrika/tag.js?id=${YM_COUNTER_ID}', 'ym');
+
+            ym(${YM_COUNTER_ID}, 'init', {
+              ssr: true,
+              webvisor: true,
+              clickmap: true,
+              ecommerce: 'dataLayer',
+              accurateTrackBounce: true,
+              trackLinks: true
+            });
+          `}
+        </Script>
+        <noscript>
+          <div>
+            <img
+              src={`https://mc.yandex.ru/watch/${YM_COUNTER_ID}`}
+              style={{ position: 'absolute', left: '-9999px' }}
+              alt=""
+            />
+          </div>
+        </noscript>
       </body>
     </html>
   )
