@@ -12,9 +12,8 @@ import PushNotificationProvider from '@/components/push-notification-provider'
 const _geist = Geist({ subsets: ['latin'], display: 'optional' });
 
 export const metadata: Metadata = {
-  title: 'Standoff 2 Промокоды',
-  description: 'Получи эксклюзивные промокоды для Standoff 2. Активируй награды и открывай предметы.',
-  generator: 'v0.app',
+  title: 'GamePortal — Игровой информационный портал',
+  description: 'Актуальные материалы, советы и гайды для мобильных геймеров. Открытый ресурс сообщества.',
   icons: {
     icon: [
       {
