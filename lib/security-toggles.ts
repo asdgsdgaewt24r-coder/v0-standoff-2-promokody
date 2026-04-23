@@ -166,13 +166,39 @@ export async function getSecurityToggles(): Promise<SecurityToggles> {
 }
 
 /**
- * Returns the cached active_landing value — sourced from the same underlying
- * site_settings row as the security toggles, so the hot path pays only one
- * DB query for both (and 0 queries while the 30s cache is warm).
+ * Returns the CURRENT active_landing directly from the DB — never cached.
+ *
+ * Why not use the 30s cache like the security toggles?
+ *
+ * The home page has to hot-swap between landings the INSTANT the admin
+ * clicks a new one. With a 30s TTL (or any cache at all), a visitor who
+ * loads `/` right after the admin flip sees the previous landing for
+ * up to 30 seconds. Worse, under PM2 cluster mode each worker holds its
+ * own cache — `invalidateSecurityToggles()` only clears the one that
+ * handled the PATCH, leaving other workers to keep serving stale
+ * landings until their own TTL expires. This is the exact "flash of
+ * previous landing" bug reported in production.
+ *
+ * A single `SELECT active_landing FROM site_settings WHERE id = 1`
+ * against a primary-key row with an already-warm pg pool costs well
+ * under 1 ms on localhost and ≤5 ms over TCP. Even at 500 concurrent
+ * visitors that's a rounding-error on Postgres — perfectly fine to
+ * skip caching on the hot path for correctness.
  */
 export async function getActiveLandingCached(): Promise<ActiveLanding> {
-  const s = await getCacheState()
-  return s.active_landing
+  try {
+    const { rows } = await pool.query(
+      `SELECT active_landing FROM site_settings WHERE id = 1 LIMIT 1`
+    )
+    const raw = rows[0]?.active_landing as string | null | undefined
+    if (raw && VALID_LANDINGS.includes(raw as ActiveLanding)) {
+      return raw as ActiveLanding
+    }
+    return 'promo'
+  } catch (e) {
+    console.error('[security-toggles] getActiveLandingCached failed:', e)
+    return 'promo'
+  }
 }
 
 export function invalidateSecurityToggles() {

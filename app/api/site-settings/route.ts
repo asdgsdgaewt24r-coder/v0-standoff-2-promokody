@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 import { invalidateSecurityToggles, type ActiveLanding } from '@/lib/security-toggles'
@@ -134,6 +135,18 @@ export async function PATCH(request: NextRequest) {
     // after the UPDATE succeeded AND the value actually changed.
     if (keys.includes('active_landing') && typeof body.active_landing === 'string') {
       emitLandingChange(body.active_landing as ActiveLanding)
+      // Tell Next.js to purge the cached RSC payload for the homepage in
+      // EVERY worker (cluster mode) and every visitor's Router Cache.
+      // Without this, a fresh visit to `/` right after a landing swap
+      // can still get served a stale RSC payload from Next.js' data
+      // cache, causing the ~100 ms "flash of previous landing". Works
+      // correctly under PM2 cluster mode because Next.js uses filesystem
+      // cache markers that every worker sees.
+      try {
+        revalidatePath('/', 'page')
+      } catch (err) {
+        console.error('[site-settings] revalidatePath failed:', err)
+      }
     }
 
     return NextResponse.json({

@@ -58,15 +58,8 @@ export default function LandingSwitcher({
 }) {
   const [landing, setLanding] = useState<ActiveLanding>(initialLanding)
 
-  // DEBUG: log initial landing to help diagnose the "flash of previous
-  // landing" issue. Remove after the flicker is confirmed fixed.
-  if (typeof window !== 'undefined') {
-    console.log('[v0] LandingSwitcher mount — initialLanding =', initialLanding)
-  }
-
   useEffect(() => {
     let cancelled = false
-    console.log('[v0] LandingSwitcher effect start — landing state =', initialLanding)
     let es: EventSource | null = null
     let fallbackTimer: number | null = null
     // Flag flips to true once the SSE connection is proven alive
@@ -80,14 +73,7 @@ export default function LandingSwitcher({
       // Only update state if the value actually changed — avoids a
       // spurious re-render (and visible flicker) when the poll/SSE
       // returns the same landing that SSR already rendered.
-      setLanding((prev) => {
-        if (prev === (next as ActiveLanding)) {
-          console.log('[v0] applyLanding — same value, skip:', next)
-          return prev
-        }
-        console.log('[v0] applyLanding — CHANGE:', prev, '→', next)
-        return next as ActiveLanding
-      })
+      setLanding((prev) => (prev === (next as ActiveLanding) ? prev : (next as ActiveLanding)))
     }
 
     const pollOnce = async () => {
