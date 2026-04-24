@@ -77,26 +77,56 @@ function getOrCreateSessionId(): string {
 function readCurrentParams() {
   if (typeof window === 'undefined') return {}
   const sp = new URLSearchParams(window.location.search)
+
+  const utm_source = sp.get('utm_source') || undefined
+  const utm_medium = sp.get('utm_medium') || undefined
+  const utm_campaign = sp.get('utm_campaign') || undefined
+  const utm_content = sp.get('utm_content') || undefined
+  const utm_term = sp.get('utm_term') || undefined
+  const yclid = sp.get('yclid') || undefined
+  const gclid = sp.get('gclid') || undefined
+
+  // Yandex.Direct dynamic macro values. Names match the tracking URL
+  // template documented in scripts/203_yandex_ad_macros.sql:
+  // `placement={source}&source_type={source_type}&position_type={...}&
+  //  device={device_type}&region={region_name}`.
+  const placement = sp.get('placement') || undefined
+  const source_type = sp.get('source_type') || undefined
+  const position_type = sp.get('position_type') || undefined
+  const device = sp.get('device') || undefined
+  const region = sp.get('region') || undefined
+
+  // A visit is a Yandex.Direct ad click *only* if Direct itself put
+  // evidence of it in the URL — either a yclid or one of the dynamic
+  // macros. Without this guard, any email/social/organic campaign that
+  // happens to use utm_* would pollute the ad_* columns and the admin
+  // would see fake "Яндекс.Директ" blocks in the visitor details.
+  const isDirectAd =
+    !!yclid ||
+    !!placement ||
+    !!source_type ||
+    !!position_type ||
+    utm_source === 'yandex'
+
   return {
-    utm_source: sp.get('utm_source') || undefined,
-    utm_medium: sp.get('utm_medium') || undefined,
-    utm_campaign: sp.get('utm_campaign') || undefined,
-    utm_content: sp.get('utm_content') || undefined,
-    utm_term: sp.get('utm_term') || undefined,
-    yclid: sp.get('yclid') || undefined,
-    gclid: sp.get('gclid') || undefined,
-    // Yandex.Direct dynamic macros. We expect the advertiser to set
-    // the tracking URL template in Direct to include these names
-    // exactly: `placement={source}&position_type={position_type}&...`
-    // See scripts/203_yandex_ad_macros.sql for the DB schema.
-    ad_placement: sp.get('placement') || undefined,
-    ad_source_type: sp.get('source_type') || undefined,
-    ad_position_type: sp.get('position_type') || undefined,
-    ad_device_type: sp.get('device') || undefined,
-    ad_region_name: sp.get('region') || undefined,
-    ad_campaign_name: sp.get('utm_campaign') || undefined,
-    ad_ad_id: sp.get('utm_content') || undefined,
-    ad_keyword: sp.get('utm_term') || undefined,
+    utm_source,
+    utm_medium,
+    utm_campaign,
+    utm_content,
+    utm_term,
+    yclid,
+    gclid,
+    ad_placement: isDirectAd ? placement : undefined,
+    ad_source_type: isDirectAd ? source_type : undefined,
+    ad_position_type: isDirectAd ? position_type : undefined,
+    ad_device_type: isDirectAd ? device : undefined,
+    ad_region_name: isDirectAd ? region : undefined,
+    // The three UTM-aliased Direct macros. Direct maps them onto UTM
+    // params in the same template, so we just reuse those values —
+    // but only when we're confident this is actually a Direct click.
+    ad_campaign_name: isDirectAd ? utm_campaign : undefined,
+    ad_ad_id: isDirectAd ? utm_content : undefined,
+    ad_keyword: isDirectAd ? utm_term : undefined,
   }
 }
 
