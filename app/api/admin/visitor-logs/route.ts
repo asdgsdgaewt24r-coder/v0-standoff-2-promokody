@@ -90,6 +90,17 @@ export async function GET(req: NextRequest) {
   const referrerHost = u.searchParams.get('referrer_host')
   if (referrerHost) add('referrer_host ILIKE ?', `%${referrerHost.replace(/^https?:\/\//, '').replace(/\/$/, '')}%`)
 
+  // Yandex.Direct {source} macro — exact RSA placement domain injected
+  // by Yandex into the landing URL. ILIKE substring so the admin can
+  // start with "auto" and see all *auto.* placements.
+  const adPlacement = u.searchParams.get('ad_placement')
+  if (adPlacement) add('ad_placement ILIKE ?', `%${adPlacement.trim()}%`)
+
+  // Yandex.Direct {source_type} — "search" or "context". The main
+  // single-click-fraud filter: set to "context" to isolate RSA.
+  const adSourceType = u.searchParams.get('ad_source_type')
+  if (adSourceType) add('ad_source_type = ?', adSourceType)
+
   const search = u.searchParams.get('search')
   if (search) {
     // Single bound parameter reused across all 4 columns — $n can be
@@ -131,6 +142,9 @@ export async function GET(req: NextRequest) {
         created_at, ip, country, city, isp, device_type, browser, os,
         landing_type,
         traffic_source, referrer_host,
+        ad_placement, ad_source_type, ad_position_type,
+        ad_device_type, ad_region_name,
+        ad_campaign_name, ad_ad_id, ad_keyword,
         original_referrer, original_page_url,
         original_utm_source, original_utm_medium, original_utm_campaign,
         original_yclid, original_gclid,
@@ -147,6 +161,9 @@ export async function GET(req: NextRequest) {
       'created_at','ip','country','city','isp','device_type','browser','os',
       'landing_type',
       'traffic_source','referrer_host',
+      'ad_placement','ad_source_type','ad_position_type',
+      'ad_device_type','ad_region_name',
+      'ad_campaign_name','ad_ad_id','ad_keyword',
       'original_referrer','original_page_url',
       'original_utm_source','original_utm_medium','original_utm_campaign',
       'original_yclid','original_gclid',

@@ -153,6 +153,16 @@ export async function POST(req: NextRequest) {
       gclid: origGclid,
     })
 
+    // Yandex.Direct dynamic macros — when present these override the
+    // generic traffic-source classification with a definitive verdict.
+    // source_type='context' means RSA (партнёрская сеть), 'search'
+    // means Яндекс.Поиск. ad_placement is the exact RSA domain.
+    if (body.ad_source_type === 'context' && body.ad_placement && body.ad_placement !== 'none') {
+      // If a direct ad served in RSA brought this visitor, tag it so
+      // the admin can filter for "only RSA clicks" in the logger.
+      cls.labels.push('rsa-click')
+    }
+
     const { rows } = await pool.query(
       `INSERT INTO visitor_logs (
          visitor_id, session_id,
@@ -168,6 +178,9 @@ export async function POST(req: NextRequest) {
          original_utm_content, original_utm_term,
          original_yclid, original_gclid,
          referrer_host, traffic_source,
+         ad_placement, ad_source_type, ad_position_type,
+         ad_device_type, ad_region_name,
+         ad_campaign_name, ad_ad_id, ad_keyword,
          labels, risk_score
        ) VALUES (
          $1,$2,
@@ -183,7 +196,10 @@ export async function POST(req: NextRequest) {
          $41,$42,
          $43,$44,
          $45,$46,
-         $47,$48
+         $47,$48,$49,
+         $50,$51,
+         $52,$53,$54,
+         $55,$56
        ) RETURNING id`,
       [
         body.visitor_id ?? null, body.session_id ?? null,
@@ -199,6 +215,9 @@ export async function POST(req: NextRequest) {
         body.original_utm_content ?? body.utm_content ?? null, body.original_utm_term ?? body.utm_term ?? null,
         origYclid, origGclid,
         referrerHost, trafficSource,
+        body.ad_placement ?? null, body.ad_source_type ?? null, body.ad_position_type ?? null,
+        body.ad_device_type ?? null, body.ad_region_name ?? null,
+        body.ad_campaign_name ?? null, body.ad_ad_id ?? null, body.ad_keyword ?? null,
         cls.labels, cls.risk,
       ]
     )

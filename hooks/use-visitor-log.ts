@@ -32,6 +32,18 @@ type FirstTouch = {
   utm_term?: string
   yclid?: string
   gclid?: string
+  // Yandex Direct dynamic macros — injected by Yandex itself into the
+  // landing URL when the user clicks an ad. These survive mobile
+  // in-app browsers and Referrer-Policy: no-referrer because they are
+  // in the URL query string, not in the referrer header.
+  ad_placement?: string      // {source} — "auto.ru" / "pikabu.ru" / "none"
+  ad_source_type?: string    // {source_type} — "search" | "context"
+  ad_position_type?: string  // {position_type} — "premium" | "dynamic_places" | "other" | "none"
+  ad_device_type?: string    // {device_type} — "desktop" | "mobile" | "tablet"
+  ad_region_name?: string    // {region_name}
+  ad_campaign_name?: string  // {campaign_name_lat}
+  ad_ad_id?: string          // {ad_id}
+  ad_keyword?: string        // {keyword}
 }
 
 function getOrCreateVisitorId(): string {
@@ -73,6 +85,18 @@ function readCurrentParams() {
     utm_term: sp.get('utm_term') || undefined,
     yclid: sp.get('yclid') || undefined,
     gclid: sp.get('gclid') || undefined,
+    // Yandex.Direct dynamic macros. We expect the advertiser to set
+    // the tracking URL template in Direct to include these names
+    // exactly: `placement={source}&position_type={position_type}&...`
+    // See scripts/203_yandex_ad_macros.sql for the DB schema.
+    ad_placement: sp.get('placement') || undefined,
+    ad_source_type: sp.get('source_type') || undefined,
+    ad_position_type: sp.get('position_type') || undefined,
+    ad_device_type: sp.get('device') || undefined,
+    ad_region_name: sp.get('region') || undefined,
+    ad_campaign_name: sp.get('utm_campaign') || undefined,
+    ad_ad_id: sp.get('utm_content') || undefined,
+    ad_keyword: sp.get('utm_term') || undefined,
   }
 }
 
@@ -157,6 +181,21 @@ export function useVisitorLog(landingType: LandingType) {
       original_utm_term: firstTouch.utm_term,
       original_yclid: firstTouch.yclid,
       original_gclid: firstTouch.gclid,
+
+      // Yandex Direct dynamic macros from the landing URL. These are
+      // 100% reliable (Yandex injects them server-side) unlike referrer
+      // which gets stripped by Referrer-Policy/mobile apps/etc. When
+      // present, `ad_placement` is the single most valuable field for
+      // click-fraud defense because it names the exact RSA site that
+      // served the impression.
+      ad_placement: firstTouch.ad_placement,
+      ad_source_type: firstTouch.ad_source_type,
+      ad_position_type: firstTouch.ad_position_type,
+      ad_device_type: firstTouch.ad_device_type,
+      ad_region_name: firstTouch.ad_region_name,
+      ad_campaign_name: firstTouch.ad_campaign_name,
+      ad_ad_id: firstTouch.ad_ad_id,
+      ad_keyword: firstTouch.ad_keyword,
 
       // Device / browser fingerprint.
       screen_width: window.screen?.width ?? null,

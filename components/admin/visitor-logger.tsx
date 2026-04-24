@@ -50,6 +50,18 @@ interface LogRow {
   original_gclid: string | null
   referrer_host: string | null
   traffic_source: string | null
+  // Yandex.Direct dynamic URL macros — populated whenever the landing
+  // URL contained ?placement={source}&position_type=... from Direct's
+  // tracking template. Lets the admin see the exact RSA domain where
+  // the ad was shown (e.g. "auto.ru") without relying on referrer.
+  ad_placement: string | null
+  ad_source_type: string | null
+  ad_position_type: string | null
+  ad_device_type: string | null
+  ad_region_name: string | null
+  ad_campaign_name: string | null
+  ad_ad_id: string | null
+  ad_keyword: string | null
   clicked: boolean
   first_click_ms: number | null
   time_on_page_ms: number | null
@@ -84,6 +96,12 @@ interface Filters {
   search: string
   traffic_source: string
   referrer_host: string
+  // Filter by Yandex.Direct RSA placement domain. Accepts substring
+  // (`yandex.ru`, `auto`, etc) for quick drill-down on scam placements.
+  ad_placement: string
+  // Filter by {source_type} — "search" or "context" — to isolate RSA
+  // traffic (the source of 90% of click fraud) from search traffic.
+  ad_source_type: string
 }
 
 const EMPTY_FILTERS: Filters = {
@@ -101,6 +119,8 @@ const EMPTY_FILTERS: Filters = {
   search: '',
   traffic_source: '',
   referrer_host: '',
+  ad_placement: '',
+  ad_source_type: '',
 }
 
 const LABEL_COLORS: Record<string, string> = {
@@ -167,6 +187,8 @@ export default function VisitorLogger() {
     if (filters.search) p.set('search', filters.search)
     if (filters.traffic_source) p.set('traffic_source', filters.traffic_source)
     if (filters.referrer_host) p.set('referrer_host', filters.referrer_host)
+    if (filters.ad_placement) p.set('ad_placement', filters.ad_placement)
+    if (filters.ad_source_type) p.set('ad_source_type', filters.ad_source_type)
     Object.entries(extra).forEach(([k, v]) => p.set(k, v))
     return p.toString()
   }, [filters])
@@ -466,6 +488,18 @@ export default function VisitorLogger() {
             value={filters.referrer_host}
             onChange={(v) => setFilters((f) => ({ ...f, referrer_host: v }))}
           />
+          <FilterInput
+            placeholder="Площадка РСЯ (напр. auto.ru)"
+            value={filters.ad_placement}
+            onChange={(v) => setFilters((f) => ({ ...f, ad_placement: v }))}
+          />
+          <FilterSelect
+            label="Тип рекламы"
+            value={filters.ad_source_type}
+            options={['', 'search', 'context']}
+            labelsMap={{ '': 'любой', search: 'Яндекс Поиск', context: 'РСЯ (сеть)' }}
+            onChange={(v) => setFilters((f) => ({ ...f, ad_source_type: v }))}
+          />
           <FilterSelect
             label="UTM source"
             value={filters.utm_source}
@@ -601,6 +635,7 @@ export default function VisitorLogger() {
               <th className="px-3 py-2 text-left text-[#8892a0]">География</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Устройство</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Источник</th>
+              <th className="px-3 py-2 text-left text-[#8892a0]">Площадка</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">UTM</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Клик</th>
               <th className="px-3 py-2 text-left text-[#8892a0]">Метки</th>
@@ -609,7 +644,7 @@ export default function VisitorLogger() {
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-[#8892a0]">
+                <td colSpan={11} className="py-12 text-center text-[#8892a0]">
                   {loading ? 'Загрузка…' : 'Нет записей под текущим фильтром'}
                 </td>
               </tr>
@@ -682,6 +717,29 @@ export default function VisitorLogger() {
                       </>
                     )
                   })()}
+                </td>
+                <td className="px-3 py-2 text-xs">
+                  {/* Yandex.Direct {source} macro. When the landing
+                      URL carried ?placement=... we know exactly which
+                      RSA site served the impression — the single
+                      biggest lever against click fraud. */}
+                  {r.ad_placement && r.ad_placement !== 'none' ? (
+                    <>
+                      <div className="font-mono text-[11px] text-green-400 truncate max-w-[10rem]" title={r.ad_placement}>
+                        {r.ad_placement}
+                      </div>
+                      {r.ad_source_type && (
+                        <div className="text-[10px] text-[#8892a0]">
+                          {r.ad_source_type === 'context' ? 'РСЯ' : 'Поиск'}
+                          {r.ad_position_type && r.ad_position_type !== 'none' && ` · ${r.ad_position_type}`}
+                        </div>
+                      )}
+                    </>
+                  ) : r.ad_source_type === 'search' ? (
+                    <span className="text-[10px] text-[#8892a0]">Яндекс Поиск</span>
+                  ) : (
+                    <span className="text-[#4a5568]">—</span>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-xs text-[#8892a0]">
                   {r.utm_source ? (
@@ -940,6 +998,46 @@ function DetailModal({ row, onClose }: { row: LogRow; onClose: () => void }) {
             <Kv k="Первый yclid" v={row.original_yclid || '—'} mono />
             <Kv k="Первый gclid" v={row.original_gclid || '—'} mono />
           </Section>
+
+          {/* Yandex.Direct dynamic macros. Rendered only when we
+              actually received them — otherwise this is noise on
+              organic/direct traffic. */}
+          {(row.ad_placement || row.ad_source_type || row.ad_campaign_name) && (
+            <Section title="Яндекс.Директ (макросы {source}, {position_type}, ...)">
+              <Kv
+                k="Площадка (где показана реклама)"
+                v={row.ad_placement && row.ad_placement !== 'none'
+                  ? row.ad_placement
+                  : row.ad_source_type === 'search'
+                    ? 'Поиск Яндекса'
+                    : '—'}
+                mono
+              />
+              <Kv
+                k="Тип площадки"
+                v={
+                  row.ad_source_type === 'context' ? 'РСЯ (контекстная сеть)' :
+                  row.ad_source_type === 'search'  ? 'Поиск Яндекса' :
+                  '—'
+                }
+              />
+              <Kv
+                k="Тип блока"
+                v={
+                  row.ad_position_type === 'premium'        ? 'Премиум-показы' :
+                  row.ad_position_type === 'dynamic_places' ? 'Динамические места' :
+                  row.ad_position_type === 'other'          ? 'Справа / внизу' :
+                  row.ad_position_type === 'none'           ? 'РСЯ / внешняя сеть' :
+                  row.ad_position_type || '—'
+                }
+              />
+              <Kv k="Тип устройства (от Яндекса)" v={row.ad_device_type || '—'} />
+              <Kv k="Регион показа" v={row.ad_region_name || '—'} />
+              <Kv k="Кампания (лат.)" v={row.ad_campaign_name || '—'} mono />
+              <Kv k="ID объявления" v={row.ad_ad_id || '—'} mono />
+              <Kv k="Ключевая фраза" v={row.ad_keyword || '—'} />
+            </Section>
+          )}
 
           <Section title="Текущая страница">
             <Kv k="URL" v={row.page_url} />
