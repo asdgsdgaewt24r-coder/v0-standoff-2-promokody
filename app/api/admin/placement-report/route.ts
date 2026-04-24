@@ -30,11 +30,12 @@ export async function GET(req: NextRequest) {
   const search = (u.searchParams.get('search') || '').trim()
 
   // Guard against zero/negative windows which would produce an empty set
-  // and confuse the UI. `NOW() - INTERVAL $1 day` is parameterised safely
-  // via the integer we clamped above.
+  // and confuse the UI. `$1::int * INTERVAL '1 day'` is the safest way to
+  // parameterise a dynamic interval — `$1 || ' days'` would fail because
+  // Postgres cannot concat integer with text without an explicit cast.
   const params: unknown[] = [days]
   const where: string[] = [
-    `created_at >= NOW() - ($1 || ' days')::interval`,
+    `created_at >= NOW() - ($1::int * INTERVAL '1 day')`,
     `ad_placement IS NOT NULL`,
     `ad_placement <> ''`,
     `ad_placement <> 'none'`,
