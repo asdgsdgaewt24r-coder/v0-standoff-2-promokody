@@ -113,15 +113,16 @@ export default function PlacementReport() {
   }, [load, search])
 
   const sorted = useMemo(() => {
-    const key: (r: PlacementRow) => number = {
-      visits: (r) => r.visits,
-      clicks: (r) => r.clicks,
-      ctr: (r) => r.ctr_pct,
-      bounce: (r) => r.bounce_pct,
-      risk: (r) => r.avg_risk,
-      datacenter: (r) => r.datacenter_pct,
-      suspicious: (r) => r.suspicious_pct,
-    }[sort]
+    const keys: Record<Sort, (r: PlacementRow) => number> = {
+      visits: (r: PlacementRow) => r.visits,
+      clicks: (r: PlacementRow) => r.clicks,
+      ctr: (r: PlacementRow) => r.ctr_pct,
+      bounce: (r: PlacementRow) => r.bounce_pct,
+      risk: (r: PlacementRow) => r.avg_risk,
+      datacenter: (r: PlacementRow) => r.datacenter_pct,
+      suspicious: (r: PlacementRow) => r.suspicious_pct,
+    }
+    const key = keys[sort]
     return [...rows].sort((a, b) => key(b) - key(a))
   }, [rows, sort])
 
