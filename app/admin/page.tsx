@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Gamepad2, Radar } from 'lucide-react'
+import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Gamepad2, Radar, Globe } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
@@ -10,10 +10,12 @@ import ReviewsEditor from '@/components/admin/reviews-editor'
 import LinkShortener from '@/components/admin/link-shortener'
 import HrcEditor from '@/components/admin/hrc-editor'
 import VisitorLogger from '@/components/admin/visitor-logger'
+import PlacementReport from '@/components/admin/placement-report'
 
 type Tab =
   | 'analytics'
   | 'logger'
+  | 'placements'
   | 'notifications'
   | 'subscriptions'
   | 'landings'
@@ -317,6 +319,7 @@ export default function AdminPage() {
           {[
             { id: 'analytics' as Tab, label: 'Аналитика', icon: BarChart3 },
             { id: 'logger' as Tab, label: 'Логгер / анти-склик', icon: Radar },
+            { id: 'placements' as Tab, label: 'Площадки РСЯ', icon: Globe },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
@@ -347,6 +350,8 @@ export default function AdminPage() {
         {activeTab === 'analytics' && <AnalyticsDashboard />}
 
         {activeTab === 'logger' && <VisitorLogger />}
+
+        {activeTab === 'placements' && <PlacementReport />}
 
         {activeTab === 'tasks' && <TasksEditor />}
 
