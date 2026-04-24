@@ -74,27 +74,44 @@ function getOrCreateSessionId(): string {
   }
 }
 
+/**
+ * Treats values like `{source}`, `{position_type}`, `{yclid}` etc as
+ * absent. Yandex.Direct's moderation crawler — and any human/bot that
+ * opens the raw tracking-URL template directly — visits the landing
+ * with macros NOT substituted. We must not store these literals in
+ * the DB or they pollute every aggregate ("top placement: {source}").
+ */
+function cleanMacro(v: string | null): string | undefined {
+  if (!v) return undefined
+  const trimmed = v.trim()
+  if (!trimmed) return undefined
+  // Any value starting with `{` and ending with `}` is an unfilled
+  // Yandex/Google ad macro placeholder — treat as missing.
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) return undefined
+  return trimmed
+}
+
 function readCurrentParams() {
   if (typeof window === 'undefined') return {}
   const sp = new URLSearchParams(window.location.search)
 
-  const utm_source = sp.get('utm_source') || undefined
-  const utm_medium = sp.get('utm_medium') || undefined
-  const utm_campaign = sp.get('utm_campaign') || undefined
-  const utm_content = sp.get('utm_content') || undefined
-  const utm_term = sp.get('utm_term') || undefined
-  const yclid = sp.get('yclid') || undefined
-  const gclid = sp.get('gclid') || undefined
+  const utm_source = cleanMacro(sp.get('utm_source'))
+  const utm_medium = cleanMacro(sp.get('utm_medium'))
+  const utm_campaign = cleanMacro(sp.get('utm_campaign'))
+  const utm_content = cleanMacro(sp.get('utm_content'))
+  const utm_term = cleanMacro(sp.get('utm_term'))
+  const yclid = cleanMacro(sp.get('yclid'))
+  const gclid = cleanMacro(sp.get('gclid'))
 
   // Yandex.Direct dynamic macro values. Names match the tracking URL
   // template documented in scripts/203_yandex_ad_macros.sql:
   // `placement={source}&source_type={source_type}&position_type={...}&
   //  device={device_type}&region={region_name}`.
-  const placement = sp.get('placement') || undefined
-  const source_type = sp.get('source_type') || undefined
-  const position_type = sp.get('position_type') || undefined
-  const device = sp.get('device') || undefined
-  const region = sp.get('region') || undefined
+  const placement = cleanMacro(sp.get('placement'))
+  const source_type = cleanMacro(sp.get('source_type'))
+  const position_type = cleanMacro(sp.get('position_type'))
+  const device = cleanMacro(sp.get('device'))
+  const region = cleanMacro(sp.get('region'))
 
   // A visit is a Yandex.Direct ad click *only* if Direct itself put
   // evidence of it in the URL — either a yclid or one of the dynamic

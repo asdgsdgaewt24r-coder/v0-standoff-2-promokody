@@ -163,6 +163,27 @@ export async function POST(req: NextRequest) {
       cls.labels.push('rsa-click')
     }
 
+    // Detect Yandex.Direct moderation crawler / template smoke-tests.
+    // When Direct's bot opens the raw landing template, the URL still
+    // contains literal `{source}` macros. The client sanitizes them
+    // before sending so the ad_* columns are NULL — but we can detect
+    // this from the original page URL and tag the visit so the admin
+    // can hide these from analytics. This typically happens whenever
+    // an ad's tracking URL changes (every time you save the campaign).
+    const rawUrlForBotCheck = String(body.original_page_url ?? body.page_url ?? '')
+    if (
+      rawUrlForBotCheck.includes('{source}') ||
+      rawUrlForBotCheck.includes('{position_type}') ||
+      rawUrlForBotCheck.includes('{campaign_name_lat}') ||
+      rawUrlForBotCheck.includes('{yclid}')
+    ) {
+      cls.labels.push('direct-template-probe')
+      // These are Yandex's own infrastructure visits — not real users.
+      // Bump risk so they sort to the top of the suspicious-visits view
+      // and never get counted as real RSA clicks.
+      cls.risk = Math.max(cls.risk, 90)
+    }
+
     const { rows } = await pool.query(
       `INSERT INTO visitor_logs (
          visitor_id, session_id,
