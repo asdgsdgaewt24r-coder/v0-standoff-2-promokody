@@ -1,14 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Gamepad2, Radar, Globe } from 'lucide-react'
+import { LogOut, Send, BarChart3, Users, Shield, ListChecks, Star, Trophy, Link2, Layout, Radar, Globe } from 'lucide-react'
 import AnalyticsDashboard from '@/components/admin/analytics-dashboard'
 import TasksEditor from '@/components/admin/tasks-editor'
 import PushSender from '@/components/admin/push-sender'
 import CompletionScreenEditor from '@/components/admin/completion-screen-editor'
 import ReviewsEditor from '@/components/admin/reviews-editor'
 import LinkShortener from '@/components/admin/link-shortener'
-import HrcEditor from '@/components/admin/hrc-editor'
 import VisitorLogger from '@/components/admin/visitor-logger'
 import PlacementReport from '@/components/admin/placement-report'
 
@@ -24,7 +23,6 @@ type Tab =
   | 'reviews'
   | 'completion'
   | 'links'
-  | 'hrc'
 
 type Landing = 'knife' | 'knife2' | 'hrc'
 
@@ -324,7 +322,6 @@ export default function AdminPage() {
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
             { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
-            { id: 'hrc' as Tab, label: 'HRC (Standoff 2)', icon: Gamepad2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
             { id: 'landings' as Tab, label: 'Лендинги', icon: Layout },
@@ -354,8 +351,6 @@ export default function AdminPage() {
         {activeTab === 'placements' && <PlacementReport />}
 
         {activeTab === 'tasks' && <TasksEditor />}
-
-        {activeTab === 'hrc' && <HrcEditor />}
 
         {activeTab === 'completion' && <CompletionScreenEditor />}
 

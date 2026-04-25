@@ -1,446 +1,296 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
-import { ChevronRight, Zap, Crosshair, Medal, UsersRound } from 'lucide-react'
+import { ArrowRight, Sparkles, Shield, Newspaper, BookOpen } from 'lucide-react'
 import { useAnalytics } from '@/hooks/use-analytics'
+import SiteHeader from '@/components/hrc/site-header'
+import SiteFooter from '@/components/hrc/site-footer'
+import PromoCard from '@/components/hrc/promo-card'
+import { getPromoCodesSorted } from '@/lib/hrc-content/promo-codes'
+import { getNewsSorted, NEWS_CATEGORIES } from '@/lib/hrc-content/news'
+import { GUIDES, TOPICS } from '@/lib/hrc-content/guides'
 
-// GamePortal — информационный веб-ресурс для мобильных шутеров.
-// Адаптивный макет, минималистичная палитра, уникальная структура.
-
-interface PortalConfig {
-  badge_text: string
-  title_line_1: string
-  title_line_2: string
-  subtitle: string
-  cta_text: string
-  cta_url: string
-  cta_note: string
-  stat_1_value: string
-  stat_1_label: string
-  stat_2_value: string
-  stat_2_label: string
-  stat_3_value: string
-  stat_3_label: string
-  stat_4_value: string
-  stat_4_label: string
-  feature_1_title: string
-  feature_1_desc: string
-  feature_2_title: string
-  feature_2_desc: string
-  feature_3_title: string
-  feature_3_desc: string
-  feature_4_title: string
-  feature_4_desc: string
-  bottom_title: string
-  bottom_subtitle: string
-  bottom_cta_text: string
-  bottom_cta_url: string
-}
-
-const DEFAULT_CONFIG: PortalConfig = {
-  badge_text: 'Мобильный шутер · Гайды',
-  title_line_1: 'GamePortal',
-  title_line_2: 'Стань лучшим игроком',
-  subtitle: 'Открытый ресурс с актуальными материалами: тактики, разборы, советы от опытных игроков. Присоединяйся к сообществу.',
-  cta_text: 'Перейти в канал',
-  cta_url: 'https://t.me/global_news_so2',
-  cta_note: 'Открытый доступ',
-  stat_1_value: '50K+',
-  stat_1_label: 'Читателей',
-  stat_2_value: '1200',
-  stat_2_label: 'Публикаций',
-  stat_3_value: 'ТОП',
-  stat_3_label: 'Рейтинг',
-  stat_4_value: '24ч',
-  stat_4_label: 'Поддержка',
-  feature_1_title: 'Тактические разборы',
-  feature_1_desc: 'Детальный анализ позиций, точек и стратегий на популярных локациях.',
-  feature_2_title: 'Обучающие материалы',
-  feature_2_desc: 'Пошаговые инструкции для игроков любого уровня подготовки.',
-  feature_3_title: 'Соревновательный контент',
-  feature_3_desc: 'Анонсы мероприятий, турнирные сетки и результаты матчей.',
-  feature_4_title: 'Поиск команды',
-  feature_4_desc: 'Раздел для поиска напарников и формирования составов.',
-  bottom_title: 'Присоединяйся',
-  bottom_subtitle: 'Получай актуальную информацию первым',
-  bottom_cta_text: 'Открыть ресурс',
-  bottom_cta_url: 'https://t.me/global_news_so2',
-}
-
-// Цветовая схема — 4 тона
-const CLR_BG = '#f8fafc'
-const CLR_PRIMARY = '#1e293b'
-const CLR_ACCENT = '#3b82f6'
-const CLR_HIGHLIGHT = '#fbbf24'
-const CLR_MUTED = '#64748b'
-
-const SECTION_ICONS = [Crosshair, Zap, Medal, UsersRound] as const
-
+/**
+ * Standoff Hub — main /hrc landing.
+ *
+ * Layout (mobile-first, ~80% of our traffic):
+ *   1. Hero — value prop + 3 trust counters
+ *   2. Top promo codes — 3 freshest cards with reveal/copy
+ *   3. How it works — 3 steps
+ *   4. Latest news — 3 most recent articles
+ *   5. Featured guides — 3 hand-picked guides
+ *   6. CTA strip — link to full /hrc/promo catalog
+ *
+ * Tracking: useAnalytics('hrc') here registers the `visit` event.
+ * Every PromoCard fires `trackClick()` on reveal, so the Yandex
+ * placement / yclid funnel sees a click whenever a user actually
+ * grabs a code. This keeps the conversion definition consistent
+ * with the knife/knife2 landings.
+ */
 export default function LandingHrc() {
-  const [cfg, setCfg] = useState<PortalConfig>(DEFAULT_CONFIG)
-  const { trackClick } = useAnalytics('hrc')
-  
-  const [termsAccepted, setTermsAccepted] = useState(false)
-  const [showCookieBanner, setShowCookieBanner] = useState(false)
+  useAnalytics('hrc')
 
-  // Уникальный ID сессии для рандомизации
-  const sessionId = useMemo(() => Math.random().toString(36).slice(2, 8), [])
-
-  useEffect(() => {
-    let active = true
-    const loadConfig = async () => {
-      try {
-        const response = await fetch('/api/hrc-settings', { cache: 'no-store' })
-        if (!response.ok) return
-        const payload = await response.json()
-        if (!active || !payload || typeof payload !== 'object') return
-        if (payload.title_line_1) {
-          setCfg(prev => ({ ...prev, ...payload }))
-        }
-      } catch {
-        // используем дефолтные значения
-      }
-    }
-    loadConfig()
-    return () => { active = false }
-  }, [])
-
-  useEffect(() => {
-    try {
-      const cookieStatus = localStorage.getItem('gp_cookies')
-      setShowCookieBanner(cookieStatus !== 'accepted')
-    } catch {
-      setShowCookieBanner(true)
-    }
-  }, [])
-
-  const handleCookieAccept = () => {
-    try { localStorage.setItem('gp_cookies', 'accepted') } catch {}
-    setShowCookieBanner(false)
-  }
-
-  const handleCtaClick = (e: React.MouseEvent) => {
-    if (!termsAccepted) {
-      e.preventDefault()
-      alert('Необходимо принять условия использования')
-      return
-    }
-    trackClick()
-  }
-
-  const contentBlocks = [
-    { heading: cfg.feature_1_title, text: cfg.feature_1_desc },
-    { heading: cfg.feature_2_title, text: cfg.feature_2_desc },
-    { heading: cfg.feature_3_title, text: cfg.feature_3_desc },
-    { heading: cfg.feature_4_title, text: cfg.feature_4_desc },
-  ]
-
-  const metrics = [
-    { num: cfg.stat_1_value, txt: cfg.stat_1_label },
-    { num: cfg.stat_2_value, txt: cfg.stat_2_label },
-    { num: cfg.stat_3_value, txt: cfg.stat_3_label },
-    { num: cfg.stat_4_value, txt: cfg.stat_4_label },
-  ]
+  const allPromos = getPromoCodesSorted()
+  const topPromos = allPromos.slice(0, 3)
+  const latestNews = getNewsSorted().slice(0, 3)
+  const featuredGuides = GUIDES.slice(0, 3)
 
   return (
-    <main
-      data-sid={sessionId}
-      className="antialiased"
-      style={{ backgroundColor: CLR_BG, color: CLR_PRIMARY }}
-    >
-      {/* Информационная строка */}
-      <aside
-        className="text-center text-[11px] tracking-wide py-1.5"
-        style={{ backgroundColor: CLR_PRIMARY, color: CLR_BG }}
-      >
-        Независимый информационный портал · Контент в открытом доступе · 0+
-      </aside>
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+      <SiteHeader />
 
-      {/* Навигация */}
-      <nav
-        className="sticky top-0 z-40 backdrop-blur-sm border-b"
-        style={{ backgroundColor: `${CLR_BG}ee`, borderColor: '#e2e8f0' }}
-      >
-        <div className="max-w-5xl mx-auto h-14 px-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-black"
-              style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
-            >
-              GP
+      {/* HERO ────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden border-b border-slate-200">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-white pointer-events-none"
+        />
+        <div className="relative max-w-6xl mx-auto px-4 py-12 md:py-20">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-100 text-orange-700 text-xs font-semibold mb-5">
+              <Sparkles size={14} />
+              Обновлено сегодня
             </span>
-            <span className="font-bold text-sm tracking-tight">GamePortal</span>
+
+            <h1 className="text-3xl md:text-5xl font-bold text-slate-900 leading-tight tracking-tight mb-4 text-balance">
+              Промокоды Standoff 2 — рабочие коды на голду, скины и кейсы
+            </h1>
+
+            <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-8 text-pretty">
+              Каталог проверенных промокодов 2026 года. Гайды по игре, новости
+              обновлений и тактики от опытных игроков. Всё бесплатно, без
+              регистрации и подписок.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link
+                href="/hrc/promo"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold transition-colors active:scale-[0.98]"
+              >
+                Все промокоды
+                <ArrowRight size={18} />
+              </Link>
+              <Link
+                href="/hrc/guides"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold transition-colors"
+              >
+                Гайды по игре
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Link href="/about" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>О нас</Link>
-            <Link href="/faq" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>FAQ</Link>
-            <Link href="/contact" className="text-xs font-medium px-3 py-1.5 rounded-md transition-colors hover:bg-slate-100" style={{ color: CLR_MUTED }}>Контакты</Link>
+
+          <div className="grid grid-cols-3 gap-4 md:gap-8 mt-12 md:mt-16 max-w-2xl">
+            <Stat value={`${allPromos.length}+`}        label="Промокодов" />
+            <Stat value={`${GUIDES.length}`}            label="Гайдов" />
+            <Stat value={`${getNewsSorted().length}`}   label="Свежих новостей" />
           </div>
         </div>
-      </nav>
+      </section>
 
-      {/* Главный блок */}
-      <article className="max-w-5xl mx-auto px-4 pt-12 pb-16 sm:pt-20 sm:pb-24">
-        <header>
-          <p
-            className="inline-block text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full mb-6"
-            style={{ backgroundColor: `${CLR_ACCENT}15`, color: CLR_ACCENT }}
-          >
-            {cfg.badge_text}
-          </p>
-          
-          <h1 className="font-extrabold tracking-tight leading-none">
-            <span
-              className="block text-5xl sm:text-7xl lg:text-8xl"
-              style={{ color: CLR_PRIMARY }}
-            >
-              {cfg.title_line_1}
-            </span>
-            <span
-              className="block text-2xl sm:text-4xl lg:text-5xl mt-2 font-semibold"
-              style={{ color: CLR_MUTED }}
-            >
-              {cfg.title_line_2}
-            </span>
-          </h1>
-          
-          <p
-            className="mt-6 text-base sm:text-lg leading-relaxed max-w-2xl"
-            style={{ color: CLR_MUTED }}
-          >
-            {cfg.subtitle}
-          </p>
-        </header>
+      {/* TOP PROMOS ───────────────────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-4 py-12 md:py-16 w-full">
+        <SectionHeader
+          eyebrow="Промокоды"
+          title="Свежие коды"
+          description="Самые новые промокоды текущей недели. Жми «Показать код» — он скопируется в буфер."
+          link={{ href: '/hrc/promo', label: 'Все коды' }}
+        />
 
-        {/* Согласие */}
-        <label className="mt-8 flex items-start gap-2.5 cursor-pointer max-w-xl">
-          <input
-            type="checkbox"
-            checked={termsAccepted}
-            onChange={e => setTermsAccepted(e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded"
-            style={{ accentColor: CLR_ACCENT }}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 mt-8">
+          {topPromos.map((promo) => (
+            <PromoCard key={promo.id} promo={promo} />
+          ))}
+        </div>
+      </section>
+
+      {/* HOW IT WORKS ─────────────────────────────────────────── */}
+      <section className="bg-slate-50 border-y border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+          <SectionHeader
+            eyebrow="Как пользоваться"
+            title="Активация промокодов в Standoff 2"
+            description="Стандартная процедура одинакова для всех кодов. Если код не сработал — скорее всего, он истёк."
           />
-          <span className="text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
-            Принимаю{' '}
-            <Link href="/privacy" className="font-medium underline" style={{ color: CLR_ACCENT }}>
-              политику конфиденциальности
-            </Link>{' '}
-            и{' '}
-            <Link href="/terms" className="font-medium underline" style={{ color: CLR_ACCENT }}>
-              пользовательское соглашение
-            </Link>
-          </span>
-        </label>
 
-        {/* Кнопка действия */}
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <Link
-            href={termsAccepted ? '/go' : '#'}
-            onClick={handleCtaClick}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold transition-all"
-            style={{
-              backgroundColor: termsAccepted ? CLR_ACCENT : '#cbd5e1',
-              color: '#fff',
-              cursor: termsAccepted ? 'pointer' : 'not-allowed',
-            }}
-          >
-            {cfg.cta_text}
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-          <span className="text-xs" style={{ color: CLR_MUTED }}>
-            {cfg.cta_note}
-          </span>
+          <div className="grid gap-5 md:grid-cols-3 mt-8">
+            <Step n={1} title="Скопируй код" body="На карточке нажми «Показать код» — он автоматически скопируется в буфер обмена." />
+            <Step n={2} title="Открой Standoff 2" body="Зайди в свой профиль и найди раздел «Настройки» → «Промокод» в нижней части меню." />
+            <Step n={3} title="Активируй" body="Вставь код, нажми «Активировать». Награда придёт в инвентарь в течение минуты." />
+          </div>
         </div>
-      </article>
+      </section>
 
-      {/* Статистика */}
-      <section
-        className="border-y"
-        style={{ backgroundColor: CLR_PRIMARY, borderColor: CLR_PRIMARY }}
-      >
-        <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {metrics.map((m, idx) => (
-              <div key={idx}>
-                <span
-                  className="block text-3xl sm:text-4xl font-black"
-                  style={{ color: CLR_HIGHLIGHT }}
-                >
-                  {m.num}
-                </span>
-                <span
-                  className="block text-xs uppercase tracking-wider mt-1"
-                  style={{ color: `${CLR_BG}99` }}
-                >
-                  {m.txt}
-                </span>
+      {/* LATEST NEWS ──────────────────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-4 py-12 md:py-16 w-full">
+        <SectionHeader
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5">
+              <Newspaper size={14} />
+              Новости
+            </span>
+          }
+          title="Что нового в Standoff 2"
+          description="Обновления, ивенты, турниры и крупные изменения игры."
+          link={{ href: '/hrc/news', label: 'Все новости' }}
+        />
+
+        <div className="grid gap-5 md:grid-cols-3 mt-8">
+          {latestNews.map((news) => (
+            <Link
+              key={news.slug}
+              href={`/hrc/news/${news.slug}`}
+              className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-orange-300 hover:shadow-lg transition-all flex flex-col"
+            >
+              <span className="inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 mb-3">
+                {NEWS_CATEGORIES[news.category]}
+              </span>
+              <h3 className="text-lg font-semibold text-slate-900 leading-snug mb-2 group-hover:text-orange-600 transition-colors">
+                {news.title}
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed line-clamp-3 flex-1">
+                {news.summary}
+              </p>
+              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <time dateTime={news.publishedAt}>
+                  {new Date(news.publishedAt).toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                  })}
+                </time>
+                <span>{news.readMinutes} мин. чтения</span>
               </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* FEATURED GUIDES ──────────────────────────────────────── */}
+      <section className="bg-slate-50 border-y border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+          <SectionHeader
+            eyebrow={
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen size={14} />
+                Гайды
+              </span>
+            }
+            title="Прокачай свою игру"
+            description="Тренировки прицела, контроль отдачи, тактики на популярных картах."
+            link={{ href: '/hrc/guides', label: 'Все гайды' }}
+          />
+
+          <div className="grid gap-5 md:grid-cols-3 mt-8">
+            {featuredGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/hrc/guides/${guide.slug}`}
+                className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-orange-300 hover:shadow-lg transition-all flex flex-col"
+              >
+                <span className="inline-flex self-start px-2.5 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 mb-3">
+                  {TOPICS[guide.topic]}
+                </span>
+                <h3 className="text-lg font-semibold text-slate-900 leading-snug mb-2 group-hover:text-orange-600 transition-colors">
+                  {guide.title}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed line-clamp-3 flex-1">
+                  {guide.summary}
+                </p>
+                <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
+                  {guide.readMinutes} мин. чтения
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Разделы */}
-      <section className="max-w-5xl mx-auto px-4 py-14 sm:py-20">
-        <p
-          className="text-[10px] font-semibold uppercase tracking-widest mb-3"
-          style={{ color: CLR_ACCENT }}
-        >
-          Разделы портала
-        </p>
-        <h2
-          className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-10"
-          style={{ color: CLR_PRIMARY }}
-        >
-          Что вы найдёте
-        </h2>
-        
-        <div className="grid sm:grid-cols-2 gap-5">
-          {contentBlocks.map((block, idx) => {
-            const IconComponent = SECTION_ICONS[idx] ?? Crosshair
-            return (
-              <div
-                key={idx}
-                className="p-5 sm:p-6 rounded-xl border transition-shadow hover:shadow-md"
-                style={{ borderColor: '#e2e8f0', backgroundColor: '#fff' }}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <span
-                    className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: `${CLR_ACCENT}10` }}
-                  >
-                    <IconComponent className="w-5 h-5" style={{ color: CLR_ACCENT }} />
-                  </span>
-                  <h3 className="font-bold" style={{ color: CLR_PRIMARY }}>
-                    {block.heading}
-                  </h3>
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
-                  {block.text}
-                </p>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Нижний блок */}
-      <section
-        className="border-t"
-        style={{ backgroundColor: '#f1f5f9', borderColor: '#e2e8f0' }}
-      >
-        <div className="max-w-5xl mx-auto px-4 py-14 sm:py-20 text-center">
-          <h2
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4"
-            style={{ color: CLR_PRIMARY }}
-          >
-            {cfg.bottom_title}
-          </h2>
-          <p
-            className="text-base max-w-md mx-auto mb-8"
-            style={{ color: CLR_MUTED }}
-          >
-            {cfg.bottom_subtitle}
-          </p>
+      {/* TRUST STRIP ──────────────────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-4 py-12 md:py-16 w-full">
+        <div className="bg-slate-900 text-white rounded-3xl p-8 md:p-12 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 text-orange-400 text-sm font-semibold mb-3">
+              <Shield size={16} />
+              Все коды проверены вручную
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold leading-tight mb-3">
+              Получи свой первый промокод за 30 секунд
+            </h2>
+            <p className="text-slate-300 leading-relaxed text-pretty">
+              Никакой регистрации, телеграм-каналов и подписок. Открыл сайт,
+              скопировал код, активировал в игре. Простота, как у нас принято.
+            </p>
+          </div>
           <Link
-            href="/go"
-            onClick={() => trackClick()}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg text-sm font-semibold transition-transform hover:scale-105"
-            style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
+            href="/hrc/promo"
+            className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold whitespace-nowrap transition-colors"
           >
-            {cfg.bottom_cta_text}
-            <ChevronRight className="w-4 h-4" />
+            Перейти в каталог
+            <ArrowRight size={18} />
           </Link>
         </div>
       </section>
 
-      {/* Подвал */}
-      <footer
-        className="border-t py-8"
-        style={{ borderColor: '#e2e8f0', backgroundColor: CLR_BG }}
-      >
-        <div className="max-w-5xl mx-auto px-4">
-          <div className="grid sm:grid-cols-3 gap-6">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span
-                  className="w-7 h-7 rounded flex items-center justify-center text-[9px] font-black"
-                  style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
-                >
-                  GP
-                </span>
-                <span className="font-bold text-sm">GamePortal</span>
-              </div>
-              <p className="text-xs leading-relaxed" style={{ color: CLR_MUTED }}>
-                Информационный ресурс для игрового сообщества. Не связан с разработчиками игр. 0+
-              </p>
-            </div>
-            
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: CLR_ACCENT }}>
-                Документы
-              </p>
-              <ul className="space-y-1 text-sm">
-                <li>
-                  <Link href="/privacy" className="hover:underline" style={{ color: CLR_MUTED }}>
-                    Конфиденциальность
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="hover:underline" style={{ color: CLR_MUTED }}>
-                    Условия
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: CLR_ACCENT }}>
-                Связь
-              </p>
-              <p className="text-sm" style={{ color: CLR_MUTED }}>
-                info@gameportal.site
-              </p>
-            </div>
-          </div>
-          
-          <div
-            className="mt-6 pt-4 border-t text-[10px] flex flex-col sm:flex-row justify-between gap-2"
-            style={{ borderColor: '#e2e8f0', color: CLR_MUTED }}
-          >
-            <span>© 2026 GamePortal</span>
-            <span>Все права защищены</span>
-          </div>
-          
-          <p className="mt-3 text-[10px]" style={{ color: CLR_MUTED }}>
-            Ресурс носит информационный характер. Продажа товаров и услуг не осуществляется. Персональные данные не собираются.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
+    </div>
+  )
+}
 
-      {/* Баннер cookies */}
-      {showCookieBanner && (
-        <div
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm rounded-xl shadow-xl p-4 z-50"
-          style={{ backgroundColor: '#fff', border: '1px solid #e2e8f0' }}
-        >
-          <p className="text-sm mb-3" style={{ color: CLR_MUTED }}>
-            Сайт использует cookies для корректной работы.{' '}
-            <Link href="/privacy" className="underline" style={{ color: CLR_ACCENT }}>
-              Подробнее
-            </Link>
-          </p>
-          <button
-            onClick={handleCookieAccept}
-            className="w-full py-2 rounded-lg text-sm font-medium"
-            style={{ backgroundColor: CLR_ACCENT, color: '#fff' }}
-          >
-            Принять
-          </button>
+/* ─────────── Internal helpers (kept local — only used here) ─────────── */
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <div className="text-2xl md:text-4xl font-bold text-slate-900">{value}</div>
+      <div className="text-xs md:text-sm text-slate-500 mt-1">{label}</div>
+    </div>
+  )
+}
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  link,
+}: {
+  eyebrow: React.ReactNode
+  title: string
+  description?: string
+  link?: { href: string; label: string }
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <div className="text-xs font-semibold uppercase tracking-wider text-orange-600 mb-2">
+          {eyebrow}
         </div>
+        <h2 className="text-2xl md:text-3xl font-bold text-slate-900 leading-tight">
+          {title}
+        </h2>
+        {description && (
+          <p className="text-slate-600 mt-2 text-pretty">{description}</p>
+        )}
+      </div>
+      {link && (
+        <Link
+          href={link.href}
+          className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-orange-600 hover:text-orange-700 whitespace-nowrap"
+        >
+          {link.label}
+          <ArrowRight size={14} />
+        </Link>
       )}
-    </main>
+    </div>
+  )
+}
+
+function Step({ n, title, body }: { n: number; title: string; body: string }) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-5">
+      <div className="w-9 h-9 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center mb-3">
+        {n}
+      </div>
+      <h3 className="text-base font-semibold text-slate-900 mb-2">{title}</h3>
+      <p className="text-sm text-slate-600 leading-relaxed">{body}</p>
+    </div>
   )
 }
