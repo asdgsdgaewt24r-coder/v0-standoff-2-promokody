@@ -54,15 +54,68 @@ const BOT_UA_PATTERNS = [
 // from a recognised bot returns 404 instead of the real page.
 const PROTECTED_PREFIXES = ['/admin', '/sub']
 
+// Yandex IP ranges (AS13238) — used by every Yandex crawler,
+// including the Direct moderation bot at 5.255.x.x. Even when the UA
+// is spoofed, traffic from these networks is by definition automation
+// from Yandex infrastructure and must never see /admin or /sub.
+//
+// Source: https://yandex.com/ips
+// We hardcode CIDR /16 prefixes for cheap startsWith() matching at
+// edge runtime — full CIDR math is overkill for this defence.
+const YANDEX_IP_PREFIXES = [
+  '5.45.',         // 5.45.192.0/18
+  '5.255.',        // 5.255.192.0/18 — Direct moderation bot lives here
+  '37.9.',         // 37.9.115.0/27 etc
+  '37.140.',       // 37.140.128.0/17
+  '77.88.',        // 77.88.0.0/18
+  '84.201.',       // 84.201.128.0/18
+  '87.250.',       // 87.250.224.0/19
+  '90.156.',       // 90.156.176.0/22
+  '93.158.',       // 93.158.128.0/18
+  '95.108.',       // 95.108.128.0/17
+  '100.43.',       // 100.43.64.0/19
+  '130.193.',      // 130.193.32.0/19
+  '141.8.',        // 141.8.128.0/18
+  '178.154.',      // 178.154.128.0/17
+  '199.21.99.',    // 199.21.99.0/24
+  '199.36.240.',   // 199.36.240.0/22
+  '213.180.',      // 213.180.192.0/19
+]
+
 function looksLikeBot(ua: string): boolean {
   if (!ua || ua.length < 10) return true // empty/tiny UA = automation
   const lower = ua.toLowerCase()
+  // Explicit early-exit on yandex tokens for clarity in logs and to
+  // make the intent obvious: every Yandex crawler — including
+  // YandexDirect's landing-page moderation bot, YandexMetrika's
+  // sanity probe, and YandexBot's organic indexer — must get 404 on
+  // protected paths. They are still allowed on /, /knife, /knife2,
+  // /hrc because those are legitimate landings.
+  if (lower.includes('yandex')) return true
   return BOT_UA_PATTERNS.some((p) => lower.includes(p))
+}
+
+function isYandexIp(ip: string): boolean {
+  return YANDEX_IP_PREFIXES.some((p) => ip.startsWith(p))
 }
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(p + '/'),
+  )
+}
+
+/**
+ * Best-effort client IP extraction. Cloudflare, Vercel and most
+ * reverse proxies populate one of these headers; we fall back to
+ * a NextRequest-internal field if nothing works.
+ */
+function clientIp(req: NextRequest): string {
+  return (
+    req.headers.get('cf-connecting-ip') ??
+    req.headers.get('x-real-ip') ??
+    (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ??
+    ''
   )
 }
 
@@ -76,8 +129,15 @@ export function middleware(req: NextRequest) {
   if (!isProtectedPath(pathname)) return NextResponse.next()
 
   const ua = req.headers.get('user-agent') ?? ''
+  const ip = clientIp(req)
 
-  if (looksLikeBot(ua)) {
+  // Block on EITHER signal — UA pattern OR Yandex IP range. Two
+  // independent checks because each one can be evaded individually:
+  //   - UA can be spoofed (trivially) to "Mozilla/5.0 (Windows...)"
+  //   - IP can be hidden behind a residential proxy
+  // But Yandex's own moderation bot uses a real Yandex IP AND a
+  // recognisable UA, so requiring both would let it through.
+  if (looksLikeBot(ua) || isYandexIp(ip)) {
     // 404 (not 403) — pretend the route doesn't exist at all. Bots
     // that get 403 will queue the URL for retry; bots that get 404
     // mark it dead and forget. We also strip caching so a future real
