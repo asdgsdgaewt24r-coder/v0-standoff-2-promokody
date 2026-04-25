@@ -11,31 +11,22 @@ import {
 } from '@/lib/hrc-content/promo-codes'
 
 /**
- * One promocode rendered in editorial / "коупон" style.
+ * Standard portal-style promo card.
+ * - White surface, rounded-md, thin slate border, hover shadow.
+ * - Top: small category badge (left) + rarity (right).
+ * - Title is the reward, optional description below.
+ * - Bottom: solid blue "Показать код" CTA. After click — flips to a
+ *   neutral slate band with the code + copy icon. Same component is
+ *   used both on landing page and the catalog grid.
  *
- * Design intent — make the card feel like a printed coupon torn from
- * a newspaper:
- *   - thick black border, no rounded corners (paper feel)
- *   - the code itself sits on a black band like a barcode label
- *   - the rarity & category live in mono-cap micro-tags, not pills
- *   - the dotted underline along the title nods to old print zines
- *
- * The "Показать код" button keeps two purposes:
- *   1. UX — reveals the code and copies it to the clipboard with one tap
- *   2. Analytics — fires `trackClick()` so the visitor logger flips
- *      `clicked = true` in the DB (same hook the other landings use).
- *
- * `enableTracking` is true on the public landings (default) and false
- * on internal previews so we don't double-count when revealing on the
- * detail page.
+ * The reveal also calls `trackClick()` so the visitor logger flips
+ * `clicked = true` for analytics — same hook as the other landings.
  */
 interface PromoCardProps {
   promo: PromoCode
   enableTracking?: boolean
-  /** Compact mode hides description for tighter grids on /hrc home. */
+  /** Compact = no description, used in 3-up grid on the landing. */
   compact?: boolean
-  /** Issue number stamped on the card top-right (decorative). */
-  index?: number
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -51,14 +42,13 @@ export default function PromoCard({
   promo,
   enableTracking = true,
   compact = false,
-  index,
 }: PromoCardProps) {
   const { trackClick } = useAnalytics('hrc')
   const [revealed, setRevealed] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const days = daysUntil(promo.expiresAt)
-  const expiringSoon = days !== null && days <= 7
+  const expiringSoon = days !== null && days > 0 && days <= 7
   const expired = days !== null && days === 0
   const isNew = Date.now() - new Date(promo.addedAt).getTime() < 7 * DAY_MS
 
@@ -67,76 +57,61 @@ export default function PromoCard({
 
   async function handleReveal() {
     if (expired) return
-
     setRevealed(true)
     try {
       await navigator.clipboard.writeText(promo.code)
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch {
-      // Clipboard can fail on iframes / iOS without user gesture —
-      // we still show the code visually for long-press copy.
+      // Clipboard may fail without a user gesture (iframe / iOS) —
+      // in that case we still show the code so users can long-press.
     }
     if (enableTracking) trackClick()
   }
 
-  // Decorative "issue" stamp — uses the array index passed in by the
-  // listing page, falls back to the addedAt day if absent.
-  const stamp =
-    typeof index === 'number'
-      ? String(index + 1).padStart(3, '0')
-      : new Date(promo.addedAt).toLocaleDateString('ru-RU').replace(/\./g, '·')
-
   return (
-    <article className="group relative bg-[#fafaf7] border-2 border-[#0a0a0a] flex flex-col transition-transform hover:-translate-y-0.5 hover:translate-x-0.5">
-      {/* Top header bar — like a coupon header strip. */}
-      <header className="flex items-center justify-between border-b-2 border-[#0a0a0a] px-4 py-2 bg-[#0a0a0a] text-[#fafaf7]">
+    <article className="group flex flex-col rounded-lg bg-white border border-slate-200 transition-shadow hover:shadow-md hover:border-slate-300 overflow-hidden">
+      <div className="flex items-center justify-between px-4 pt-4">
         <span
-          className="text-[10px] font-mono uppercase tracking-[0.2em]"
-          style={{ color: cat.color }}
+          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+          style={{ backgroundColor: cat.color + '15', color: cat.color }}
         >
-          ▍ {cat.label}
+          {cat.label}
         </span>
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#737373]">
-          № {stamp}
-        </span>
-      </header>
+        <span className="text-xs text-slate-500">{rar.label}</span>
+      </div>
 
-      <div className="p-5 flex flex-col flex-1">
-        <div className="flex items-center gap-2 mb-3 min-h-[20px]">
+      <div className="flex flex-col flex-1 px-4 pt-3 pb-4">
+        <div className="flex flex-wrap items-center gap-1.5 min-h-[20px] mb-2">
           {isNew && !expired && (
-            <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.15em] bg-[#ff6b00] text-[#0a0a0a] font-bold">
-              ◆ Новый
+            <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[11px] font-medium">
+              Новый
             </span>
           )}
           {expiringSoon && !expired && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.15em] border border-[#0a0a0a] text-[#0a0a0a]">
-              <Clock size={10} />
-              {days === 1 ? 'последний день' : `${days} дн.`}
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 text-[11px] font-medium">
+              <Clock className="h-3 w-3" />
+              {days === 1 ? 'Последний день' : `Осталось ${days} дн.`}
             </span>
           )}
           {expired && (
-            <span className="inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.15em] bg-[#0a0a0a] text-[#fafaf7]">
-              истёк
+            <span className="inline-flex items-center rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-[11px] font-medium">
+              Истёк
             </span>
           )}
-          <span className="ml-auto text-[10px] font-mono uppercase tracking-[0.15em] text-[#737373]">
-            {rar.label}
-          </span>
         </div>
 
-        <h3 className="text-lg font-bold text-[#0a0a0a] leading-snug mb-2 text-balance">
+        <h3 className="text-base font-semibold text-slate-900 leading-snug mb-2 text-balance">
           {promo.reward}
         </h3>
 
         {!compact && (
-          <p className="text-sm text-[#525252] leading-relaxed line-clamp-3 mb-5">
+          <p className="text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4">
             {promo.description}
           </p>
         )}
 
-        <div className="mt-auto flex flex-col">
-          {/* The reveal button doubles as the "barcode" of the card. */}
+        <div className="mt-auto flex flex-col gap-2">
           <button
             type="button"
             onClick={handleReveal}
@@ -146,38 +121,39 @@ export default function PromoCard({
                 ? `Скопировать промокод ${promo.code}`
                 : `Показать промокод для награды ${promo.reward}`
             }
-            className={`relative w-full px-4 py-3.5 font-mono text-sm tracking-[0.1em] uppercase transition-all border-2 ${
-              expired
-                ? 'border-[#0a0a0a]/30 bg-[#fafaf7] text-[#0a0a0a]/40 cursor-not-allowed'
+            className={
+              'w-full rounded-md px-4 py-2.5 text-sm font-medium transition-colors ' +
+              (expired
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                 : revealed
-                  ? 'border-[#0a0a0a] bg-[#0a0a0a] text-[#fafaf7]'
-                  : 'border-[#0a0a0a] bg-[#ff6b00] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#ff6b00] active:scale-[0.99]'
-            }`}
+                  ? 'bg-slate-900 text-white hover:bg-slate-800'
+                  : 'bg-blue-600 text-white hover:bg-blue-700')
+            }
           >
             {revealed ? (
-              <span className="flex items-center justify-center gap-2 font-bold">
+              <span className="flex items-center justify-center gap-2 font-mono tracking-wider">
                 {copied ? (
                   <>
-                    <Check size={14} />
+                    <Check className="h-4 w-4" />
                     Скопировано
                   </>
                 ) : (
                   <>
                     {promo.code}
-                    <Copy size={12} className="opacity-70" />
+                    <Copy className="h-3.5 w-3.5 opacity-70" />
                   </>
                 )}
               </span>
             ) : (
-              <span className="font-bold">▸ Показать код</span>
+              'Показать код'
             )}
           </button>
 
           <Link
             href={`/hrc/promo/${promo.id}`}
-            className="text-center text-[11px] font-mono uppercase tracking-[0.15em] text-[#737373] hover:text-[#ff6b00] transition-colors mt-3"
+            className="text-center text-xs text-slate-500 hover:text-blue-600 transition-colors"
           >
-            Инструкция активации →
+            Подробная инструкция активации →
           </Link>
         </div>
       </div>

@@ -11,16 +11,16 @@ import {
 
 /**
  * Catalog rendered on /hrc/promo. Pure client-side filtering — the
- * full PROMO_CODES array is small (≤30 entries) so we ship it inline
- * and filter in the browser. No DB hit, no waterfall, no skeleton.
+ * full PROMO_CODES array is small (~30 entries) so we ship it inline
+ * and filter in the browser. No DB hit, no skeleton.
  *
- * Filters:
- *   - free-text search across reward / code / description
- *   - category chips (multi-select, mono-cap labels)
- *   - "active only" toggle that hides codes whose expiresAt <= now
+ * Filter UI mirrors patterns from large RU portals:
+ * - search input with icon prefix and a clear button
+ * - category chips below (multi-select, neutral defaults)
+ * - "active only" toggle aligned to the right
  *
- * Visual style mirrors the rest of SO2Guide — black ink, paper bg,
- * orange accent on selection, mono labels for chrome.
+ * Visual style is fully neutral: white surface, slate borders,
+ * blue accent for active state. No editorial decoration.
  */
 interface PromoCatalogProps {
   promos: PromoCode[]
@@ -60,36 +60,35 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
 
   return (
     <>
-      {/* Filter bar — mimics a sticky-note pinned to the page. */}
-      <div className="border-2 border-[#0a0a0a] bg-[#fafaf7] mb-10">
-        <div className="flex items-stretch border-b-2 border-[#0a0a0a]">
-          <div className="hidden sm:flex items-center px-4 bg-[#0a0a0a] text-[#ff6b00]">
-            <Search size={18} aria-hidden="true" />
-          </div>
+      {/* Filter bar — clean white card with thin border. */}
+      <div className="rounded-lg border border-slate-200 bg-white mb-8">
+        <div className="relative border-b border-slate-200">
+          <Search
+            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none"
+            aria-hidden="true"
+          />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск по награде, коду или описанию…"
+            placeholder="Поиск по награде, коду или описанию"
             aria-label="Поиск по промокодам"
-            className="flex-1 px-4 py-3 bg-transparent text-[#0a0a0a] text-base placeholder:text-[#737373] focus:outline-none focus:bg-[#fff8f0] transition-colors"
+            className="w-full pl-11 pr-10 py-3 bg-transparent text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:bg-slate-50 transition-colors rounded-t-lg"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Очистить поиск"
-              className="px-4 text-[#737373] hover:text-[#ff6b00] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 transition-colors rounded"
             >
-              <X size={16} />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#737373] mr-1">
-            Категории:
-          </span>
+          <span className="text-xs font-medium text-slate-500 mr-1">Категории:</span>
 
           {(Object.keys(CATEGORIES) as PromoCategory[]).map((cat) => {
             const isActive = activeCats.includes(cat)
@@ -100,14 +99,15 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
                 type="button"
                 onClick={() => toggleCat(cat)}
                 aria-pressed={isActive}
-                className={`relative px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.15em] border-2 transition-colors ${
-                  isActive
-                    ? 'border-[#0a0a0a] bg-[#0a0a0a] text-[#fafaf7]'
-                    : 'border-[#0a0a0a] bg-[#fafaf7] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#fafaf7]'
-                }`}
+                className={
+                  'inline-flex items-center rounded-full px-3 py-1 text-xs font-medium border transition-colors ' +
+                  (isActive
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50')
+                }
                 style={
-                  isActive
-                    ? { borderLeftColor: c.color, borderLeftWidth: 6 }
+                  !isActive
+                    ? { color: c.color, borderColor: c.color + '40' }
                     : undefined
                 }
               >
@@ -116,12 +116,12 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
             )
           })}
 
-          <label className="ml-auto flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.15em] text-[#0a0a0a] cursor-pointer select-none">
+          <label className="ml-auto flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={hideExpired}
               onChange={(e) => setHideExpired(e.target.checked)}
-              className="w-4 h-4 accent-[#ff6b00]"
+              className="h-4 w-4 rounded border-slate-300 accent-blue-600"
             />
             Только активные
           </label>
@@ -134,36 +134,39 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
                 setQuery('')
                 setHideExpired(true)
               }}
-              className="text-[11px] font-mono uppercase tracking-[0.15em] text-[#ff6b00] hover:underline underline-offset-4 px-2"
+              className="text-xs font-medium text-blue-600 hover:text-blue-700 px-2"
             >
-              ✕ Сбросить
+              Сбросить фильтры
             </button>
           )}
         </div>
       </div>
 
-      {/* Grid */}
       {filtered.length === 0 ? (
-        <div className="border-2 border-dashed border-[#0a0a0a]/30 bg-[#fafaf7] py-20 text-center">
-          <div className="text-2xl font-bold text-[#0a0a0a] mb-2">
+        <div className="rounded-lg border border-dashed border-slate-300 bg-white py-16 text-center">
+          <h3 className="text-lg font-semibold text-slate-900 mb-2">
             Ничего не нашлось
-          </div>
-          <p className="text-sm text-[#737373] max-w-md mx-auto">
-            Попробуй сбросить фильтры или поискать по другому слову.
-            Возможно, нужный код истёк — попробуй включить «Только активные» в обратную сторону.
+          </h3>
+          <p className="text-sm text-slate-600 max-w-md mx-auto px-4">
+            Попробуйте сбросить фильтры или поискать по другому слову.
+            Возможно, нужный код истёк — снимите галочку «Только активные».
           </p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((promo, i) => (
-            <PromoCard key={promo.id} promo={promo} index={i} />
-          ))}
-        </div>
+        <>
+          <div className="flex items-center justify-between mb-4 text-sm text-slate-500">
+            <span>
+              Найдено: <span className="font-semibold text-slate-900">{filtered.length}</span>
+              <span className="text-slate-400"> из {promos.length}</span>
+            </span>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((promo) => (
+              <PromoCard key={promo.id} promo={promo} />
+            ))}
+          </div>
+        </>
       )}
-
-      <p className="mt-8 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373]">
-        Показано {String(filtered.length).padStart(2, '0')} из {String(promos.length).padStart(2, '0')} промокодов
-      </p>
     </>
   )
 }

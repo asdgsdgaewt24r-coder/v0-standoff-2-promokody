@@ -1,279 +1,219 @@
-'use client'
-
 import Link from 'next/link'
-import { ArrowLeft, FileText } from 'lucide-react'
+import type { Metadata } from 'next'
+import { FileText } from 'lucide-react'
+import SiteHeader from '@/components/hrc/site-header'
+import SiteFooter from '@/components/hrc/site-footer'
 
-const CLR_BG = '#f8fafc'
-const CLR_TEXT = '#1e293b'
-const CLR_MUTED = '#64748b'
-const CLR_ACCENT = '#3b82f6'
-const CLR_BORDER = '#e2e8f0'
+export const metadata: Metadata = {
+  title: 'Пользовательское соглашение — SO2Guide',
+  description:
+    'Условия использования информационного портала SO2Guide на домене tulagid.ru: права и обязанности посетителей, ограничения и дисклеймеры.',
+}
 
-const termsBlocks = [
+const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
   {
-    heading: 'Статья 1. Предмет соглашения',
+    heading: '1. Что такое это соглашение',
     body: (
       <>
-        <p className="mb-3">
-          Настоящее Пользовательское соглашение (далее — «Соглашение») определяет порядок
-          взаимодействия между администрацией информационного ресурса GamePortal
-          (далее — «Ресурс») и лицами, посещающими его страницы (далее — «Посетитель»).
-        </p>
         <p>
-          Использование Ресурса означает безоговорочное принятие Посетителем всех
-          положений Соглашения в действующей редакции.
+          Документ описывает правила пользования сайтом SO2Guide
+          (<strong>tulagid.ru</strong>, далее — «Сайт»). Открывая любую
+          страницу Сайта, посетитель подтверждает, что прочитал и принял эти
+          правила. Если что-то из перечисленного вас не устраивает —
+          пожалуйста, не пользуйтесь сайтом.
         </p>
       </>
     ),
   },
   {
-    heading: 'Статья 2. Характеристика Ресурса',
+    heading: '2. Что такое SO2Guide',
     body: (
       <>
         <p className="mb-3">
-          GamePortal — некоммерческий информационный портал, ориентированный на аудиторию
-          мобильных игр. Ресурс предоставляет:
+          SO2Guide — независимый информационный портал, посвящённый игре{' '}
+          <em>Standoff 2</em>. Сайт публикует:
         </p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2 mb-4">
-          <li>Обзоры, гайды и аналитические материалы об игровых проектах.</li>
-          <li>Сведения о событиях, обновлениях и киберспортивных турнирах.</li>
-          <li>Ссылки на официальные и партнёрские ресурсы сообщества.</li>
+        <ul className="list-disc pl-5 space-y-1.5 mb-3">
+          <li>каталог промокодов с инструкциями по активации;</li>
+          <li>новости и разборы обновлений игры;</li>
+          <li>обучающие гайды по тактике, экономике, прицелу и т.д.;</li>
+          <li>обзоры маппула, оружия и боевых пропусков.</li>
         </ul>
-        <div
-          className="p-4 rounded-lg border"
-          style={{ background: '#fff', borderColor: 'rgba(59,130,246,0.25)' }}
-        >
-          <p className="text-xs" style={{ color: CLR_ACCENT }}>
-            <strong>Уведомление:</strong> GamePortal является независимым проектом и не
-            аффилирован с разработчиками или издателями игр. Все упомянутые товарные знаки
-            принадлежат их законным владельцам.
-          </p>
+        <div className="rounded-md bg-blue-50 border border-blue-200 p-4 text-blue-900">
+          <strong>Важно:</strong> SO2Guide не является официальным ресурсом
+          Standoff 2. Мы не аффилированы с компанией Axlebolt Ltd. — все
+          упомянутые товарные знаки и игровые материалы принадлежат их законным
+          правообладателям.
         </div>
       </>
     ),
   },
   {
-    heading: 'Статья 3. Права Посетителя',
+    heading: '3. Что можно делать посетителю',
+    body: (
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li>читать любые материалы Сайта без регистрации и оплаты;</li>
+        <li>копировать промокоды и использовать их в своей игре;</li>
+        <li>цитировать тексты с указанием активной ссылки на первоисточник;</li>
+        <li>писать редакции через форму обратной связи.</li>
+      </ul>
+    ),
+  },
+  {
+    heading: '4. Чего делать нельзя',
+    body: (
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li>массово копировать материалы Сайта без согласия редакции;</li>
+        <li>выдавать материалы Сайта за свои или за официальную позицию Axlebolt;</li>
+        <li>пытаться получить доступ к закрытым разделам, базам или CMS;</li>
+        <li>использовать сайт для распространения вирусов, спама и фишинга;</li>
+        <li>имитировать форму обратной связи в недобросовестных целях.</li>
+      </ul>
+    ),
+  },
+  {
+    heading: '5. Что вправе делать редакция',
     body: (
       <>
-        <p className="mb-3">Посетитель вправе:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Свободно знакомиться с публикуемыми материалами без регистрации.</li>
-          <li>Использовать информацию в личных, некоммерческих целях.</li>
-          <li>Обращаться к администрации с вопросами и предложениями.</li>
+        <p className="mb-2">Редакция SO2Guide может:</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>обновлять и переписывать любые материалы без уведомления;</li>
+          <li>удалять промокоды, которые перестали работать;</li>
+          <li>ограничивать доступ к Сайту в случае автоматизированных атак;</li>
+          <li>менять структуру и оформление Сайта;</li>
+          <li>обновлять текст этого соглашения с публикацией новой даты редакции.</li>
         </ul>
       </>
     ),
   },
   {
-    heading: 'Статья 4. Обязанности Посетителя',
-    body: (
-      <>
-        <p className="mb-3">Посетитель обязуется:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Соблюдать положения настоящего Соглашения.</li>
-          <li>Воздерживаться от противоправных действий при использовании Ресурса.</li>
-          <li>Не предпринимать попыток несанкционированного доступа к инфраструктуре.</li>
-          <li>Не распространять контент, нарушающий права третьих лиц.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    heading: 'Статья 5. Компетенция администрации',
-    body: (
-      <>
-        <p className="mb-3">Администрация вправе:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2 mb-4">
-          <li>Обновлять и модифицировать контент без предварительного уведомления.</li>
-          <li>Ограничивать доступ при выявлении нарушений Соглашения.</li>
-          <li>Вносить изменения в текст настоящего Соглашения.</li>
-        </ul>
-        <p className="mb-3">Администрация обязуется:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Поддерживать работоспособность Ресурса в рамках технических возможностей.</li>
-          <li>Соблюдать Политику обработки данных.</li>
-          <li>Рассматривать обращения Посетителей в разумные сроки.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    heading: 'Статья 6. Отказ от гарантий',
-    body: (
-      <>
-        <p className="mb-3">
-          Материалы Ресурса предоставляются «как есть». Администрация не гарантирует:
-        </p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Бесперебойную и безошибочную работу сервиса.</li>
-          <li>Полноту и актуальность всех публикуемых сведений.</li>
-          <li>Достижение каких-либо конкретных результатов от использования материалов.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    heading: 'Статья 7. Интеллектуальная собственность',
+    heading: '6. Промокоды и точность информации',
     body: (
       <p>
-        Авторские материалы Ресурса (тексты, оформление, графика) являются собственностью
-        администрации либо размещены с согласия правообладателей. Упоминание игровых
-        проектов и товарных знаков носит исключительно информационный характер.
+        Каждый промокод проверяется редакцией перед публикацией. Тем не менее
+        Axlebolt может отозвать или ограничить код в любой момент — это вне
+        нашего контроля. Мы не гарантируем 100% работоспособность кодов и не
+        несём ответственности, если код перестал работать на момент вашей
+        активации.
       </p>
     ),
   },
   {
-    heading: 'Статья 8. Внешние ссылки',
+    heading: '7. Ограничение ответственности',
     body: (
       <p>
-        Ресурс может содержать переходы на сторонние сайты. Администрация не несёт
-        ответственности за содержание, политику конфиденциальности и безопасность
-        внешних площадок. Переход осуществляется на усмотрение Посетителя.
+        Сайт предоставляется «как есть». Редакция не отвечает за: технические
+        сбои на стороне посетителя или Axlebolt, неработающие промокоды,
+        изменения механики игры после публикации гайдов, действия третьих
+        сайтов, на которые мы можем ссылаться. Вы пользуетесь Сайтом на свой
+        риск.
       </p>
     ),
   },
   {
-    heading: 'Статья 9. Ограничение ответственности',
-    body: (
-      <>
-        <p className="mb-3">Администрация не несёт ответственности за:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Действия и решения третьих лиц.</li>
-          <li>Технические сбои, не вызванные умышленными действиями администрации.</li>
-          <li>Любые прямые или косвенные убытки, связанные с использованием Ресурса.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    heading: 'Статья 10. Применимое право',
+    heading: '8. Авторские права',
     body: (
       <p>
-        Настоящее Соглашение регулируется нормами действующего законодательства.
-        Споры разрешаются путём переговоров, а при недостижении согласия — в
-        установленном законом порядке.
+        Тексты гайдов и новостей, оформление страниц и логотип SO2Guide
+        являются объектом авторского права. Использование материалов в
+        коммерческих целях возможно только с письменного разрешения редакции.
+        Скриншоты из игры и упоминания товарных знаков Standoff 2 размещены на
+        правах добросовестного использования.
       </p>
     ),
   },
   {
-    heading: 'Статья 11. Изменение Соглашения',
+    heading: '9. Право и юрисдикция',
     body: (
       <p>
-        Администрация вправе пересматривать Соглашение в любое время. Продолжение
-        использования Ресурса после публикации обновлённой редакции означает согласие
-        с внесёнными изменениями.
+        Соглашение регулируется законодательством Российской Федерации. Все
+        споры разрешаются переговорами; если соглашение не достигнуто — в суде
+        по месту нахождения администрации Сайта.
       </p>
     ),
   },
   {
-    heading: 'Статья 12. Контактные сведения',
+    heading: '10. Связь с редакцией',
     body: (
-      <>
-        <p className="mb-3">По всем вопросам, связанным с Ресурсом, обращайтесь:</p>
-        <div
-          className="p-4 rounded-lg border space-y-1.5"
-          style={{ background: '#fff', borderColor: CLR_BORDER }}
+      <p>
+        По любым вопросам, связанным с этим соглашением — пишите на{' '}
+        <a
+          href="mailto:hello@tulagid.ru"
+          className="text-blue-600 hover:text-blue-700 underline"
         >
-          <p>
-            <span style={{ color: CLR_MUTED }}>Email:</span>{' '}
-            <a href="mailto:info@gameportal.site" className="hover:underline" style={{ color: CLR_ACCENT }}>
-              info@gameportal.site
-            </a>
-          </p>
-        </div>
-      </>
+          hello@tulagid.ru
+        </a>{' '}
+        или через{' '}
+        <Link href="/contact" className="text-blue-600 hover:text-blue-700 underline">
+          форму обратной связи
+        </Link>
+        .
+      </p>
     ),
   },
 ]
 
-export default function TermsOfUsePage() {
+export default function TermsPage() {
   return (
-    <div className="min-h-screen" style={{ background: CLR_BG, color: CLR_TEXT, fontFamily: 'system-ui, sans-serif' }}>
-      {/* Header */}
-      <header
-        className="sticky top-0 z-50 border-b"
-        style={{ background: 'rgba(248,250,252,0.95)', borderColor: CLR_BORDER, backdropFilter: 'blur(8px)' }}
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-[10px]"
-              style={{ background: CLR_ACCENT, color: '#fff' }}
-            >
-              GP
-            </div>
-            <span className="font-bold text-sm">GamePortal</span>
-          </Link>
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-xs transition-colors hover:opacity-70"
-            style={{ color: CLR_MUTED }}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Вернуться
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+      <SiteHeader />
 
-      {/* Content */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="mb-10">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-5 border"
-            style={{ background: 'rgba(59,130,246,0.08)', borderColor: 'rgba(59,130,246,0.25)', color: CLR_ACCENT }}
-          >
-            <FileText className="w-3 h-3" />
-            Правовая информация
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3 text-balance">
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-14">
+          <nav aria-label="Хлебные крошки" className="mb-4 text-xs text-slate-500">
+            <ol className="flex items-center gap-1.5">
+              <li><Link href="/hrc" className="hover:text-blue-600">Главная</Link></li>
+              <li className="text-slate-400">/</li>
+              <li className="text-slate-700">Пользовательское соглашение</li>
+            </ol>
+          </nav>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-medium mb-3">
+            <FileText className="h-3.5 w-3.5" />
+            Юридический документ
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
             Пользовательское соглашение
           </h1>
-          <p className="text-sm" style={{ color: CLR_MUTED }}>
-            Редакция от 1 апреля 2026 года
+          <p className="mt-3 text-sm text-slate-500">
+            Последнее обновление: 15 апреля 2026 года · версия 2.0
           </p>
         </div>
+      </section>
 
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
-          {termsBlocks.map((block, idx) => (
-            <section key={idx} className="border-b pb-8" style={{ borderColor: CLR_BORDER }}>
-              <h2 className="font-bold text-sm mb-4 uppercase tracking-widest" style={{ color: CLR_TEXT }}>
-                {block.heading}
+      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-14 w-full flex-1">
+        <div className="space-y-8">
+          {SECTIONS.map((s) => (
+            <section
+              key={s.heading}
+              className="border-b border-slate-200 pb-8 last:border-b-0"
+            >
+              <h2 className="text-lg md:text-xl font-bold text-slate-900 mb-3">
+                {s.heading}
               </h2>
-              {block.body}
+              <div className="text-sm md:text-base text-slate-700 leading-relaxed space-y-2">
+                {s.body}
+              </div>
             </section>
           ))}
         </div>
 
-        <div className="mt-10">
+        <div className="mt-10 flex flex-wrap gap-2 text-sm">
           <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm transition-all active:scale-95"
-            style={{ background: CLR_ACCENT, color: '#fff' }}
+            href="/privacy"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            На главную
+            Политика конфиденциальности
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
+          >
+            Связаться с редакцией
           </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t py-6 mt-4" style={{ background: '#fff', borderColor: CLR_BORDER }}>
-        <div
-          className="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]"
-          style={{ color: CLR_MUTED }}
-        >
-          <p>© 2026 GamePortal. Информационный ресурс. 0+</p>
-          <div className="flex gap-4">
-            <Link href="/privacy" className="hover:opacity-70 transition-opacity">
-              Конфиденциальность
-            </Link>
-            <Link href="/terms" style={{ color: CLR_ACCENT }}>
-              Условия
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

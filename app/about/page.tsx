@@ -1,69 +1,174 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ArrowLeft, Users, BookOpen, Gamepad2, Shield } from 'lucide-react'
+import {
+  Target,
+  ShieldCheck,
+  Users,
+  ClipboardCheck,
+  Newspaper,
+  Tag,
+} from 'lucide-react'
+import SiteHeader from '@/components/hrc/site-header'
+import SiteFooter from '@/components/hrc/site-footer'
 
 export const metadata: Metadata = {
-  title: 'О портале — GamePortal',
-  description: 'Информация об игровом портале GamePortal. Миссия, команда и принципы работы.',
+  title: 'О проекте — SO2Guide',
+  description:
+    'SO2Guide — независимый портал о Standoff 2: рабочие промокоды, разборы патчей и тактические гайды. Кто мы, как работаем и почему доверяют именно нам.',
 }
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a]">
-      <header className="border-b border-[#e2e8f0] bg-white px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-sm text-[#64748b] hover:text-[#0f172a] transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            На главную
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+      <SiteHeader />
+
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 md:py-14">
+          <nav aria-label="Хлебные крошки" className="mb-4 text-xs text-slate-500">
+            <ol className="flex items-center gap-1.5">
+              <li>
+                <Link href="/hrc" className="hover:text-blue-600">Главная</Link>
+              </li>
+              <li className="text-slate-400">/</li>
+              <li className="text-slate-700">О проекте</li>
+            </ol>
+          </nav>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+            О портале SO2Guide
+          </h1>
+          <p className="mt-3 text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            Независимый информационный ресурс о игре Standoff 2 на домене{' '}
+            <span className="font-medium text-slate-700">tulagid.ru</span>. Мы
+            пишем, проверяем коды и держим базу актуальной для тех, кто
+            играет каждый день.
+          </p>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-10 md:py-14 w-full flex-1">
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">Зачем мы это делаем</h2>
+          <p className="text-base text-slate-700 leading-relaxed">
+            Standoff 2 — одна из самых популярных мобильных шутеров в России,
+            но информация о промокодах, тактиках и обновлениях разбросана по
+            десяткам Telegram-каналов, форумов и YouTube-роликов. Найти
+            проверенный код или внятный гайд бывает сложнее, чем добраться
+            до ранга &laquo;Феникс&raquo;. Мы решаем эту проблему: один сайт, всё
+            проверено, без подписок и кликбейта.
+          </p>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-5">Принципы работы</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Principle
+              icon={<ClipboardCheck className="h-5 w-5 text-blue-600" />}
+              title="Каждый код проверяем сами"
+              text="Перед публикацией промокод проходит активацию на тестовом аккаунте редактора. Не работает — не публикуем."
+            />
+            <Principle
+              icon={<Target className="h-5 w-5 text-blue-600" />}
+              title="Только Standoff 2"
+              text="Мы не пишем про другие шутеры или мобильные игры. Узкая специализация даёт глубину, которой нет у общих игровых порталов."
+            />
+            <Principle
+              icon={<ShieldCheck className="h-5 w-5 text-blue-600" />}
+              title="Без регистрации"
+              text="Чтобы получить код или прочитать гайд, не нужно создавать аккаунт, подписываться на канал или вводить почту."
+            />
+            <Principle
+              icon={<Users className="h-5 w-5 text-blue-600" />}
+              title="Открытость"
+              text="Если код перестал работать — пометим его как истёкший. Если ошиблись — поправим публично, а не молча удалим."
+            />
+          </div>
+        </section>
+
+        <section className="mb-12 grid gap-5 sm:grid-cols-3">
+          <Stat icon={<Tag className="h-4 w-4" />} value="14+" label="промокодов в каталоге" />
+          <Stat icon={<Newspaper className="h-4 w-4" />} value="8" label="разборов обновлений" />
+          <Stat icon={<Target className="h-4 w-4" />} value="10" label="тактических гайдов" />
+        </section>
+
+        <section className="rounded-lg bg-slate-50 border border-slate-200 p-6 md:p-8 mb-10">
+          <h2 className="text-xl font-bold text-slate-900 mb-3">
+            Юридическая чистота
+          </h2>
+          <p className="text-sm md:text-base text-slate-700 leading-relaxed mb-3">
+            SO2Guide не аффилирован с компанией Axlebolt Ltd. — разработчиком
+            и издателем Standoff 2. Все упомянутые товарные знаки, скриншоты
+            и игровые элементы принадлежат их законным владельцам. Сайт
+            является фанатским ресурсом и существует на правах добросовестного
+            использования информации в некоммерческих целях.
+          </p>
+          <p className="text-sm md:text-base text-slate-700 leading-relaxed">
+            Возрастное ограничение: 0+. Мы не размещаем материалы со ставками,
+            торговлей внутриигровыми предметами за реальные деньги, обходом
+            системных правил игры или использованием стороннего ПО.
+          </p>
+        </section>
+
+        <div className="flex flex-wrap gap-2 text-sm">
+          <Link
+            href="/contact"
+            className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 transition-colors"
+          >
+            Связаться с редакцией
           </Link>
-          <span className="text-sm font-semibold">GamePortal</span>
-        </div>
-      </header>
-
-      <main className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-black mb-2">О портале</h1>
-        <p className="text-[#64748b] mb-10">Независимый информационный ресурс для геймеров</p>
-
-        <div className="grid sm:grid-cols-2 gap-5 mb-10">
-          {[
-            { icon: Gamepad2, title: 'Игровой контент', desc: 'Публикуем актуальные материалы о мобильных играх: тактики, гайды, обзоры новых обновлений и советы для игроков разного уровня.' },
-            { icon: Users, title: 'Сообщество', desc: 'Объединяем игроков вокруг общих интересов. Открытый канал с активной аудиторией и регулярными публикациями.' },
-            { icon: BookOpen, title: 'Обучение', desc: 'Разборы механик, пошаговые инструкции и аналитика помогают игрокам развиваться и достигать лучших результатов.' },
-            { icon: Shield, title: 'Безопасность', desc: 'Все материалы носят исключительно информационный характер. Мы не продаём товары и не собираем персональные данные.' },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm">
-              <div className="w-9 h-9 bg-[#eff6ff] rounded-xl flex items-center justify-center mb-3">
-                <Icon className="w-5 h-5 text-[#3b82f6]" />
-              </div>
-              <h2 className="font-bold mb-2">{title}</h2>
-              <p className="text-sm text-[#64748b] leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm">
-          <h2 className="font-bold mb-3">Наша миссия</h2>
-          <p className="text-[#475569] leading-relaxed mb-4">
-            GamePortal создан в 2026 году как независимая площадка для игрового сообщества.
-            Мы не аффилированы ни с одним разработчиком игр и не представляем их интересы.
-            Весь контент создаётся энтузиастами для энтузиастов.
-          </p>
-          <p className="text-[#475569] leading-relaxed">
-            Возрастное ограничение сайта: 0+. Мы приветствуем читателей всех возрастов
-            и стремимся поддерживать доброжелательную и безопасную атмосферу.
-          </p>
-        </div>
-
-        <div className="mt-8 flex flex-wrap gap-3 text-sm">
-          <Link href="/contact" className="text-[#3b82f6] hover:underline">Контакты</Link>
-          <span className="text-[#e2e8f0]">·</span>
-          <Link href="/faq" className="text-[#3b82f6] hover:underline">Частые вопросы</Link>
-          <span className="text-[#e2e8f0]">·</span>
-          <Link href="/privacy" className="text-[#3b82f6] hover:underline">Политика конфиденциальности</Link>
-          <span className="text-[#e2e8f0]">·</span>
-          <Link href="/terms" className="text-[#3b82f6] hover:underline">Условия использования</Link>
+          <Link
+            href="/faq"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
+          >
+            Частые вопросы
+          </Link>
+          <Link
+            href="/hrc/promo"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
+          >
+            Каталог промокодов
+          </Link>
         </div>
       </main>
+
+      <SiteFooter />
+    </div>
+  )
+}
+
+function Principle({
+  icon,
+  title,
+  text,
+}: {
+  icon: React.ReactNode
+  title: string
+  text: string
+}) {
+  return (
+    <div className="rounded-lg bg-white border border-slate-200 p-5">
+      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 mb-3">
+        {icon}
+      </div>
+      <h3 className="text-base font-semibold text-slate-900 mb-1.5">{title}</h3>
+      <p className="text-sm text-slate-600 leading-relaxed">{text}</p>
+    </div>
+  )
+}
+
+function Stat({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ReactNode
+  value: string
+  label: string
+}) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white p-5">
+      <div className="flex items-center gap-2 text-blue-600 mb-2">{icon}</div>
+      <div className="text-2xl font-bold text-slate-900">{value}</div>
+      <div className="text-sm text-slate-600 mt-0.5">{label}</div>
     </div>
   )
 }

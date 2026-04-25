@@ -12,9 +12,8 @@ export const metadata: Metadata = {
     'Сборник гайдов SO2Guide по Standoff 2: тренировка прицела, контроль отдачи, тактики на картах, экономика и психология. От новичка до профи.',
 }
 
-// Group guides by topic for the editorial "issue contents" layout.
-// We deliberately keep this on the server so the page is fully static
-// and SEO-friendly with no client JS needed for navigation.
+// Group guides by topic for the "table of contents" layout. Server-only
+// so the page is fully static and SEO-friendly.
 function groupByTopic(): Array<[Guide['topic'], Guide[]]> {
   const map = new Map<Guide['topic'], Guide[]>()
   for (const g of GUIDES) {
@@ -29,75 +28,83 @@ export default function GuidesListPage() {
   const groups = groupByTopic()
 
   return (
-    <div className="min-h-screen bg-[#fafaf7] text-[#0a0a0a] font-sans flex flex-col">
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
       <HrcVisitTracker />
       <SiteHeader />
 
-      <section className="border-b-2 border-[#0a0a0a]">
-        <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-4">
-            <BookOpen size={14} />
-            Раздел 03 / Гайды
-          </div>
-          <h1 className="text-5xl md:text-7xl font-black leading-[0.95] tracking-tight text-balance max-w-4xl">
-            Прокачай игру{' '}
-            <span className="relative inline-block">
-              на ранг выше
-              <span
-                aria-hidden="true"
-                className="absolute left-0 right-0 bottom-1 h-2.5 bg-[#ff6b00] -z-0"
-              />
-            </span>
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 md:py-14">
+          <nav aria-label="Хлебные крошки" className="mb-4 text-xs text-slate-500">
+            <ol className="flex items-center gap-1.5">
+              <li>
+                <a href="/hrc" className="hover:text-blue-600">Главная</a>
+              </li>
+              <li className="text-slate-400">/</li>
+              <li className="text-slate-700">Гайды</li>
+            </ol>
+          </nav>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-medium mb-3">
+            <BookOpen className="h-3.5 w-3.5" />
+            Обучение
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-tight">
+            Гайды по Standoff&nbsp;2
           </h1>
-          <p className="mt-5 text-base md:text-lg text-[#404040] max-w-2xl text-pretty leading-relaxed">
-            {GUIDES.length} подробных гайдов по всем аспектам игры — от
-            тренировки прицела и контроля отдачи до управления экономикой
-            и психологии в важных матчах. Конкретные техники, которые работают.
+          <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
+            {GUIDES.length} подробных материалов по всем аспектам игры — от
+            тренировки прицела и контроля отдачи до управления экономикой и
+            психологии в важных матчах.
           </p>
         </div>
       </section>
 
-      <main className="max-w-6xl mx-auto px-4 py-12 md:py-16 w-full flex-1">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-10 md:py-12 w-full flex-1">
         {groups.map(([topic, items]) => (
-          <section key={topic} className="mb-14 last:mb-0">
-            <div className="flex items-baseline justify-between border-b-2 border-[#0a0a0a] pb-3 mb-6">
-              <h2 className="text-2xl md:text-3xl font-black text-[#0a0a0a] tracking-tight">
+          <section key={topic} className="mb-12 last:mb-0">
+            <div className="flex items-baseline justify-between border-b border-slate-200 pb-3 mb-6">
+              <h2 className="text-xl md:text-2xl font-bold text-slate-900">
                 {TOPICS[topic]}
               </h2>
-              <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373]">
-                {String(items.length).padStart(2, '0')} материала
+              <span className="text-sm text-slate-500">
+                {items.length}{' '}
+                {items.length === 1
+                  ? 'материал'
+                  : items.length < 5
+                    ? 'материала'
+                    : 'материалов'}
               </span>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {items.map((guide, i) => {
+            <div className="grid gap-5 md:grid-cols-2">
+              {items.map((guide) => {
                 const diff = DIFFICULTIES[guide.difficulty]
                 return (
                   <Link
                     key={guide.slug}
                     href={`/hrc/guides/${guide.slug}`}
-                    className="group flex gap-5 p-5 border-2 border-[#0a0a0a] bg-[#fafaf7] hover:bg-[#0a0a0a] hover:text-[#fafaf7] transition-colors"
+                    className="group block rounded-lg border border-slate-200 bg-white p-5 hover:shadow-md hover:border-slate-300 transition-all"
                   >
-                    <div className="flex-shrink-0 w-14 text-right">
-                      <div className="font-mono text-3xl md:text-4xl font-black text-[#ff6b00] leading-none">
-                        {String(i + 1).padStart(2, '0')}
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2 mb-2.5 text-xs">
+                      <span
+                        className="inline-flex items-center rounded-full px-2 py-0.5 font-medium"
+                        style={{
+                          backgroundColor: diff.color + '15',
+                          color: diff.color,
+                        }}
+                      >
+                        {diff.label}
+                      </span>
+                      <span className="ml-auto inline-flex items-center gap-1 text-slate-500">
+                        <Clock className="h-3 w-3" />
+                        {guide.readMinutes} мин
+                      </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-[0.18em] mb-2">
-                        <span style={{ color: diff.color }}>{diff.label}</span>
-                        <span className="opacity-60 ml-auto inline-flex items-center gap-1">
-                          <Clock size={10} />
-                          {guide.readMinutes} мин
-                        </span>
-                      </div>
-                      <h3 className="text-lg md:text-xl font-bold leading-snug text-balance mb-1.5 group-hover:text-[#ff6b00] transition-colors">
-                        {guide.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed line-clamp-2 opacity-80">
-                        {guide.summary}
-                      </p>
-                    </div>
+                    <h3 className="text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug text-balance mb-1.5">
+                      {guide.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
+                      {guide.summary}
+                    </p>
                   </Link>
                 )
               })}

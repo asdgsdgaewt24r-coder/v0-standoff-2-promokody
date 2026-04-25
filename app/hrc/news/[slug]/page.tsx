@@ -39,25 +39,25 @@ export default async function NewsDetailPage({ params }: Props) {
     .slice(0, 3)
 
   return (
-    <div className="min-h-screen bg-[#fafaf7] text-[#0a0a0a] font-sans flex flex-col">
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
       <HrcVisitTracker />
       <SiteHeader />
 
       <main className="flex-1">
-        <article className="max-w-3xl mx-auto px-4 py-10 md:py-16 w-full">
+        <article className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-14 w-full">
           <Link
             href="/hrc/news"
-            className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373] hover:text-[#ff6b00] mb-8 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 mb-6 transition-colors"
           >
-            <ArrowLeft size={14} />
-            ← Все новости
+            <ArrowLeft className="h-4 w-4" />
+            Все новости
           </Link>
 
-          <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-[0.2em] mb-5">
-            <span className="px-2 py-1 bg-[#0a0a0a] text-[#fafaf7]">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="inline-flex items-center rounded-full bg-blue-50 text-blue-700 px-2.5 py-1 text-xs font-medium">
               {NEWS_CATEGORIES[item.category]}
             </span>
-            <time dateTime={item.publishedAt} className="text-[#737373]">
+            <time dateTime={item.publishedAt} className="text-xs text-slate-500">
               {new Date(item.publishedAt).toLocaleDateString('ru-RU', {
                 day: 'numeric',
                 month: 'long',
@@ -66,17 +66,17 @@ export default async function NewsDetailPage({ params }: Props) {
             </time>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-black text-[#0a0a0a] leading-[0.98] tracking-tight mb-5 text-balance">
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-4 text-balance">
             {item.title}
           </h1>
 
-          <p className="text-lg md:text-xl text-[#404040] leading-relaxed mb-8 text-pretty max-w-2xl">
+          <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-6 text-pretty">
             {item.summary}
           </p>
 
-          <div className="flex items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373] pb-6 mb-8 border-b-2 border-[#0a0a0a] flex-wrap">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500 pb-6 mb-8 border-b border-slate-200">
             <span className="inline-flex items-center gap-1.5">
-              <Calendar size={12} />
+              <Calendar className="h-4 w-4" />
               <time dateTime={item.publishedAt}>
                 {new Date(item.publishedAt).toLocaleDateString('ru-RU', {
                   day: 'numeric',
@@ -86,48 +86,43 @@ export default async function NewsDetailPage({ params }: Props) {
               </time>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Clock size={12} />
+              <Clock className="h-4 w-4" />
               {item.readMinutes} мин чтения
             </span>
-            <span className="ml-auto">SO2Guide / Редакция</span>
+            <span className="ml-auto text-slate-400">SO2Guide</span>
           </div>
 
           <ArticleBody blocks={item.body} />
 
-          <div className="mt-12 pt-8 border-t-2 border-[#0a0a0a] text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373]">
+          <div className="mt-10 pt-6 border-t border-slate-200 text-sm text-slate-500">
             Понравился материал?{' '}
-            <Link href="/hrc/news" className="text-[#ff6b00] hover:underline underline-offset-4">
-              ← Вернуться к ленте
+            <Link href="/hrc/news" className="text-blue-600 hover:text-blue-700 font-medium">
+              Вернуться к ленте новостей →
             </Link>
           </div>
         </article>
 
         {more.length > 0 && (
-          <section className="border-t-2 border-[#0a0a0a]">
-            <div className="max-w-6xl mx-auto px-4 py-14 md:py-20">
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-3">
-                Свежее из редакции
-              </div>
-              <h2 className="text-3xl md:text-4xl font-black text-[#0a0a0a] mb-10 leading-tight">
-                Ещё новости
+          <section className="bg-slate-50 border-t border-slate-200">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-14">
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-8">
+                Другие новости
               </h2>
 
-              <div className="grid gap-0 md:grid-cols-3 border-t-2 border-[#0a0a0a]">
-                {more.map((n, i) => (
+              <div className="grid gap-5 md:grid-cols-3">
+                {more.map((n) => (
                   <Link
                     key={n.slug}
                     href={`/hrc/news/${n.slug}`}
-                    className={`group block py-6 px-1 md:p-6 border-b-2 border-[#0a0a0a]/15 md:border-b-2 md:border-[#0a0a0a]/15 ${
-                      i < 2 ? 'md:border-r md:border-r-[#0a0a0a]/15' : ''
-                    }`}
+                    className="group block rounded-lg border border-slate-200 bg-white p-5 hover:shadow-md hover:border-slate-300 transition-all"
                   >
-                    <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#ff6b00] mb-3">
+                    <div className="text-xs font-medium text-blue-700 mb-2">
                       {NEWS_CATEGORIES[n.category]}
                     </div>
-                    <h3 className="text-lg md:text-xl font-bold leading-snug text-[#0a0a0a] group-hover:text-[#ff6b00] transition-colors text-balance mb-2">
+                    <h3 className="text-base font-semibold text-slate-900 leading-snug text-balance mb-1.5 group-hover:text-blue-600 transition-colors">
                       {n.title}
                     </h3>
-                    <p className="text-sm text-[#525252] leading-relaxed line-clamp-2">
+                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
                       {n.summary}
                     </p>
                   </Link>

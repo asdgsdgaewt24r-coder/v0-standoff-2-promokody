@@ -1,93 +1,198 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ArrowLeft, Mail, Clock, MessageSquare } from 'lucide-react'
+import { Mail, Clock, MessageSquare, AlertCircle } from 'lucide-react'
+import SiteHeader from '@/components/hrc/site-header'
+import SiteFooter from '@/components/hrc/site-footer'
 
 export const metadata: Metadata = {
-  title: 'Контакты — GamePortal',
-  description: 'Свяжитесь с командой GamePortal. Мы готовы ответить на ваши вопросы.',
+  title: 'Контакты — SO2Guide',
+  description:
+    'Свяжитесь с редакцией SO2Guide: сообщите о неработающем промокоде, предложите тему гайда или задайте вопрос о Standoff 2.',
 }
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#0f172a]">
-      <header className="border-b border-[#e2e8f0] bg-white px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-sm text-[#64748b] hover:text-[#0f172a] transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            На главную
-          </Link>
-          <span className="text-sm font-semibold">GamePortal</span>
-        </div>
-      </header>
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+      <SiteHeader />
 
-      <main className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-black mb-2">Контакты</h1>
-        <p className="text-[#64748b] mb-10">Мы на связи и готовы ответить на ваши вопросы</p>
-
-        <div className="grid sm:grid-cols-3 gap-5 mb-10">
-          {[
-            { icon: Mail, title: 'Email', value: 'info@gameportal.site', sub: 'Для общих вопросов' },
-            { icon: Clock, title: 'Время ответа', value: 'до 24 часов', sub: 'В рабочие дни' },
-            { icon: MessageSquare, title: 'Обратная связь', value: 'Всегда открыты', sub: 'Предложения и отзывы' },
-          ].map(({ icon: Icon, title, value, sub }) => (
-            <div key={title} className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm text-center">
-              <div className="w-9 h-9 bg-[#eff6ff] rounded-xl flex items-center justify-center mx-auto mb-3">
-                <Icon className="w-5 h-5 text-[#3b82f6]" />
-              </div>
-              <div className="text-xs text-[#94a3b8] mb-1">{title}</div>
-              <div className="font-bold text-sm">{value}</div>
-              <div className="text-xs text-[#64748b] mt-1">{sub}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-white border border-[#e2e8f0] rounded-2xl p-6 shadow-sm mb-8">
-          <h2 className="font-bold mb-4">Написать нам</h2>
-          <div className="space-y-3">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-[#374151]">Ваше имя</label>
-              <input
-                type="text"
-                placeholder="Иван Иванов"
-                className="w-full border border-[#e2e8f0] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#3b82f6] transition-colors bg-[#f8fafc]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1 text-[#374151]">Email</label>
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="w-full border border-[#e2e8f0] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#3b82f6] transition-colors bg-[#f8fafc]"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1 text-[#374151]">Сообщение</label>
-              <textarea
-                placeholder="Ваш вопрос или предложение..."
-                rows={4}
-                className="w-full border border-[#e2e8f0] rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#3b82f6] transition-colors bg-[#f8fafc] resize-none"
-              />
-            </div>
-            <button
-              type="button"
-              className="w-full py-3 rounded-xl bg-[#3b82f6] text-white font-bold text-sm hover:opacity-90 transition-opacity"
-            >
-              Отправить сообщение
-            </button>
-          </div>
-          <p className="text-xs text-[#94a3b8] mt-3">
-            Отправляя форму, вы соглашаетесь с{' '}
-            <Link href="/privacy" className="underline hover:text-[#64748b]">политикой конфиденциальности</Link>.
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10 md:py-14">
+          <nav aria-label="Хлебные крошки" className="mb-4 text-xs text-slate-500">
+            <ol className="flex items-center gap-1.5">
+              <li><Link href="/hrc" className="hover:text-blue-600">Главная</Link></li>
+              <li className="text-slate-400">/</li>
+              <li className="text-slate-700">Контакты</li>
+            </ol>
+          </nav>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-medium mb-3">
+            <MessageSquare className="h-3.5 w-3.5" />
+            Обратная связь
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+            Связаться с редакцией
+          </h1>
+          <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
+            Мы отвечаем на все письма — будь то жалоба на нерабочий код, идея
+            для гайда или сотрудничество. Стараемся возвращаться с ответом в
+            течение суток.
           </p>
         </div>
+      </section>
 
-        <div className="text-center text-sm text-[#64748b]">
-          Также вы можете написать нам напрямую:{' '}
-          <a href="mailto:info@gameportal.site" className="text-[#3b82f6] hover:underline font-medium">
-            info@gameportal.site
+      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-10 md:py-14 w-full flex-1">
+        <div className="grid gap-5 sm:grid-cols-3 mb-10">
+          <ContactCard
+            icon={<Mail className="h-5 w-5 text-blue-600" />}
+            title="Email"
+            value="hello@tulagid.ru"
+            sub="Основной канал связи"
+            href="mailto:hello@tulagid.ru"
+          />
+          <ContactCard
+            icon={<Clock className="h-5 w-5 text-blue-600" />}
+            title="Время ответа"
+            value="до 24 часов"
+            sub="Пн–Вс, GMT+3"
+          />
+          <ContactCard
+            icon={<AlertCircle className="h-5 w-5 text-blue-600" />}
+            title="Сломан код?"
+            value="напишите ID кода"
+            sub="Перепроверим за день"
+          />
+        </div>
+
+        <form
+          className="rounded-lg bg-white border border-slate-200 p-6 md:p-8 mb-8"
+          action="mailto:hello@tulagid.ru"
+          method="post"
+          encType="text/plain"
+        >
+          <h2 className="text-xl font-bold text-slate-900 mb-1">
+            Форма обратной связи
+          </h2>
+          <p className="text-sm text-slate-500 mb-6">
+            Все поля обязательны. После отправки вы получите ответ на
+            указанный email.
+          </p>
+          <div className="space-y-4">
+            <Field label="Как к вам обращаться">
+              <input
+                type="text"
+                name="name"
+                placeholder="Имя или ник"
+                required
+                className="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              />
+            </Field>
+            <Field label="Email для ответа">
+              <input
+                type="email"
+                name="email"
+                placeholder="example@mail.ru"
+                required
+                className="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              />
+            </Field>
+            <Field label="Тема">
+              <select
+                name="topic"
+                className="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+              >
+                <option>Промокод не работает</option>
+                <option>Предложить тему гайда</option>
+                <option>Сообщить об ошибке на сайте</option>
+                <option>Сотрудничество и реклама</option>
+                <option>Другое</option>
+              </select>
+            </Field>
+            <Field label="Сообщение">
+              <textarea
+                name="message"
+                placeholder="Опишите ситуацию подробно. Если речь про промокод — укажите ID кода и что пишет игра при активации."
+                rows={5}
+                required
+                className="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-y"
+              />
+            </Field>
+          </div>
+          <button
+            type="submit"
+            className="mt-5 inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+          >
+            Отправить сообщение
+          </button>
+          <p className="mt-3 text-xs text-slate-500">
+            Отправляя форму, вы соглашаетесь с{' '}
+            <Link
+              href="/privacy"
+              className="text-blue-600 hover:text-blue-700 underline"
+            >
+              политикой конфиденциальности
+            </Link>
+            .
+          </p>
+        </form>
+
+        <div className="rounded-lg bg-slate-50 border border-slate-200 p-5 text-sm text-slate-700">
+          Не любите формы? Напишите напрямую на{' '}
+          <a
+            href="mailto:hello@tulagid.ru"
+            className="font-medium text-blue-600 hover:text-blue-700"
+          >
+            hello@tulagid.ru
           </a>
+          . В письме укажите тему сразу в первой строке — это ускоряет ответ.
         </div>
       </main>
+
+      <SiteFooter />
     </div>
+  )
+}
+
+function ContactCard({
+  icon,
+  title,
+  value,
+  sub,
+  href,
+}: {
+  icon: React.ReactNode
+  title: string
+  value: string
+  sub: string
+  href?: string
+}) {
+  const inner = (
+    <>
+      <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 mb-3">
+        {icon}
+      </div>
+      <div className="text-xs text-slate-500 mb-1">{title}</div>
+      <div className="text-sm font-semibold text-slate-900">{value}</div>
+      <div className="text-xs text-slate-500 mt-0.5">{sub}</div>
+    </>
+  )
+  return href ? (
+    <a
+      href={href}
+      className="block rounded-lg border border-slate-200 bg-white p-5 hover:shadow-md hover:border-slate-300 transition-all"
+    >
+      {inner}
+    </a>
+  ) : (
+    <div className="rounded-lg border border-slate-200 bg-white p-5">{inner}</div>
+  )
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium text-slate-700 mb-1.5">
+        {label}
+      </span>
+      {children}
+    </label>
   )
 }

@@ -1,218 +1,223 @@
-'use client'
-
 import Link from 'next/link'
-import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import type { Metadata } from 'next'
+import { ShieldCheck } from 'lucide-react'
+import SiteHeader from '@/components/hrc/site-header'
+import SiteFooter from '@/components/hrc/site-footer'
 
-const CLR_BG = '#f8fafc'
-const CLR_TEXT = '#1e293b'
-const CLR_MUTED = '#64748b'
-const CLR_ACCENT = '#3b82f6'
-const CLR_BORDER = '#e2e8f0'
+export const metadata: Metadata = {
+  title: 'Политика конфиденциальности — SO2Guide',
+  description:
+    'Что мы делаем с данными посетителей tulagid.ru: какие сведения собираем, для чего и как защищаем.',
+}
 
-const policyBlocks = [
+const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
   {
-    heading: 'Раздел I. Вступительная часть',
+    heading: '1. Общие положения',
     body: (
       <>
         <p>
-          Данный документ описывает принципы работы с информацией на веб-ресурсе GamePortal (далее — «Портал»).
-          Посещая страницы Портала, вы подтверждаете ознакомление с изложенными ниже положениями
-          и выражаете своё согласие с ними.
+          Настоящий документ описывает порядок обработки информации на сайте
+          SO2Guide (домен <strong>tulagid.ru</strong>, далее — «Сайт»). Заходя
+          на любую страницу Сайта, посетитель подтверждает ознакомление с
+          положениями настоящей политики и соглашается с ними.
         </p>
       </>
     ),
   },
   {
-    heading: 'Раздел II. Перечень фиксируемой информации',
+    heading: '2. Какие сведения мы получаем',
     body: (
       <>
-        <p className="mb-3">Портал может автоматически регистрировать следующие категории сведений:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Идентификаторы устройства и сетевого подключения (IP, user-agent).</li>
-          <li>Статистика переходов между разделами и время пребывания.</li>
-          <li>Локальные cookies-файлы, необходимые для корректного функционирования интерфейса.</li>
-          <li>Контактные данные, если пользователь направляет обращение самостоятельно.</li>
+        <p className="mb-3">Сайт автоматически фиксирует ограниченный набор технических данных:</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>IP-адрес и user-agent посещающего устройства;</li>
+          <li>идентификатор источника перехода (URL, метка yclid, utm-метки);</li>
+          <li>время визита и страницы, которые были открыты;</li>
+          <li>факт нажатия на кнопку «Показать код» (без привязки к личности);</li>
+          <li>cookie-файлы, необходимые для корректной работы интерфейса.</li>
         </ul>
+        <p className="mt-3">
+          Сайт <em>не запрашивает</em> ФИО, паспортные данные, номер телефона
+          или любые другие персональные сведения. Никаких форм регистрации на
+          сайте нет. Если посетитель сам пишет нам через форму обратной связи,
+          мы получаем только указанные им имя, email и текст обращения.
+        </p>
       </>
     ),
   },
   {
-    heading: 'Раздел III. Цели использования сведений',
+    heading: '3. Зачем нам эти данные',
+    body: (
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li>понять, какие промокоды и гайды интересны аудитории;</li>
+        <li>оценить эффективность рекламных кампаний (РСЯ Yandex);</li>
+        <li>защитить сайт от автоматических парсеров и DDoS-атак;</li>
+        <li>отвечать на обращения, поступившие через форму на странице «Контакты».</li>
+      </ul>
+    ),
+  },
+  {
+    heading: '4. Кому мы передаём данные',
     body: (
       <>
-        <p className="mb-3">Собираемая информация применяется для:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Обеспечения стабильной работы и защиты Портала.</li>
-          <li>Анализа аудитории и улучшения публикуемых материалов.</li>
-          <li>Обработки входящих запросов от посетителей.</li>
-          <li>Исполнения требований применимых нормативных актов.</li>
+        <p className="mb-2">
+          Мы не продаём, не сдаём в аренду и не передаём данные третьим лицам в
+          маркетинговых целях. Технические подрядчики, через которых проходит
+          трафик и хранится статистика:
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>хостинг-провайдер (предоставляет сервер для размещения Сайта);</li>
+          <li>системы веб-аналитики (Yandex.Метрика, Google Analytics);</li>
+          <li>рекламный кабинет Яндекс.Директ — только агрегированная статистика конверсий.</li>
         </ul>
+        <p className="mt-2">
+          Все подрядчики обязаны соблюдать собственные политики конфиденциальности
+          и применимое законодательство.
+        </p>
       </>
     ),
   },
   {
-    heading: 'Раздел IV. Передача данных',
+    heading: '5. Cookie',
     body: (
       <p>
-        Портал не продаёт и не передаёт персональные сведения третьим лицам, за исключением
-        случаев, предусмотренных законодательством, либо технической необходимости
-        (хостинг-провайдеры, аналитические сервисы). Все привлекаемые подрядчики обязаны
-        соблюдать режим конфиденциальности.
+        На Сайте используются cookie двух типов: технические (без них сайт не
+        работает) и аналитические (для статистики). Вы можете отключить cookie
+        в настройках браузера — Сайт продолжит работать, но часть функций
+        (например, запоминание уже просмотренного промокода) перестанет быть
+        доступной.
       </p>
     ),
   },
   {
-    heading: 'Раздел V. Применение cookies',
+    heading: '6. Сроки хранения',
     body: (
       <p>
-        Портал использует cookies для сохранения пользовательских настроек и сбора
-        обезличенной статистики. Вы можете отключить cookies в настройках браузера,
-        однако это может ограничить доступность отдельных функций.
-      </p>
-    ),
-  },
-  {
-    heading: 'Раздел VI. Права посетителей',
-    body: (
-      <>
-        <p className="mb-3">Каждый посетитель вправе:</p>
-        <ul className="list-disc list-inside space-y-1.5 ml-2">
-          <li>Запросить информацию о хранящихся данных.</li>
-          <li>Потребовать исправления или удаления своих сведений.</li>
-          <li>Отозвать ранее данное согласие на обработку.</li>
-          <li>Обратиться в контролирующий орган при наличии претензий.</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    heading: 'Раздел VII. Меры защиты',
-    body: (
-      <p>
-        Для обеспечения сохранности данных применяется защищённое HTTPS-соединение,
-        разграничение прав доступа и регулярный аудит безопасности. Вместе с тем
-        ни один интернет-сервис не может гарантировать абсолютную защиту.
-      </p>
-    ),
-  },
-  {
-    heading: 'Раздел VIII. Изменение документа',
-    body: (
-      <p>
-        Администрация оставляет за собой право вносить правки в настоящий документ.
-        Актуальная версия всегда размещена на данной странице с указанием даты
-        последнего обновления.
-      </p>
-    ),
-  },
-  {
-    heading: 'Раздел IX. Обратная связь',
-    body: (
-      <>
-        <p className="mb-3">По вопросам, касающимся обработки данных, обращайтесь:</p>
-        <div
-          className="p-4 rounded-lg border space-y-1.5"
-          style={{ background: '#fff', borderColor: CLR_BORDER }}
+        Технические логи хранятся не дольше 90 дней. Обращения, поступившие
+        через форму обратной связи, хранятся до тех пор, пока это необходимо
+        для обработки запроса, после чего удаляются. Если вы хотите, чтобы мы
+        удалили ваши данные раньше — напишите на{' '}
+        <a
+          href="mailto:hello@tulagid.ru"
+          className="text-blue-600 hover:text-blue-700 underline"
         >
-          <p>
-            <span style={{ color: CLR_MUTED }}>Email:</span>{' '}
-            <a href="mailto:info@gameportal.site" className="hover:underline" style={{ color: CLR_ACCENT }}>
-              info@gameportal.site
-            </a>
-          </p>
-        </div>
-      </>
+          hello@tulagid.ru
+        </a>
+        , удалим в течение 5 рабочих дней.
+      </p>
+    ),
+  },
+  {
+    heading: '7. Безопасность',
+    body: (
+      <p>
+        Соединение с Сайтом защищено протоколом HTTPS. Доступ к серверу имеет
+        ограниченный круг администраторов. Тем не менее, ни один сервис в
+        интернете не может гарантировать абсолютную защиту, и Вы пользуетесь
+        Сайтом, понимая этот риск.
+      </p>
+    ),
+  },
+  {
+    heading: '8. Ваши права',
+    body: (
+      <ul className="list-disc pl-5 space-y-1.5">
+        <li>запросить копию хранящихся о вас сведений;</li>
+        <li>потребовать исправления некорректных данных;</li>
+        <li>отозвать согласие на обработку и попросить удалить данные;</li>
+        <li>обратиться в Роскомнадзор при наличии претензий.</li>
+      </ul>
+    ),
+  },
+  {
+    heading: '9. Изменения политики',
+    body: (
+      <p>
+        Мы можем обновлять текст этого документа. Дата последней редакции
+        указана в начале страницы. Если изменения существенные, мы сообщим о
+        них в баннере на главной странице минимум за 7 дней до вступления в
+        силу.
+      </p>
+    ),
+  },
+  {
+    heading: '10. Контакты',
+    body: (
+      <p>
+        Вопросы по обработке данных:{' '}
+        <a
+          href="mailto:hello@tulagid.ru"
+          className="text-blue-600 hover:text-blue-700 underline"
+        >
+          hello@tulagid.ru
+        </a>
+        . Указывайте в теме письма «Конфиденциальность» — так быстрее ответим.
+      </p>
     ),
   },
 ]
 
-export default function PrivacyPolicyPage() {
+export default function PrivacyPage() {
   return (
-    <div className="min-h-screen" style={{ background: CLR_BG, color: CLR_TEXT, fontFamily: 'system-ui, sans-serif' }}>
-      {/* Header */}
-      <header
-        className="sticky top-0 z-50 border-b"
-        style={{ background: 'rgba(248,250,252,0.95)', borderColor: CLR_BORDER, backdropFilter: 'blur(8px)' }}
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-[10px]"
-              style={{ background: CLR_ACCENT, color: '#fff' }}
-            >
-              GP
-            </div>
-            <span className="font-bold text-sm">GamePortal</span>
-          </Link>
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-xs transition-colors hover:opacity-70"
-            style={{ color: CLR_MUTED }}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Вернуться
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+      <SiteHeader />
 
-      {/* Content */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="mb-10">
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-5 border"
-            style={{ background: 'rgba(59,130,246,0.08)', borderColor: 'rgba(59,130,246,0.25)', color: CLR_ACCENT }}
-          >
-            <ShieldCheck className="w-3 h-3" />
-            Правовая информация
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3 text-balance">
-            Политика обработки данных
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-14">
+          <nav aria-label="Хлебные крошки" className="mb-4 text-xs text-slate-500">
+            <ol className="flex items-center gap-1.5">
+              <li><Link href="/hrc" className="hover:text-blue-600">Главная</Link></li>
+              <li className="text-slate-400">/</li>
+              <li className="text-slate-700">Политика конфиденциальности</li>
+            </ol>
+          </nav>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-medium mb-3">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Юридический документ
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+            Политика конфиденциальности
           </h1>
-          <p className="text-sm" style={{ color: CLR_MUTED }}>
-            Редакция от 1 апреля 2026 года
+          <p className="mt-3 text-sm text-slate-500">
+            Последнее обновление: 15 апреля 2026 года · версия 2.1
           </p>
         </div>
+      </section>
 
-        <div className="space-y-8 text-sm leading-relaxed" style={{ color: CLR_MUTED }}>
-          {policyBlocks.map((block, idx) => (
-            <section key={idx} className="border-b pb-8" style={{ borderColor: CLR_BORDER }}>
-              <h2 className="font-bold text-sm mb-4 uppercase tracking-widest" style={{ color: CLR_TEXT }}>
-                {block.heading}
+      <main className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-14 w-full flex-1">
+        <div className="space-y-8">
+          {SECTIONS.map((s) => (
+            <section
+              key={s.heading}
+              className="border-b border-slate-200 pb-8 last:border-b-0"
+            >
+              <h2 className="text-lg md:text-xl font-bold text-slate-900 mb-3">
+                {s.heading}
               </h2>
-              {block.body}
+              <div className="text-sm md:text-base text-slate-700 leading-relaxed space-y-2">
+                {s.body}
+              </div>
             </section>
           ))}
         </div>
 
-        <div className="mt-10">
+        <div className="mt-10 flex flex-wrap gap-2 text-sm">
           <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-bold text-sm transition-all active:scale-95"
-            style={{ background: CLR_ACCENT, color: '#fff' }}
+            href="/terms"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            На главную
+            Пользовательское соглашение
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-900 font-medium hover:bg-slate-50 transition-colors"
+          >
+            Связаться с редакцией
           </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t py-6 mt-4" style={{ background: '#fff', borderColor: CLR_BORDER }}>
-        <div
-          className="max-w-3xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]"
-          style={{ color: CLR_MUTED }}
-        >
-          <p>© 2026 GamePortal. Информационный ресурс. 0+</p>
-          <div className="flex gap-4">
-            <Link href="/privacy" style={{ color: CLR_ACCENT }}>
-              Конфиденциальность
-            </Link>
-            <Link href="/terms" className="hover:opacity-70 transition-opacity">
-              Условия
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }
