@@ -16,10 +16,10 @@ import {
 /**
  * Single-promo detail page. SEO-focused — full text, structured
  * activation steps, related codes block. Each promo gets its own URL
- * so we can link to it from blog posts, share with friends, and
- * surface in Yandex search.
+ * so we can link to it from articles, share with friends, and surface
+ * it in Yandex search.
  *
- * params is awaited because we're on Next.js 16, where dynamic
+ * `params` is awaited because we're on Next.js 16, where dynamic
  * segments are async.
  */
 type Props = { params: Promise<{ id: string }> }
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!promo) return { title: 'Промокод не найден' }
 
   return {
-    title: `Промокод ${promo.code} — ${promo.reward} | Standoff Hub`,
+    title: `Промокод ${promo.code} — ${promo.reward} | SO2Guide`,
     description: promo.description,
   }
 }
@@ -55,50 +55,54 @@ export default async function PromoDetailPage({ params }: Props) {
   ).slice(0, 3)
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-[#fafaf7] text-[#0a0a0a] font-sans flex flex-col">
       <HrcVisitTracker />
       <SiteHeader />
 
       <main className="flex-1">
-        <article className="max-w-3xl mx-auto px-4 py-10 md:py-14 w-full">
+        <article className="max-w-3xl mx-auto px-4 py-10 md:py-16 w-full">
           <Link
             href="/hrc/promo"
-            className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-orange-600 mb-6 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373] hover:text-[#ff6b00] mb-8 transition-colors"
           >
-            <ArrowLeft size={16} />
-            Все промокоды
+            <ArrowLeft size={14} />
+            ← Назад в каталог
           </Link>
 
-          <div className="flex items-center gap-2 mb-4 flex-wrap">
+          <div className="flex items-center gap-2 mb-5 flex-wrap text-[10px] font-mono uppercase tracking-[0.2em]">
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-              style={{ backgroundColor: cat.color + '15', color: cat.color }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 border-2 border-[#0a0a0a]"
+              style={{ color: cat.color }}
             >
-              <Tag size={12} />
+              <Tag size={11} />
               {cat.label}
             </span>
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-              style={{ backgroundColor: rar.color + '15', color: rar.color }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#0a0a0a]"
+              style={{ color: rar.color }}
             >
-              <Sparkles size={12} />
+              <Sparkles size={11} />
               {rar.label}
             </span>
+            {expired && (
+              <span className="inline-flex items-center px-2.5 py-1 bg-[#0a0a0a] text-[#fafaf7]">
+                истёк
+              </span>
+            )}
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-3 text-balance">
+          <h1 className="text-4xl md:text-6xl font-black text-[#0a0a0a] leading-[0.98] tracking-tight mb-5 text-balance">
             {promo.reward}
           </h1>
 
-          <p className="text-base text-slate-600 leading-relaxed mb-6 text-pretty">
+          <p className="text-base md:text-lg text-[#404040] leading-relaxed mb-8 text-pretty max-w-2xl">
             {promo.description}
           </p>
 
-          <div className="flex items-center gap-4 text-xs text-slate-500 mb-8 flex-wrap">
+          <div className="flex items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373] mb-10 flex-wrap pb-6 border-b-2 border-[#0a0a0a]">
             <span className="inline-flex items-center gap-1.5">
-              <Calendar size={14} />
-              Добавлен{' '}
-              {new Date(promo.addedAt).toLocaleDateString('ru-RU', {
+              <Calendar size={12} />
+              Опубликован {new Date(promo.addedAt).toLocaleDateString('ru-RU', {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric',
@@ -107,7 +111,7 @@ export default async function PromoDetailPage({ params }: Props) {
             {promo.expiresAt && (
               <span
                 className={`inline-flex items-center gap-1.5 ${
-                  expired ? 'text-rose-600 font-semibold' : ''
+                  expired ? 'text-[#dc2626] font-bold' : ''
                 }`}
               >
                 {expired ? 'Истёк ' : 'Действует до '}
@@ -121,24 +125,30 @@ export default async function PromoDetailPage({ params }: Props) {
           </div>
 
           {/* The actual code reveal — same component for consistency */}
-          <div className="mb-12">
+          <div className="mb-12 max-w-md">
             <PromoCard promo={promo} />
           </div>
 
           <section>
-            <h2 className="text-xl md:text-2xl font-semibold text-slate-900 mb-4">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-3">
+              Инструкция · 0{promo.howToUse.length} шагов
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black text-[#0a0a0a] mb-6 leading-tight">
               Как активировать промокод
             </h2>
-            <ol className="space-y-3">
+            <ol className="border-2 border-[#0a0a0a] divide-y-2 divide-[#0a0a0a]">
               {promo.howToUse.map((step, i) => (
                 <li
                   key={i}
-                  className="flex gap-4 items-start bg-slate-50 border border-slate-200 rounded-xl p-4"
+                  className="flex gap-5 items-start p-5 bg-[#fafaf7]"
                 >
-                  <span className="flex-shrink-0 w-7 h-7 rounded-full bg-orange-500 text-white text-sm font-bold flex items-center justify-center">
-                    {i + 1}
+                  <span
+                    aria-hidden="true"
+                    className="flex-shrink-0 font-mono font-black text-3xl md:text-4xl text-[#ff6b00] leading-none w-12"
+                  >
+                    {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="text-sm md:text-base text-slate-700 leading-relaxed pt-0.5">
+                  <span className="text-base text-[#262626] leading-[1.65] pt-1">
                     {step}
                   </span>
                 </li>
@@ -146,30 +156,37 @@ export default async function PromoDetailPage({ params }: Props) {
             </ol>
           </section>
 
-          <div className="mt-10 p-5 bg-orange-50 border border-orange-200 rounded-2xl">
-            <h3 className="font-semibold text-slate-900 mb-2">
-              Не работает промокод?
+          <aside className="mt-10 p-6 border-2 border-[#0a0a0a] bg-[#fff8f0]">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-2">
+              ! Если не работает
+            </div>
+            <h3 className="font-bold text-[#0a0a0a] text-lg mb-2">
+              Самые частые причины
             </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Самые частые причины: код истёк, ты уже его активировал ранее на
-              этом аккаунте, или ввёл с ошибкой (регистр и дефисы важны).
-              Скопируй код кнопкой выше — это исключит опечатки.
+            <p className="text-sm text-[#404040] leading-relaxed">
+              Код истёк, вы уже активировали его на этом аккаунте, или ввели с
+              ошибкой (регистр и дефисы важны). Скопируйте код кнопкой выше — это
+              исключит опечатки. Если ничего не помогает, напишите{' '}
+              <Link href="/contact" className="underline underline-offset-4 hover:text-[#ff6b00]">
+                в редакцию
+              </Link>{' '}
+              — поправим запись в каталоге.
             </p>
-          </div>
+          </aside>
         </article>
 
         {related.length > 0 && (
-          <section className="bg-slate-50 border-t border-slate-200">
-            <div className="max-w-6xl mx-auto px-4 py-12 md:py-14">
-              <div className="text-xs font-semibold uppercase tracking-wider text-orange-600 mb-2">
-                Похожие промокоды
+          <section className="border-t-2 border-[#0a0a0a]">
+            <div className="max-w-6xl mx-auto px-4 py-14 md:py-20">
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-3">
+                Похожее в категории
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-8">
-                Ещё в категории «{cat.label}»
+              <h2 className="text-3xl md:text-4xl font-black text-[#0a0a0a] mb-10 leading-tight">
+                Ещё «{cat.label}»
               </h2>
-              <div className="grid gap-5 md:grid-cols-3">
-                {related.map((r) => (
-                  <PromoCard key={r.id} promo={r} compact />
+              <div className="grid gap-6 md:grid-cols-3">
+                {related.map((r, i) => (
+                  <PromoCard key={r.id} promo={r} compact index={i} />
                 ))}
               </div>
             </div>

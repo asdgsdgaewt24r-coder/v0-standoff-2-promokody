@@ -1,59 +1,100 @@
 import Link from 'next/link'
 
 /**
- * Public footer for /hrc. Intentionally minimal — links to the legal
- * pages we already have on /privacy, /terms and /contact, plus a
- * disclaimer that this is a fan resource (we are not affiliated with
- * Axlebolt). The disclaimer matters for Direct's moderation: they
- * reject sites that imply official partnership.
+ * Editorial footer — black slab with a paper-tone interior, mirrors
+ * the masthead. The "colophon" pattern is intentional: visitors who
+ * scroll all the way down get a tiny print-style imprint with the
+ * legal disclaimer Direct moderators look for (we are NOT Axlebolt).
  */
 export default function SiteFooter() {
+  const year = new Date().getFullYear()
+
   return (
-    <footer className="border-t border-slate-200 bg-slate-50">
-      <div className="max-w-6xl mx-auto px-4 py-10">
-        <div className="grid gap-8 md:grid-cols-3">
+    <footer className="border-t-2 border-[#0a0a0a] bg-[#0a0a0a] text-[#fafaf7]">
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
-              <span className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white font-bold text-sm">
-                S2
+            <div className="flex items-center gap-3 mb-4">
+              <span className="relative w-11 h-11 bg-[#fafaf7] text-[#0a0a0a] flex items-center justify-center font-mono font-bold text-base leading-none">
+                S/2
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 -right-1 w-3 h-3 bg-[#ff6b00]"
+                />
               </span>
-              <span>Standoff Hub</span>
+              <div className="leading-tight">
+                <div className="font-bold text-lg">SO2Guide</div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#737373]">
+                  редакция · 2026
+                </div>
+              </div>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Фанатский ресурс с актуальными промокодами, гайдами и новостями
-              для игры Standoff 2. Не является официальным сайтом Axlebolt.
+            <p className="text-sm text-[#a3a3a3] leading-relaxed max-w-md">
+              Независимый редакционный гайд по игре Standoff 2. Собираем
+              рабочие промокоды, разбираем патчи, пишем тактику и тренировки.
+              Не аффилированы с Axlebolt Ltd. — все упомянутые товарные знаки
+              принадлежат их владельцам.
             </p>
           </div>
 
-          <div>
-            <div className="text-sm font-semibold text-slate-900 mb-3">
-              Разделы
-            </div>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/hrc/promo"  className="text-slate-600 hover:text-orange-600">Промокоды</Link></li>
-              <li><Link href="/hrc/news"   className="text-slate-600 hover:text-orange-600">Новости</Link></li>
-              <li><Link href="/hrc/guides" className="text-slate-600 hover:text-orange-600">Гайды и статьи</Link></li>
-            </ul>
-          </div>
+          <FooterColumn label="Разделы">
+            <FooterLink href="/hrc/promo">Промокоды</FooterLink>
+            <FooterLink href="/hrc/news">Новости</FooterLink>
+            <FooterLink href="/hrc/guides">Гайды</FooterLink>
+          </FooterColumn>
 
-          <div>
-            <div className="text-sm font-semibold text-slate-900 mb-3">
-              Информация
-            </div>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/about"   className="text-slate-600 hover:text-orange-600">О проекте</Link></li>
-              <li><Link href="/contact" className="text-slate-600 hover:text-orange-600">Контакты</Link></li>
-              <li><Link href="/privacy" className="text-slate-600 hover:text-orange-600">Конфиденциальность</Link></li>
-              <li><Link href="/terms"   className="text-slate-600 hover:text-orange-600">Условия использования</Link></li>
-            </ul>
-          </div>
+          <FooterColumn label="Редакция">
+            <FooterLink href="/about">О проекте</FooterLink>
+            <FooterLink href="/contact">Контакты</FooterLink>
+            <FooterLink href="/faq">Вопросы</FooterLink>
+            <FooterLink href="/privacy">Конфиденциальность</FooterLink>
+            <FooterLink href="/terms">Условия</FooterLink>
+          </FooterColumn>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500">
-          © {new Date().getFullYear()} Standoff Hub. Все права на игру Standoff 2
-          принадлежат компании Axlebolt Ltd.
+        {/* Colophon strip — print-style imprint. */}
+        <div className="mt-12 pt-6 border-t border-[#fafaf7]/15 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373]">
+          <span>© {year} SO2Guide · tulagid.ru</span>
+          <span className="text-[#ff6b00]">Standoff 2™ Axlebolt Ltd.</span>
+          <span>Издание 0+ · фанатский ресурс</span>
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterColumn({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#ff6b00] mb-4">
+        {label}
+      </div>
+      <ul className="space-y-2.5">{children}</ul>
+    </div>
+  )
+}
+
+function FooterLink({
+  href,
+  children,
+}: {
+  href: string
+  children: React.ReactNode
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="text-sm text-[#fafaf7] hover:text-[#ff6b00] transition-colors"
+      >
+        {children}
+      </Link>
+    </li>
   )
 }

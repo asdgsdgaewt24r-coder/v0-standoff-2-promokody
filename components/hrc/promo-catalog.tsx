@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import PromoCard from '@/components/hrc/promo-card'
 import {
   type PromoCategory,
@@ -15,11 +15,12 @@ import {
  * and filter in the browser. No DB hit, no waterfall, no skeleton.
  *
  * Filters:
- *   - free-text search across reward and code
- *   - category chips (multi-select)
+ *   - free-text search across reward / code / description
+ *   - category chips (multi-select, mono-cap labels)
  *   - "active only" toggle that hides codes whose expiresAt <= now
  *
- * The "All" category is implicit — no chips selected = show everything.
+ * Visual style mirrors the rest of SO2Guide — black ink, paper bg,
+ * orange accent on selection, mono labels for chrome.
  */
 interface PromoCatalogProps {
   promos: PromoCode[]
@@ -55,41 +56,41 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
     )
   }
 
+  const filtersActive = activeCats.length > 0 || query.length > 0 || !hideExpired
+
   return (
     <>
-      {/* Filter bar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 mb-8">
-        <div className="flex flex-col md:flex-row md:items-center gap-4">
-          <div className="relative flex-1">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Поиск по награде или коду…"
-              className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-orange-400 focus:bg-white transition-colors"
-            />
+      {/* Filter bar — mimics a sticky-note pinned to the page. */}
+      <div className="border-2 border-[#0a0a0a] bg-[#fafaf7] mb-10">
+        <div className="flex items-stretch border-b-2 border-[#0a0a0a]">
+          <div className="hidden sm:flex items-center px-4 bg-[#0a0a0a] text-[#ff6b00]">
+            <Search size={18} aria-hidden="true" />
           </div>
-
-          <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={hideExpired}
-              onChange={(e) => setHideExpired(e.target.checked)}
-              className="w-4 h-4 rounded accent-orange-500"
-            />
-            Только активные
-          </label>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск по награде, коду или описанию…"
+            aria-label="Поиск по промокодам"
+            className="flex-1 px-4 py-3 bg-transparent text-[#0a0a0a] text-base placeholder:text-[#737373] focus:outline-none focus:bg-[#fff8f0] transition-colors"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Очистить поиск"
+              className="px-4 text-[#737373] hover:text-[#ff6b00] transition-colors"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 mt-4 flex-wrap">
-          <SlidersHorizontal size={16} className="text-slate-400" />
-          <span className="text-xs uppercase tracking-wider text-slate-500 mr-1">
-            Категория:
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#737373] mr-1">
+            Категории:
           </span>
+
           {(Object.keys(CATEGORIES) as PromoCategory[]).map((cat) => {
             const isActive = activeCats.includes(cat)
             const c = CATEGORIES[cat]
@@ -98,14 +99,15 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
                 key={cat}
                 type="button"
                 onClick={() => toggleCat(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                aria-pressed={isActive}
+                className={`relative px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.15em] border-2 transition-colors ${
                   isActive
-                    ? 'border-transparent text-white'
-                    : 'border-slate-200 text-slate-700 hover:border-slate-300 bg-white'
+                    ? 'border-[#0a0a0a] bg-[#0a0a0a] text-[#fafaf7]'
+                    : 'border-[#0a0a0a] bg-[#fafaf7] text-[#0a0a0a] hover:bg-[#0a0a0a] hover:text-[#fafaf7]'
                 }`}
                 style={
                   isActive
-                    ? { backgroundColor: c.color }
+                    ? { borderLeftColor: c.color, borderLeftWidth: 6 }
                     : undefined
                 }
               >
@@ -113,13 +115,28 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
               </button>
             )
           })}
-          {activeCats.length > 0 && (
+
+          <label className="ml-auto flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.15em] text-[#0a0a0a] cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={hideExpired}
+              onChange={(e) => setHideExpired(e.target.checked)}
+              className="w-4 h-4 accent-[#ff6b00]"
+            />
+            Только активные
+          </label>
+
+          {filtersActive && (
             <button
               type="button"
-              onClick={() => setActiveCats([])}
-              className="px-2 py-1 text-xs text-slate-500 hover:text-orange-600 transition-colors"
+              onClick={() => {
+                setActiveCats([])
+                setQuery('')
+                setHideExpired(true)
+              }}
+              className="text-[11px] font-mono uppercase tracking-[0.15em] text-[#ff6b00] hover:underline underline-offset-4 px-2"
             >
-              Сбросить
+              ✕ Сбросить
             </button>
           )}
         </div>
@@ -127,24 +144,25 @@ export default function PromoCatalog({ promos }: PromoCatalogProps) {
 
       {/* Grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-dashed border-slate-300 rounded-2xl py-16 text-center">
-          <div className="text-slate-900 font-semibold mb-1">
-            Ничего не найдено
+        <div className="border-2 border-dashed border-[#0a0a0a]/30 bg-[#fafaf7] py-20 text-center">
+          <div className="text-2xl font-bold text-[#0a0a0a] mb-2">
+            Ничего не нашлось
           </div>
-          <p className="text-sm text-slate-500">
-            Попробуй сбросить фильтры или поискать по другому запросу.
+          <p className="text-sm text-[#737373] max-w-md mx-auto">
+            Попробуй сбросить фильтры или поискать по другому слову.
+            Возможно, нужный код истёк — попробуй включить «Только активные» в обратную сторону.
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((promo) => (
-            <PromoCard key={promo.id} promo={promo} />
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((promo, i) => (
+            <PromoCard key={promo.id} promo={promo} index={i} />
           ))}
         </div>
       )}
 
-      <p className="text-xs text-slate-500 mt-6">
-        Показано {filtered.length} из {promos.length} промокодов.
+      <p className="mt-8 text-[11px] font-mono uppercase tracking-[0.18em] text-[#737373]">
+        Показано {String(filtered.length).padStart(2, '0')} из {String(promos.length).padStart(2, '0')} промокодов
       </p>
     </>
   )
