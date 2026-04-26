@@ -7,7 +7,7 @@ import SiteFooter from '@/components/hrc/site-footer'
 export const metadata: Metadata = {
   title: 'Политика конфиденциальности — SO2Guide',
   description:
-    'Что мы делаем с данными посетителей tulagid.ru: какие сведения собираем, для чего и как защищаем.',
+    'Что мы делаем с данными посетителей eeil.ru: какие сведения собираем, для чего и как защищаем.',
 }
 
 const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
@@ -17,7 +17,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <>
         <p>
           Настоящий документ описывает порядок обработки информации на сайте
-          SO2Guide (домен <strong>tulagid.ru</strong>, далее — «Сайт»). Заходя
+          SO2Guide (домен <strong>eeil.ru</strong>, далее — «Сайт»). Заходя
           на любую страницу Сайта, посетитель подтверждает ознакомление с
           положениями настоящей политики и соглашается с ними.
         </p>
@@ -98,10 +98,10 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
         для обработки запроса, после чего удаляются. Если вы хотите, чтобы мы
         удалили ваши данные раньше — напишите на{' '}
         <a
-          href="mailto:hello@tulagid.ru"
+          href="mailto:hello@eeil.ru"
           className="text-blue-600 hover:text-blue-700 underline"
         >
-          hello@tulagid.ru
+          hello@eeil.ru
         </a>
         , удалим в течение 5 рабочих дней.
       </p>
@@ -146,10 +146,10 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <p>
         Вопросы по обработке данных:{' '}
         <a
-          href="mailto:hello@tulagid.ru"
+          href="mailto:hello@eeil.ru"
           className="text-blue-600 hover:text-blue-700 underline"
         >
-          hello@tulagid.ru
+          hello@eeil.ru
         </a>
         . Указывайте в теме письма «Конфиденциальность» — так быстрее ответим.
       </p>
