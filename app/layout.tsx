@@ -8,7 +8,7 @@ import PushNotificationProvider from '@/components/push-notification-provider'
 // flip it via env later without touching markup. afterInteractive
 // loading strategy is the official Next.js recommendation for
 // analytics — runs after hydration so it never blocks LCP/TTI.
-const YM_COUNTER_ID = 108736530
+const YM_COUNTER_ID = 108770962
 
 // `optional` eliminates the visible font-swap flash that users were
 // perceiving as a "half-second loading glitch": if the woff2 hasn't
