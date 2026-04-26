@@ -1,5 +1,5 @@
 /**
- * Static HTML/CSS/JS exporter for the SO2Guide / eeil.ru landing.
+ * Static HTML/CSS/JS exporter for the SO2Guide / ttda.ru landing.
  *
  * Reads the existing TypeScript content modules (promo-codes, news,
  * guides) via `tsx` and emits a fully static site into `./export/`.
@@ -45,11 +45,11 @@ mkdirSync(join(ROOT, 'assets'), { recursive: true })
 // ---------------------------------------------------------------------------
 const SITE = {
   name: 'SO2Guide',
-  domain: 'eeil.ru',
+  domain: 'ttda.ru',
   tagline: 'Гайды и промокоды Standoff 2',
   description:
     'Независимый портал по Standoff 2: рабочие промокоды, разборы патчей, тактики, экономика и психология игры. Без регистраций.',
-  email: 'editor@eeil.ru',
+  email: 'editor@ttda.ru',
 }
 
 const NAV = [

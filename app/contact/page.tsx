@@ -44,9 +44,9 @@ export default function ContactPage() {
           <ContactCard
             icon={<Mail className="h-5 w-5 text-blue-600" />}
             title="Email"
-            value="hello@eeil.ru"
+            value="hello@ttda.ru"
             sub="Основной канал связи"
-            href="mailto:hello@eeil.ru"
+            href="mailto:hello@ttda.ru"
           />
           <ContactCard
             icon={<Clock className="h-5 w-5 text-blue-600" />}
@@ -64,7 +64,7 @@ export default function ContactPage() {
 
         <form
           className="rounded-lg bg-white border border-slate-200 p-6 md:p-8 mb-8"
-          action="mailto:hello@eeil.ru"
+          action="mailto:hello@ttda.ru"
           method="post"
           encType="text/plain"
         >
@@ -137,10 +137,10 @@ export default function ContactPage() {
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-5 text-sm text-slate-700">
           Не любите формы? Напишите напрямую на{' '}
           <a
-            href="mailto:hello@eeil.ru"
+            href="mailto:hello@ttda.ru"
             className="font-medium text-blue-600 hover:text-blue-700"
           >
-            hello@eeil.ru
+            hello@ttda.ru
           </a>
           . В письме укажите тему сразу в первой строке — это ускоряет ответ.
         </div>

@@ -22,7 +22,7 @@ export default function SiteFooter() {
               </div>
               <div className="leading-tight">
                 <div className="text-base font-semibold text-slate-900">SO2Guide</div>
-                <div className="text-[11px] text-slate-500">eeil.ru</div>
+                <div className="text-[11px] text-slate-500">ttda.ru</div>
               </div>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
