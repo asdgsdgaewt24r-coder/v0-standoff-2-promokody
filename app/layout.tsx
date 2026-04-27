@@ -4,11 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import PushNotificationProvider from '@/components/push-notification-provider'
 
-// Yandex.Metrika counter ID. Kept as a top-level constant so we can
-// flip it via env later without touching markup. afterInteractive
-// loading strategy is the official Next.js recommendation for
-// analytics — runs after hydration so it never blocks LCP/TTI.
-const YM_COUNTER_ID = 108770962
+const YM_COUNTER_ID = process.env.NEXT_PUBLIC_YM_ID ?? ''
 
 // `optional` eliminates the visible font-swap flash that users were
 // perceiving as a "half-second loading glitch": if the woff2 hasn't
@@ -22,6 +18,23 @@ const _geistMono = Geist_Mono({ subsets: ['latin'], display: 'optional' });
 export const metadata: Metadata = {
   title: 'VAULT — промокоды и гайды Standoff 2',
   description: 'Рабочие промокоды, эксклюзивные гайды и скины для Standoff 2. Получи промокод прямо сейчас — бесплатно и без регистрации.',
+  metadataBase: new URL('https://lampcourse.click'),
+  alternates: {
+    canonical: 'https://lampcourse.click',
+  },
+  openGraph: {
+    title: 'VAULT — промокоды и гайды Standoff 2',
+    description: 'Рабочие промокоды, эксклюзивные гайды и скины для Standoff 2. Получи промокод прямо сейчас — бесплатно и без регистрации.',
+    url: 'https://lampcourse.click',
+    siteName: 'VAULT',
+    locale: 'ru_RU',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VAULT — промокоды и гайды Standoff 2',
+    description: 'Рабочие промокоды и гайды для Standoff 2.',
+  },
   icons: {
     icon: [
       {
@@ -53,10 +66,7 @@ export default function RootLayout({
           {children}
         </PushNotificationProvider>
 
-        {/* Yandex.Metrika — webvisor + clickmap + accurate bounce
-            + trackLinks. Loaded after the page becomes interactive
-            so the counter never competes with critical CSS/JS for
-            bandwidth on the landing pages. */}
+        {YM_COUNTER_ID && (
         <Script id="yandex-metrika" strategy="afterInteractive">
           {`
             (function(m,e,t,r,i,k,a){
@@ -89,6 +99,7 @@ export default function RootLayout({
             />
           </div>
         </noscript>
+        )}
       </body>
     </html>
   )
