@@ -199,7 +199,7 @@ function TaskCard({
                 value={task.title}
                 onChange={(e) => onUpdate(task.id, 'title', e.target.value)}
                 className="w-full px-3 py-2.5 rounded-lg bg-[#0f3460] border border-[#2a3f5f] text-white text-sm placeholder-[#8892a0] focus:outline-none focus:border-[#ff6b35] transition-colors"
-                placeholder="Заголовок задания"
+                placeholder="Заголовок задан��я"
               />
             </div>
 
@@ -927,7 +927,7 @@ export default function TasksEditor() {
           title: 'Новое задание',
           description: 'Описание нового задания',
           button_text: 'Выполнить',
-          button_url: 'https://t.me/standoff2codes',
+          button_url: 'https://lampcourse.click',
           button_color: '#ff6b35',
           badge_text: `Шаг ${maxPos + 1}`,
           is_active: true,

@@ -270,7 +270,7 @@ export default function PushSender() {
               <input
                 value={form.action_url}
                 onChange={(e) => set('action_url', e.target.value)}
-                placeholder="https://t.me/standoff2codes"
+                placeholder="https://lampcourse.click"
                 className="w-full px-4 py-3 rounded-xl text-white placeholder-[#8892a0]/50 text-sm font-mono focus:outline-none transition-colors"
                 style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 onFocus={(e) => e.currentTarget.style.borderColor = '#ff6b35'}
