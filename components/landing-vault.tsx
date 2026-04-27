@@ -3,201 +3,881 @@
 import { useState } from 'react'
 import { useAnalytics } from '@/hooks/use-analytics'
 
-const codes = [
-  { code: 'VAULT25', reward: '400 голды', desc: 'Стартовый бонус для новых аккаунтов — 400 единиц игровой валюты без вложений.', badge: 'HOT', hot: true },
-  { code: 'SPRING2025', reward: '1 кейс "Весна"', desc: 'Эксклюзивный весенний кейс с тематическими скинами для оружия.', badge: 'HOT', hot: true },
-  { code: 'PRGWT2025', reward: '350 голды + спрей команды', desc: 'Промокод для зрителей Pro League 2025 — голда и уникальный командный спрей.', badge: 'HOT', hot: true },
-  { code: 'REX10K', reward: '250 голды + аватар', desc: 'Партнёрский код стримера REX — голда и уникальный аватар его фирменного стиля.', badge: 'Стример', hot: false },
-  { code: 'AXLE6YEARS', reward: '600 голды', desc: '600 единиц голды в честь шестилетия студии Axlebolt.', badge: 'Юбилей', hot: false },
+// ─── Data ────────────────────────────────────────────────────────────────────
+
+const PROMO_LIST = [
+  {
+    id: 'p1',
+    code: 'VAULT25',
+    reward: '400 голды',
+    category: 'Валюта',
+    status: 'active' as const,
+    verified: '27 апр 2025',
+  },
+  {
+    id: 'p2',
+    code: 'SPRING2025',
+    reward: 'Кейс «Весна»',
+    category: 'Кейс',
+    status: 'active' as const,
+    verified: '26 апр 2025',
+  },
+  {
+    id: 'p3',
+    code: 'PRGWT2025',
+    reward: '350 голды + спрей',
+    category: 'Валюта',
+    status: 'active' as const,
+    verified: '25 апр 2025',
+  },
+  {
+    id: 'p4',
+    code: 'REX10K',
+    reward: '250 голды + аватар',
+    category: 'Партнёрский',
+    status: 'active' as const,
+    verified: '24 апр 2025',
+  },
+  {
+    id: 'p5',
+    code: 'AXLE6YEARS',
+    reward: '600 голды',
+    category: 'Юбилейный',
+    status: 'active' as const,
+    verified: '20 апр 2025',
+  },
+  {
+    id: 'p6',
+    code: 'GAMBIT2024',
+    reward: '200 голды',
+    category: 'Валюта',
+    status: 'expired' as const,
+    verified: '01 янв 2025',
+  },
 ]
 
-const guides = [
-  { num: '01', title: 'Как держать прицел: базовый контроль отдачи', desc: 'Разбираем физику отдачи в SO2, учимся тянуть мышь правильно и перестаём делать "конус смерти" при спрее.', cat: 'Механика', difficulty: 'medium', time: '9 мин' },
-  { num: '02', title: 'Province: как захватить мид и выиграть раунд', desc: 'Разбор ключевых позиций на Province — где стоять T-side и CT-side чтобы контролировать центр карты.', cat: 'Карты', difficulty: 'medium', time: '7 мин' },
-  { num: '03', title: 'Экономика в SO2: когда покупать, когда сейвить', desc: 'Когда форс-байть, когда сейвить оружие и как не сливать деньги команды в пустой раунд.', cat: 'Стратегия', difficulty: 'easy', time: '6 мин' },
-  { num: '04', title: 'Ежедневные упражнения на аим: 20 минут в день', desc: 'Программа тренировок на месяц — аим, флик и отслеживание движущейся цели. Без читов, только практика.', cat: 'Тренировка', difficulty: 'easy', time: '8 мин' },
+const FAQ_ITEMS = [
+  {
+    q: 'Где вводить промокод в Standoff 2?',
+    a: 'Откройте игру, зайдите в раздел «Магазин» (нижнее меню), пролистайте вниз до поля «Промокод» и вставьте скопированный код. Нажмите «Активировать».',
+  },
+  {
+    q: 'Почему промокод не работает?',
+    a: 'Возможные причины: код истёк, вы уже активировали его на этом аккаунте, или код введён с ошибкой. Используйте кнопку «Скопировать» — она исключает опечатки.',
+  },
+  {
+    q: 'Сколько промокодов можно активировать?',
+    a: 'Каждый промокод активируется один раз на аккаунт. Количество разных кодов — неограниченно, если срок их действия не истёк.',
+  },
+  {
+    q: 'Откуда берутся промокоды?',
+    a: 'Разработчик Axlebolt выпускает коды по поводу обновлений, партнёрств, турниров и юбилеев. Мы собираем и проверяем все актуальные коды из официальных источников.',
+  },
 ]
 
-function CopyButton({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false)
+// ─── Sub-components ───────────────────────────────────────────────────────────
 
-  const handleCopy = () => {
+function CopyBtn({ code }: { code: string }) {
+  const [state, setState] = useState<'idle' | 'done'>('idle')
+
+  const handle = () => {
     navigator.clipboard.writeText(code).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setState('done')
+      setTimeout(() => setState('idle'), 2000)
     })
   }
 
   return (
     <button
-      onClick={handleCopy}
+      onClick={handle}
+      data-copied={state === 'done'}
       style={{
-        fontFamily: "'Space Grotesk', system-ui, sans-serif",
-        fontSize: 13,
+        fontFamily: 'var(--fv-mono)',
+        fontSize: 12,
         fontWeight: 600,
-        background: copied ? 'rgba(200,255,0,.12)' : 'rgba(61,155,255,.15)',
-        border: `1px solid ${copied ? 'rgba(200,255,0,.3)' : 'rgba(61,155,255,.3)'}`,
-        color: copied ? '#c8ff00' : '#3d9bff',
-        padding: '6px 16px',
-        borderRadius: 8,
+        letterSpacing: 0.3,
+        padding: '5px 14px',
+        borderRadius: 6,
+        border: state === 'done' ? '1px solid rgba(0,232,122,0.5)' : '1px solid rgba(255,255,255,0.12)',
+        background: state === 'done' ? 'rgba(0,232,122,0.1)' : 'rgba(255,255,255,0.05)',
+        color: state === 'done' ? '#00e87a' : 'rgba(255,255,255,0.7)',
         cursor: 'pointer',
-        transition: 'all .18s',
+        transition: 'all 0.15s',
         whiteSpace: 'nowrap' as const,
       }}
     >
-      {copied ? 'Скопировано!' : 'Скопировать'}
+      {state === 'done' ? 'Скопировано' : 'Скопировать'}
     </button>
   )
 }
 
+function FaqRow({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div
+      style={{
+        borderTop: '1px solid rgba(255,255,255,0.07)',
+        padding: '18px 0',
+      }}
+    >
+      <button
+        onClick={() => setOpen(!open)}
+        style={{
+          display: 'flex',
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          textAlign: 'left' as const,
+          padding: 0,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--fv-sans)',
+            fontSize: 15,
+            fontWeight: 500,
+            color: 'rgba(255,255,255,0.9)',
+            lineHeight: 1.45,
+          }}
+        >
+          {q}
+        </span>
+        <span
+          style={{
+            fontFamily: 'var(--fv-mono)',
+            fontSize: 18,
+            color: '#00e87a',
+            flexShrink: 0,
+            lineHeight: 1,
+            transform: open ? 'rotate(45deg)' : 'none',
+            transition: 'transform 0.2s',
+            display: 'inline-block',
+          }}
+        >
+          +
+        </span>
+      </button>
+      {open && (
+        <p
+          style={{
+            fontFamily: 'var(--fv-sans)',
+            fontSize: 14,
+            color: 'rgba(255,255,255,0.45)',
+            lineHeight: 1.7,
+            marginTop: 12,
+            maxWidth: 680,
+          }}
+        >
+          {a}
+        </p>
+      )}
+    </div>
+  )
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+
 export default function LandingVault() {
   const { trackClick } = useAnalytics('vault')
 
-  const handleCtaClick = () => {
+  const handleGetCode = () => {
     trackClick()
-    document.getElementById('codes')?.scrollIntoView({ behavior: 'smooth' })
+    window.location.href = '/sub'
   }
 
+  const active = PROMO_LIST.filter((p) => p.status === 'active')
+  const expired = PROMO_LIST.filter((p) => p.status === 'expired')
+
   return (
-    <div style={{ background: '#07080f', color: '#e8eaf6', minHeight: '100vh', fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+    <div
+      data-page="promo-guide"
+      style={{
+        '--fv-bg': '#0a0a0a',
+        '--fv-surface': '#111111',
+        '--fv-border': 'rgba(255,255,255,0.07)',
+        '--fv-text': 'rgba(255,255,255,0.92)',
+        '--fv-muted': 'rgba(255,255,255,0.38)',
+        '--fv-accent': '#00e87a',
+        '--fv-sans': "'Inter', system-ui, -apple-system, sans-serif",
+        '--fv-head': "'Syne', system-ui, sans-serif",
+        '--fv-mono': "'JetBrains Mono', 'Fira Code', monospace",
+        background: 'var(--fv-bg)',
+        color: 'var(--fv-text)',
+        minHeight: '100vh',
+        fontFamily: 'var(--fv-sans)',
+      } as React.CSSProperties}
+    >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
-        .vault-nav-link { font-size:14px; font-weight:500; color:#6b7090; padding:6px 12px; border-radius:8px; transition:color .18s,background .18s; text-decoration:none; }
-        .vault-nav-link:hover { color:#e8eaf6; background:#1e2136; }
-        .vault-nav-link.active { color:#3d9bff; background:rgba(61,155,255,.15); }
-        .vault-code-item { display:flex; align-items:center; gap:16px; background:#0e1019; border:1px solid #1e2136; border-radius:10px; padding:16px 20px; transition:border-color .18s,background .18s; flex-wrap:wrap; }
-        .vault-code-item:hover { border-color:#2d3358; background:#131520; }
-        .vault-code-item.hot { border-color:rgba(61,155,255,.4); }
-        .vault-guide-item { display:flex; align-items:flex-start; gap:16px; background:#0e1019; border:1px solid #1e2136; border-radius:10px; padding:20px; text-decoration:none; color:#e8eaf6; transition:border-color .18s,background .18s; }
-        .vault-guide-item:hover { border-color:#2d3358; background:#131520; text-decoration:none; }
-        .vault-btn-primary { display:inline-flex; align-items:center; font-family:'Space Grotesk',system-ui,sans-serif; font-size:15px; font-weight:600; border-radius:10px; padding:12px 24px; cursor:pointer; border:none; background:#3d9bff; color:#07080f; box-shadow:0 0 24px rgba(61,155,255,.35); transition:all .18s; text-decoration:none; }
-        .vault-btn-primary:hover { background:#5aaeff; box-shadow:0 0 32px rgba(61,155,255,.55); text-decoration:none; }
-        .vault-btn-secondary { display:inline-flex; align-items:center; font-family:'Space Grotesk',system-ui,sans-serif; font-size:15px; font-weight:600; border-radius:10px; padding:12px 24px; cursor:pointer; background:transparent; color:#e8eaf6; border:1px solid #1e2136; transition:all .18s; text-decoration:none; }
-        .vault-btn-secondary:hover { border-color:#2d3358; background:#0e1019; text-decoration:none; }
-        @media (max-width:640px) {
-          .vault-stats { flex-direction:column !important; }
-          .vault-stat { border-right:none !important; border-bottom:1px solid #1e2136 !important; }
-          .vault-stat:last-child { border-bottom:none !important; }
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+        [data-page="promo-guide"] * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        .fv-link { color: var(--fv-muted); text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.15s; }
+        .fv-link:hover { color: var(--fv-text); }
+
+        .fv-row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s; }
+        .fv-row:hover { background: rgba(255,255,255,0.025); }
+        .fv-row:last-child { border-bottom: none; }
+
+        .fv-tag {
+          display: inline-flex;
+          align-items: center;
+          font-family: var(--fv-mono);
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+          padding: 3px 8px;
+          border-radius: 4px;
+        }
+
+        .fv-step-num {
+          font-family: var(--fv-head);
+          font-size: 42px;
+          font-weight: 800;
+          line-height: 1;
+          color: rgba(0,232,122,0.15);
+          min-width: 52px;
+        }
+
+        @media (max-width: 640px) {
+          .fv-hero-grid { flex-direction: column !important; }
+          .fv-steps-grid { flex-direction: column !important; }
+          .fv-hide-sm { display: none !important; }
+          .fv-nav { gap: 12px !important; }
         }
       `}</style>
 
-      {/* HEADER */}
-      <header style={{ position: 'sticky', top: 0, zIndex: 100, background: 'rgba(7,8,15,.9)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e2136' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', maxWidth: 1100, margin: '0 auto' }}>
-          <span style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 22, fontWeight: 700, color: '#e8eaf6', letterSpacing: -0.5 }}>
-            <span style={{ color: '#3d9bff' }}>V</span>AULT
-          </span>
-          <nav style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <a href="#" className="vault-nav-link active">Главная</a>
-            <a href="#codes" className="vault-nav-link">Промокоды</a>
-            <a href="#guides" className="vault-nav-link">Гайды</a>
+      {/* ── Top bar ── */}
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 50,
+          background: 'rgba(10,10,10,0.85)',
+          backdropFilter: 'blur(10px)',
+          borderBottom: '1px solid var(--fv-border)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: '0 auto',
+            padding: '0 20px',
+            height: 54,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          {/* Logo */}
+          <div
+            style={{
+              fontFamily: 'var(--fv-head)',
+              fontSize: 17,
+              fontWeight: 700,
+              letterSpacing: -0.3,
+              color: 'var(--fv-text)',
+            }}
+          >
+            Promo<span style={{ color: 'var(--fv-accent)' }}>Base</span>
+          </div>
+
+          {/* Nav */}
+          <nav className="fv-nav" style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
+            <a href="#codes" className="fv-link">Промокоды</a>
+            <a href="#activate" className="fv-link">Активация</a>
+            <a href="#faq" className="fv-link">FAQ</a>
+            <button
+              onClick={handleGetCode}
+              style={{
+                fontFamily: 'var(--fv-sans)',
+                fontSize: 13,
+                fontWeight: 600,
+                padding: '7px 16px',
+                borderRadius: 8,
+                border: 'none',
+                background: 'var(--fv-accent)',
+                color: '#0a0a0a',
+                cursor: 'pointer',
+                transition: 'opacity 0.15s',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
+              onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+            >
+              Получить код
+            </button>
           </nav>
         </div>
       </header>
 
-      {/* HERO */}
-      <section style={{ padding: '80px 20px 64px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 700px 400px at 50% 0%, rgba(61,155,255,.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(61,155,255,.15)', border: '1px solid rgba(61,155,255,.3)', color: '#3d9bff', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 20, letterSpacing: 0.5, textTransform: 'uppercase' as const, marginBottom: 24 }}>
-            <span style={{ width: 6, height: 6, background: '#3d9bff', borderRadius: '50%', display: 'inline-block' }} />
-            Актуальные промокоды 2025
+      {/* ── Hero ── */}
+      <section
+        style={{
+          maxWidth: 1080,
+          margin: '0 auto',
+          padding: '64px 20px 48px',
+        }}
+      >
+        <div
+          className="fv-hero-grid"
+          style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}
+        >
+          {/* Left */}
+          <div style={{ flex: '1 1 480px' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontFamily: 'var(--fv-mono)',
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: 1,
+                textTransform: 'uppercase' as const,
+                color: 'var(--fv-accent)',
+                marginBottom: 20,
+              }}
+            >
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  background: 'var(--fv-accent)',
+                  display: 'inline-block',
+                  boxShadow: '0 0 6px #00e87a',
+                }}
+              />
+              Обновлено 27 апреля 2025
+            </div>
+
+            <h1
+              style={{
+                fontFamily: 'var(--fv-head)',
+                fontSize: 'clamp(34px, 5.5vw, 58px)',
+                fontWeight: 800,
+                lineHeight: 1.08,
+                letterSpacing: -1.5,
+                color: 'var(--fv-text)',
+                marginBottom: 20,
+              }}
+            >
+              Бесплатные
+              <br />
+              промокоды
+              <br />
+              <span
+                style={{
+                  color: 'var(--fv-accent)',
+                  fontStyle: 'italic',
+                  fontFamily: 'var(--fv-head)',
+                }}
+              >
+                Standoff 2
+              </span>
+            </h1>
+
+            <p
+              style={{
+                fontFamily: 'var(--fv-sans)',
+                fontSize: 16,
+                color: 'rgba(255,255,255,0.45)',
+                lineHeight: 1.7,
+                maxWidth: 440,
+                marginBottom: 32,
+              }}
+            >
+              База актуальных промокодов на голду, скины и кейсы — проверяем вручную перед каждой публикацией.
+            </p>
+
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' as const }}>
+              <button
+                onClick={handleGetCode}
+                style={{
+                  fontFamily: 'var(--fv-sans)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  padding: '12px 24px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: 'var(--fv-accent)',
+                  color: '#0a0a0a',
+                  cursor: 'pointer',
+                  transition: 'transform 0.15s, opacity 0.15s',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
+                onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+              >
+                Получить промокод
+              </button>
+              <a
+                href="#codes"
+                style={{
+                  fontFamily: 'var(--fv-sans)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  padding: '12px 24px',
+                  borderRadius: 10,
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'transparent',
+                  color: 'rgba(255,255,255,0.7)',
+                  cursor: 'pointer',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  transition: 'border-color 0.15s',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)')}
+              >
+                Смотреть коды
+              </a>
+            </div>
           </div>
-          <h1 style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 'clamp(36px, 6vw, 64px)', fontWeight: 700, lineHeight: 1.1, letterSpacing: -1.5, color: '#e8eaf6', marginBottom: 20 }}>
-            Бесплатные награды<br />в <em style={{ fontStyle: 'normal', color: '#c8ff00' }}>Standoff 2</em>
-          </h1>
-          <p style={{ fontSize: 18, color: '#6b7090', maxWidth: 560, margin: '0 auto 36px', lineHeight: 1.65 }}>
-            Рабочие промокоды на голду и скины, плюс гайды от реальных игроков — всё в одном месте.
-          </p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' as const }}>
-            <button onClick={handleCtaClick} className="vault-btn-primary">
-              Промокоды →
-            </button>
-            <a href="#guides" className="vault-btn-secondary">Гайды</a>
+
+          {/* Right — stat cards */}
+          <div
+            className="fv-hide-sm"
+            style={{
+              flex: '0 0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              minWidth: 220,
+            }}
+          >
+            {[
+              { label: 'Активных кодов', val: active.length.toString(), accent: true },
+              { label: 'Истёкших кодов', val: expired.length.toString(), accent: false },
+              { label: 'Стоимость', val: 'Бесплатно', accent: false },
+              { label: 'Регистрация', val: 'Не нужна', accent: false },
+            ].map((s) => (
+              <div
+                key={s.label}
+                style={{
+                  padding: '14px 20px',
+                  borderRadius: 10,
+                  border: s.accent
+                    ? '1px solid rgba(0,232,122,0.2)'
+                    : '1px solid var(--fv-border)',
+                  background: s.accent
+                    ? 'rgba(0,232,122,0.05)'
+                    : 'var(--fv-surface)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 24,
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: 'var(--fv-sans)',
+                    fontSize: 13,
+                    color: 'rgba(255,255,255,0.4)',
+                  }}
+                >
+                  {s.label}
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--fv-head)',
+                    fontSize: 17,
+                    fontWeight: 700,
+                    color: s.accent ? 'var(--fv-accent)' : 'var(--fv-text)',
+                  }}
+                >
+                  {s.val}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px' }}>
+      {/* ── Promo table ── */}
+      <section
+        id="codes"
+        style={{
+          maxWidth: 1080,
+          margin: '0 auto',
+          padding: '0 20px 64px',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 20,
+            flexWrap: 'wrap' as const,
+            gap: 12,
+          }}
+        >
+          <h2
+            style={{
+              fontFamily: 'var(--fv-head)',
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: -0.4,
+              color: 'var(--fv-text)',
+            }}
+          >
+            Таблица промокодов
+          </h2>
+          <span
+            style={{
+              fontFamily: 'var(--fv-mono)',
+              fontSize: 11,
+              color: 'rgba(255,255,255,0.3)',
+              letterSpacing: 0.5,
+              textTransform: 'uppercase' as const,
+            }}
+          >
+            {active.length} активных · {expired.length} истёкших
+          </span>
+        </div>
 
-        {/* STATS */}
-        <div className="vault-stats" style={{ display: 'flex', border: '1px solid #1e2136', borderRadius: 10, overflow: 'hidden', marginBottom: 56 }}>
-          {[
-            { val: '7', label: 'активных промокодов' },
-            { val: '8', label: 'тактических гайдов' },
-            { val: '0₽', label: 'стоимость' },
-          ].map((s, i, arr) => (
-            <div key={s.label} className="vault-stat" style={{ flex: 1, padding: 20, textAlign: 'center', borderRight: i < arr.length - 1 ? '1px solid #1e2136' : 'none' }}>
-              <span style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 28, fontWeight: 700, color: '#3d9bff', display: 'block' }}>{s.val}</span>
-              <div style={{ fontSize: 12, color: '#6b7090', marginTop: 2 }}>{s.label}</div>
+        <div
+          style={{
+            borderRadius: 12,
+            border: '1px solid var(--fv-border)',
+            overflow: 'hidden',
+            background: 'var(--fv-surface)',
+          }}
+        >
+          {/* Table header */}
+          <div
+            className="fv-row"
+            style={{
+              background: 'rgba(255,255,255,0.03)',
+              borderBottom: '1px solid var(--fv-border)',
+              cursor: 'default',
+            }}
+          >
+            <span style={{ flex: '0 0 120px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Код</span>
+            <span style={{ flex: 1, fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Награда</span>
+            <span className="fv-hide-sm" style={{ flex: '0 0 100px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Тип</span>
+            <span className="fv-hide-sm" style={{ flex: '0 0 110px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Проверен</span>
+            <span style={{ flex: '0 0 110px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Статус</span>
+          </div>
+
+          {PROMO_LIST.map((p) => (
+            <div key={p.id} className="fv-row">
+              {/* Code */}
+              <span
+                style={{
+                  flex: '0 0 120px',
+                  fontFamily: 'var(--fv-mono)',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: p.status === 'active' ? 'var(--fv-text)' : 'rgba(255,255,255,0.3)',
+                  textDecoration: p.status === 'expired' ? 'line-through' : 'none',
+                }}
+              >
+                {p.code}
+              </span>
+
+              {/* Reward */}
+              <span
+                style={{
+                  flex: 1,
+                  fontFamily: 'var(--fv-sans)',
+                  fontSize: 14,
+                  color: p.status === 'active' ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.25)',
+                }}
+              >
+                {p.reward}
+              </span>
+
+              {/* Category tag */}
+              <span
+                className="fv-tag fv-hide-sm"
+                style={{
+                  flex: '0 0 100px',
+                  background: 'rgba(255,255,255,0.04)',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  color: 'rgba(255,255,255,0.35)',
+                }}
+              >
+                {p.category}
+              </span>
+
+              {/* Verified date */}
+              <span
+                className="fv-hide-sm"
+                style={{
+                  flex: '0 0 110px',
+                  fontFamily: 'var(--fv-mono)',
+                  fontSize: 11,
+                  color: 'rgba(255,255,255,0.25)',
+                }}
+              >
+                {p.verified}
+              </span>
+
+              {/* Status + copy */}
+              <div
+                style={{
+                  flex: '0 0 110px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                {p.status === 'active' ? (
+                  <CopyBtn code={p.code} />
+                ) : (
+                  <span
+                    className="fv-tag"
+                    style={{
+                      background: 'rgba(255,255,255,0.03)',
+                      border: '1px solid rgba(255,255,255,0.06)',
+                      color: 'rgba(255,255,255,0.2)',
+                    }}
+                  >
+                    Истёк
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* CODES */}
-        <section id="codes" style={{ padding: '56px 0' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 32, flexWrap: 'wrap' as const, gap: 12 }}>
-            <h2 style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 26, fontWeight: 700, color: '#e8eaf6', letterSpacing: -0.5 }}>Горячие промокоды</h2>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {codes.map((c) => (
-              <div key={c.code} className={`vault-code-item${c.hot ? ' hot' : ''}`}>
-                <span style={{
-                  fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                  fontSize: 13, fontWeight: 700,
-                  background: c.hot ? 'rgba(61,155,255,.15)' : '#151724',
-                  border: `1px solid ${c.hot ? 'rgba(61,155,255,.3)' : '#1e2136'}`,
-                  color: c.hot ? '#3d9bff' : '#6b7090',
-                  padding: '2px 10px', borderRadius: 6, whiteSpace: 'nowrap' as const,
-                }}>{c.badge}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h3 style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 15, fontWeight: 600, color: '#e8eaf6', marginBottom: 2 }}>{c.code}</h3>
-                  <p style={{ fontSize: 13, color: '#6b7090' }}>{c.desc}</p>
-                </div>
-                <span style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 14, fontWeight: 600, color: '#c8ff00', whiteSpace: 'nowrap' as const }}>{c.reward}</span>
-                <CopyButton code={c.code} />
+      {/* ── How to activate ── */}
+      <section
+        id="activate"
+        style={{
+          borderTop: '1px solid var(--fv-border)',
+          padding: '56px 20px',
+        }}
+      >
+        <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+          <h2
+            style={{
+              fontFamily: 'var(--fv-head)',
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: -0.4,
+              color: 'var(--fv-text)',
+              marginBottom: 36,
+            }}
+          >
+            Как активировать промокод
+          </h2>
+
+          <div
+            className="fv-steps-grid"
+            style={{ display: 'flex', gap: 16 }}
+          >
+            {[
+              {
+                n: '01',
+                title: 'Скопируйте код',
+                body: 'Нажмите «Скопировать» рядом с нужным промокодом — он автоматически попадёт в буфер обмена устройства.',
+              },
+              {
+                n: '02',
+                title: 'Откройте Standoff 2',
+                body: 'Зайдите в профиль игры, перейдите в Магазин и найдите поле ввода промокода в нижней части экрана.',
+              },
+              {
+                n: '03',
+                title: 'Получите награду',
+                body: 'Вставьте код в поле и нажмите «Активировать». Голда или предмет поступит в инвентарь в течение 1–2 минут.',
+              },
+            ].map((s) => (
+              <div
+                key={s.n}
+                style={{
+                  flex: 1,
+                  padding: '24px 24px 28px',
+                  borderRadius: 12,
+                  border: '1px solid var(--fv-border)',
+                  background: 'var(--fv-surface)',
+                }}
+              >
+                <div className="fv-step-num">{s.n}</div>
+                <h3
+                  style={{
+                    fontFamily: 'var(--fv-head)',
+                    fontSize: 16,
+                    fontWeight: 700,
+                    color: 'var(--fv-text)',
+                    marginTop: 12,
+                    marginBottom: 8,
+                  }}
+                >
+                  {s.title}
+                </h3>
+                <p
+                  style={{
+                    fontFamily: 'var(--fv-sans)',
+                    fontSize: 14,
+                    color: 'rgba(255,255,255,0.4)',
+                    lineHeight: 1.65,
+                  }}
+                >
+                  {s.body}
+                </p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* GUIDES */}
-        <section id="guides" style={{ padding: '56px 0', borderTop: '1px solid #1e2136' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 32, flexWrap: 'wrap' as const, gap: 12 }}>
-            <h2 style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 26, fontWeight: 700, color: '#e8eaf6', letterSpacing: -0.5 }}>Свежие гайды</h2>
+      {/* ── CTA banner ── */}
+      <section style={{ padding: '0 20px 56px' }}>
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: '0 auto',
+            borderRadius: 14,
+            border: '1px solid rgba(0,232,122,0.2)',
+            background: 'rgba(0,232,122,0.04)',
+            padding: '36px 40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 24,
+            flexWrap: 'wrap' as const,
+          }}
+        >
+          <div>
+            <h2
+              style={{
+                fontFamily: 'var(--fv-head)',
+                fontSize: 22,
+                fontWeight: 700,
+                color: 'var(--fv-text)',
+                marginBottom: 6,
+              }}
+            >
+              Получи все промокоды за 60 секунд
+            </h2>
+            <p
+              style={{
+                fontFamily: 'var(--fv-sans)',
+                fontSize: 14,
+                color: 'rgba(255,255,255,0.4)',
+              }}
+            >
+              Без регистрации и подписок. Активируй прямо сейчас.
+            </p>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {guides.map((g) => (
-              <div key={g.num} className="vault-guide-item">
-                <span style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 22, fontWeight: 700, color: '#2d3358', minWidth: 32, lineHeight: 1, marginTop: 2 }}>{g.num}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h3 style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 15, fontWeight: 600, marginBottom: 4, lineHeight: 1.35 }}>{g.title}</h3>
-                  <p style={{ fontSize: 13, color: '#6b7090', lineHeight: 1.5 }}>{g.desc}</p>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' as const }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase' as const, letterSpacing: 0.4, padding: '2px 8px', borderRadius: 5, background: 'rgba(61,155,255,.15)', color: '#3d9bff', border: '1px solid rgba(61,155,255,.25)' }}>{g.cat}</span>
-                    <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase' as const, letterSpacing: 0.4, padding: '2px 8px', borderRadius: 5, background: g.difficulty === 'easy' ? 'rgba(74,222,128,.08)' : 'rgba(250,204,21,.08)', color: g.difficulty === 'easy' ? '#4ade80' : '#facc15', border: `1px solid ${g.difficulty === 'easy' ? 'rgba(74,222,128,.25)' : 'rgba(250,204,21,.25)'}` }}>{g.difficulty === 'easy' ? 'Легко' : 'Средне'}</span>
-                    <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase' as const, letterSpacing: 0.4, padding: '2px 8px', borderRadius: 5, background: '#151724', color: '#6b7090', border: '1px solid #1e2136' }}>{g.time}</span>
-                  </div>
-                </div>
-              </div>
+          <button
+            onClick={handleGetCode}
+            style={{
+              fontFamily: 'var(--fv-sans)',
+              fontSize: 14,
+              fontWeight: 600,
+              padding: '12px 28px',
+              borderRadius: 10,
+              border: 'none',
+              background: 'var(--fv-accent)',
+              color: '#0a0a0a',
+              cursor: 'pointer',
+              flexShrink: 0,
+              transition: 'opacity 0.15s',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
+            onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+          >
+            Перейти к получению
+          </button>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section
+        id="faq"
+        style={{
+          borderTop: '1px solid var(--fv-border)',
+          padding: '56px 20px',
+        }}
+      >
+        <div style={{ maxWidth: 720, margin: '0 auto' }}>
+          <h2
+            style={{
+              fontFamily: 'var(--fv-head)',
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: -0.4,
+              color: 'var(--fv-text)',
+              marginBottom: 8,
+            }}
+          >
+            Частые вопросы
+          </h2>
+          <p
+            style={{
+              fontFamily: 'var(--fv-sans)',
+              fontSize: 14,
+              color: 'rgba(255,255,255,0.35)',
+              marginBottom: 32,
+            }}
+          >
+            Ответы на вопросы об активации промокодов и работе базы
+          </p>
+          <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+            {FAQ_ITEMS.map((item) => (
+              <FaqRow key={item.q} q={item.q} a={item.a} />
             ))}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      {/* FOOTER */}
-      <footer style={{ borderTop: '1px solid #1e2136', padding: '32px 20px', marginTop: 40 }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' as const, gap: 16 }}>
-          <div style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: '#6b7090' }}>
-            <span style={{ color: '#3d9bff' }}>V</span>AULT
-          </div>
-          <nav style={{ display: 'flex', gap: 16, flexWrap: 'wrap' as const }}>
-            {['О проекте', 'FAQ', 'Конфиденциальность', 'Правила'].map((l) => (
-              <a key={l} href="#" style={{ fontSize: 13, color: '#6b7090', textDecoration: 'none' }}>{l}</a>
-            ))}
+      {/* ── Footer ── */}
+      <footer
+        style={{
+          borderTop: '1px solid var(--fv-border)',
+          padding: '28px 20px',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap' as const,
+            gap: 16,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--fv-head)',
+              fontSize: 15,
+              fontWeight: 700,
+              color: 'rgba(255,255,255,0.35)',
+            }}
+          >
+            Promo<span style={{ color: 'var(--fv-accent)' }}>Base</span>
+          </span>
+          <nav style={{ display: 'flex', gap: 20, flexWrap: 'wrap' as const }}>
+            <a href="/about" className="fv-link">О проекте</a>
+            <a href="/faq" className="fv-link">FAQ</a>
+            <a href="/privacy" className="fv-link">Конфиденциальность</a>
+            <a href="/terms" className="fv-link">Правила</a>
+            <a href="/contact" className="fv-link">Контакты</a>
           </nav>
-          <p style={{ fontSize: 12, color: '#6b7090', width: '100%', textAlign: 'center', marginTop: 8 }}>
-            &copy; 2025 VAULT · Независимый ресурс, не аффилирован с Axlebolt
+          <p
+            style={{
+              width: '100%',
+              fontFamily: 'var(--fv-mono)',
+              fontSize: 11,
+              color: 'rgba(255,255,255,0.18)',
+              textAlign: 'center' as const,
+              marginTop: 4,
+            }}
+          >
+            © 2025 PromoBase · Независимый ресурс фанатов Standoff 2 · Не аффилирован с Axlebolt Ltd.
           </p>
         </div>
       </footer>
