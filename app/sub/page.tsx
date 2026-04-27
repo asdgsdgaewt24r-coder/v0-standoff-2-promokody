@@ -142,6 +142,7 @@ function TaskImage({ task }: { task: SubTask }) {
         <img
           src={task.image_url || ''}
           alt={task.title}
+          crossOrigin="anonymous"
           style={{
             width: '100%',
             height: '100%',
