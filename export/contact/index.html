@@ -3,54 +3,67 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Контакты — SO2Guide</title>
-<meta name="description" content="Связаться с редакцией SO2Guide." />
-<link rel="canonical" href="https://oadd.ru/contact/" />
-<meta property="og:title" content="Контакты — SO2Guide" />
-<meta property="og:description" content="Связаться с редакцией SO2Guide." />
+<meta name="theme-color" content="#0a0b14" />
+<title>Связаться — FRAG</title>
+<meta name="description" content="Связаться с редакцией FRAG — обратная связь по промокодам Standoff 2." />
+<link rel="canonical" href="https://lrnl.ru/contact/" />
+<meta property="og:title" content="Связаться — FRAG" />
+<meta property="og:description" content="Связаться с редакцией FRAG — обратная связь по промокодам Standoff 2." />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ru_RU" />
-<meta property="og:site_name" content="SO2Guide" />
+<meta property="og:site_name" content="FRAG" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css" />
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="/" class="logo" aria-label="SO2Guide — главная">
-      <span class="logo-mark">SO2</span>
+    <a href="/" class="logo" aria-label="FRAG — главная">
+      <span class="logo-mark" aria-hidden="true">
+        <span class="logo-mark-inner">F</span>
+      </span>
       <span class="logo-text">
-        <span class="logo-name">SO2Guide</span>
-        <span class="logo-sub">Гайды и промокоды Standoff 2</span>
+        <span class="logo-name">FRAG</span>
+        <span class="logo-sub">Промокоды и тактики Standoff 2</span>
       </span>
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Меню" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
-    <nav class="primary-nav" id="primaryNav"><a href="/" class="nav-link">Главная</a><a href="/promo/" class="nav-link">Промокоды</a><a href="/news/" class="nav-link">Новости</a><a href="/guides/" class="nav-link">Гайды</a><a href="/about/" class="nav-link">О проекте</a><a href="/faq/" class="nav-link">FAQ</a></nav>
+    <nav class="primary-nav" id="primaryNav"><a href="/" class="nav-link">Главная</a><a href="/promo/" class="nav-link">Промокоды</a><a href="/guides/" class="nav-link">Гайды</a><a href="/about/" class="nav-link is-active">О проекте</a><a href="/faq/" class="nav-link">FAQ</a></nav>
   </div>
 </header>
 <main>
-<section class="page-head container">
-  <p class="eyebrow">Связь</p>
-  <h1>Связаться с редакцией</h1>
-  <p class="lead">Сообщите о неработающем промокоде, ошибке в материале или предложите тему для публикации.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Связь</span>
+    <h1>Связаться с редакцией</h1>
+    <p class="lead">Есть нерабочий промокод, нашли ошибку в гайде или хотите предложить материал — выберите подходящий канал.</p>
+  </div>
 </section>
 <section class="container section">
   <div class="contact-grid">
-    <div class="contact-card">
-      <h3>Электронная почта</h3>
-      <p>Основной канал связи. Отвечаем в течение 1–2 рабочих дней.</p>
-      <a href="mailto:editor@oadd.ru" class="btn btn-primary">editor@oadd.ru</a>
-    </div>
-    <div class="contact-card">
-      <h3>Сообщить об ошибке в промокоде</h3>
-      <p>Если код не активируется — пришлите ID кода и описание ошибки на ту же почту с темой «Промокод не работает».</p>
-    </div>
-    <div class="contact-card">
-      <h3>Сотрудничество</h3>
-      <p>Партнёрские материалы, перепечатки, реклама — отправляйте предложение с темой «Сотрудничество».</p>
-    </div>
+    <article class="contact-card">
+      <h3>Редакция</h3>
+      <p>Для общих вопросов и предложений по контенту.</p>
+      <a href="mailto:team@lrnl.ru" class="btn btn-primary">team@lrnl.ru</a>
+    </article>
+    <article class="contact-card">
+      <h3>Реклама</h3>
+      <p>Размещение рекламы, партнёрские интеграции, обзоры серверов.</p>
+      <a href="mailto:ads@lrnl.ru" class="btn btn-ghost">ads@lrnl.ru</a>
+    </article>
+    <article class="contact-card">
+      <h3>Юридические запросы</h3>
+      <p>DMCA, нарушения авторских прав, претензии Axlebolt.</p>
+      <a href="mailto:legal@lrnl.ru" class="btn btn-ghost">legal@lrnl.ru</a>
+    </article>
+  </div>
+  <div class="info-box" style="margin-top:2rem">
+    <strong>Время ответа:</strong> до 48 часов в рабочие дни. На запросы по нерабочим промокодам отвечаем в течение нескольких часов.
   </div>
 </section>
 </main>
@@ -58,23 +71,25 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand">SO2Guide</div>
-      <p class="footer-tag">Гайды и промокоды Standoff 2.<br>Сайт не аффилирован с Axlebolt.</p>
+      <div class="footer-brand">
+        <span class="footer-mark">F</span>
+        <span>FRAG</span>
+      </div>
+      <p class="footer-tag">Промокоды и тактики Standoff 2.<br>Сайт не аффилирован с Axlebolt.</p>
     </div>
     <div>
       <h4>Разделы</h4>
       <ul>
         <li><a href="/promo/">Все промокоды</a></li>
-        <li><a href="/news/">Новости Standoff 2</a></li>
         <li><a href="/guides/">Гайды и тактики</a></li>
+        <li><a href="/about/">О проекте</a></li>
       </ul>
     </div>
     <div>
       <h4>Информация</h4>
       <ul>
-        <li><a href="/about/">О проекте</a></li>
         <li><a href="/faq/">Частые вопросы</a></li>
-        <li><a href="/contact/">Связаться с редакцией</a></li>
+        <li><a href="/contact/">Связаться</a></li>
       </ul>
     </div>
     <div>
@@ -86,7 +101,7 @@
     </div>
   </div>
   <div class="container footer-legal">
-    <span>© 2026 SO2Guide · oadd.ru</span>
+    <span>© 2026 FRAG · lrnl.ru</span>
     <span>Standoff 2 — товарный знак Axlebolt Ltd. Используется в информационных целях.</span>
   </div>
 </footer>

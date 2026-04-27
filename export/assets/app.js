@@ -1,81 +1,85 @@
-
-// SO2Guide — minimal client-side runtime.
-// Handles: copy promo code on click, catalog filtering/search, mobile menu.
+// FRAG · client-side interactivity (no dependencies)
 (function () {
-  // Mobile menu
-  var t = document.getElementById('menuToggle');
-  var n = document.getElementById('primaryNav');
-  if (t && n) {
-    t.addEventListener('click', function () {
-      var open = n.classList.toggle('is-open');
-      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  'use strict';
+
+  // Mobile menu toggle
+  var toggle = document.getElementById('menuToggle');
+  var nav = document.getElementById('primaryNav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
 
-  // Copy promo code
+  // Reveal & copy promo codes
   document.querySelectorAll('.btn-copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.getAttribute('data-code');
       if (!code) return;
-      var card = btn.closest('.promo-card, .promo-claim');
-      var codeEl = card ? card.querySelector('.promo-code, .promo-code-big') : null;
-      // Reveal code
-      if (codeEl) codeEl.textContent = code;
-      // Copy to clipboard with fallback
-      var done = function () {
-        var orig = btn.textContent;
-        btn.textContent = 'Скопировано';
-        btn.classList.add('is-copied');
-        setTimeout(function () {
-          btn.textContent = orig;
-          btn.classList.remove('is-copied');
-        }, 1800);
-      };
+
+      // Find paired <code> in the same card / claim block
+      var container = btn.closest('.promo-card, .promo-claim, .promo-code-row');
+      var codeEl = container ? container.querySelector('[data-code]:not(button)') : null;
+      if (codeEl) {
+        codeEl.textContent = code;
+        codeEl.classList.add('is-revealed');
+      }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, done);
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = 'Скопировано';
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            btn.textContent = 'Показать';
+            btn.classList.remove('is-copied');
+          }, 1800);
+        });
       } else {
-        // Legacy fallback
-        var ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        done();
+        btn.textContent = code;
       }
     });
   });
 
-  // Catalog filtering
+  // Catalog filters and search
   var grid = document.getElementById('catalogGrid');
-  var empty = document.getElementById('catalogEmpty');
   var search = document.getElementById('catalogSearch');
+  var empty = document.getElementById('catalogEmpty');
   var filterBtns = document.querySelectorAll('.filter-btn');
-  var activeFilter = 'all';
 
-  function applyFilters() {
-    if (!grid) return;
-    var q = (search && search.value || '').trim().toLowerCase();
-    var visible = 0;
-    grid.querySelectorAll('.promo-card').forEach(function (card) {
-      var cat = card.getAttribute('data-category') || '';
-      var hay = card.getAttribute('data-search') || '';
-      var byCat = activeFilter === 'all' || cat === activeFilter;
-      var byQ = !q || hay.indexOf(q) !== -1;
-      var show = byCat && byQ;
-      card.style.display = show ? '' : 'none';
-      if (show) visible++;
+  if (grid) {
+    var currentFilter = 'all';
+    var currentQuery = '';
+
+    function applyFilters() {
+      var cards = grid.querySelectorAll('.promo-card');
+      var visible = 0;
+      cards.forEach(function (card) {
+        var cat = card.getAttribute('data-category') || '';
+        var hay = card.getAttribute('data-search') || '';
+        var matchCat = currentFilter === 'all' || cat === currentFilter;
+        var matchQuery = !currentQuery || hay.indexOf(currentQuery) !== -1;
+        var show = matchCat && matchQuery;
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      if (empty) empty.classList.toggle('hidden', visible !== 0);
+    }
+
+    filterBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
+        b.classList.add('is-active');
+        currentFilter = b.getAttribute('data-filter') || 'all';
+        applyFilters();
+      });
     });
-    if (empty) empty.classList.toggle('hidden', visible !== 0);
+
+    if (search) {
+      search.addEventListener('input', function () {
+        currentQuery = search.value.trim().toLowerCase();
+        applyFilters();
+      });
+    }
   }
-
-  filterBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
-      b.classList.add('is-active');
-      activeFilter = b.getAttribute('data-filter') || 'all';
-      applyFilters();
-    });
-  });
-  if (search) search.addEventListener('input', applyFilters);
 })();
