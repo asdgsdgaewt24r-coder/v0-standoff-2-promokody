@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!promo) return { title: 'Промокод не найден' }
 
   return {
-    title: `Промокод ${promo.code} — ${promo.reward} | SO2Guide`,
+    title: `Промокод ${promo.code} — ${promo.reward} | VAULT`,
     description: promo.description,
   }
 }

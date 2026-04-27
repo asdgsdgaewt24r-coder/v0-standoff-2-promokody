@@ -38,13 +38,13 @@ export default function SiteHeader() {
           href="/hrc"
           onClick={() => setOpen(false)}
           className="flex items-center gap-2.5 text-slate-900 hover:text-blue-600 transition-colors"
-          aria-label="SO2Guide — на главную"
+          aria-label="VAULT — на главную"
         >
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-600 text-white text-sm font-bold">
             S2
           </div>
           <div className="leading-tight">
-            <div className="text-base font-semibold">SO2Guide</div>
+            <div className="text-base font-semibold">VAULT</div>
             <div className="text-[11px] text-slate-500">Гайды и промокоды Standoff 2</div>
           </div>
         </Link>

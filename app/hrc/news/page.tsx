@@ -7,7 +7,7 @@ import HrcVisitTracker from '@/components/hrc/visit-tracker'
 import { getNewsSorted, NEWS_CATEGORIES } from '@/lib/hrc-content/news'
 
 export const metadata: Metadata = {
-  title: 'Новости Standoff 2 — обновления, патчи, турниры | SO2Guide',
+  title: 'Новости Standoff 2 — обновления, патчи, турниры | VAULT',
   description:
     'Свежие новости Standoff 2: обзор обновлений, разбор патчей, анонсы турниров и ивентов. Самое важное, что происходит в игре, без воды.',
 }

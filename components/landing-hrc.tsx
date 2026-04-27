@@ -19,7 +19,7 @@ import { getNewsSorted, NEWS_CATEGORIES } from '@/lib/hrc-content/news'
 import { GUIDES, TOPICS, DIFFICULTIES } from '@/lib/hrc-content/guides'
 
 /**
- * SO2Guide — main /hrc landing page.
+ * VAULT — main /hrc landing page.
  *
  * Visual style: classic Russian gaming/info portal.
  * - White surface, slate borders, subtle shadows on hover.
@@ -120,7 +120,7 @@ export default function LandingHrc() {
             <Feature
               icon={<BookOpen className="h-5 w-5 text-blue-600" />}
               title="Гайды от практиков"
-              text="Разборы тактик на популярных картах, экономика, настройки прицела и чувствительности — без воды."
+              text="Разборы тактик на по��улярных картах, экономика, настройки прицела и чувствительности — без воды."
             />
           </div>
         </div>

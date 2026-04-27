@@ -7,9 +7,9 @@ import HrcVisitTracker from '@/components/hrc/visit-tracker'
 import { GUIDES, TOPICS, DIFFICULTIES, type Guide } from '@/lib/hrc-content/guides'
 
 export const metadata: Metadata = {
-  title: 'Гайды Standoff 2 — обучение, тактика, прицел | SO2Guide',
+  title: 'Гайды Standoff 2 — обучение, тактика, прицел | VAULT',
   description:
-    'Сборник гайдов SO2Guide по Standoff 2: тренировка прицела, контроль отдачи, тактики на картах, экономика и психология. От новичка до профи.',
+    'Сборник гайдов VAULT по Standoff 2: тренировка прицела, контроль отдачи, тактики на картах, экономика и психология. От новичка до профи.',
 }
 
 // Group guides by topic for the "table of contents" layout. Server-only

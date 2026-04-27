@@ -5,9 +5,9 @@ import SiteHeader from '@/components/hrc/site-header'
 import SiteFooter from '@/components/hrc/site-footer'
 
 export const metadata: Metadata = {
-  title: 'Контакты — SO2Guide',
+  title: 'Контакты — VAULT',
   description:
-    'Свяжитесь с редакцией SO2Guide: сообщите о неработающем промокоде, предложите тему гайда или задайте вопрос о Standoff 2.',
+    'Свяжитесь с редакцией VAULT: сообщите о неработающем промокоде, предложите тему гайда или задайте вопрос о Standoff 2.',
 }
 
 export default function ContactPage() {
@@ -44,9 +44,9 @@ export default function ContactPage() {
           <ContactCard
             icon={<Mail className="h-5 w-5 text-blue-600" />}
             title="Email"
-            value="hello@oadd.ru"
+            value="admin@lampcourse.click"
             sub="Основной канал связи"
-            href="mailto:hello@oadd.ru"
+            href="mailto:admin@lampcourse.click"
           />
           <ContactCard
             icon={<Clock className="h-5 w-5 text-blue-600" />}
@@ -64,7 +64,7 @@ export default function ContactPage() {
 
         <form
           className="rounded-lg bg-white border border-slate-200 p-6 md:p-8 mb-8"
-          action="mailto:hello@oadd.ru"
+          action="mailto:admin@lampcourse.click"
           method="post"
           encType="text/plain"
         >
@@ -137,10 +137,10 @@ export default function ContactPage() {
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-5 text-sm text-slate-700">
           Не любите формы? Напишите напрямую на{' '}
           <a
-            href="mailto:hello@oadd.ru"
+            href="mailto:admin@lampcourse.click"
             className="font-medium text-blue-600 hover:text-blue-700"
           >
-            hello@oadd.ru
+            admin@lampcourse.click
           </a>
           . В письме укажите тему сразу в первой строке — это ускоряет ответ.
         </div>

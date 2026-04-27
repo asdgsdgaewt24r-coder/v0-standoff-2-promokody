@@ -21,8 +21,8 @@ export default function SiteFooter() {
                 S2
               </div>
               <div className="leading-tight">
-                <div className="text-base font-semibold text-slate-900">SO2Guide</div>
-                <div className="text-[11px] text-slate-500">oadd.ru</div>
+                <div className="text-base font-semibold text-slate-900">VAULT</div>
+                <div className="text-[11px] text-slate-500">lampcourse.click</div>
               </div>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -61,7 +61,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
-          <p>© {year} SO2Guide. Все права защищены.</p>
+          <p>© {year} VAULT. Все права защищены.</p>
           <p>
             Standoff 2™ — товарный знак Axlebolt Ltd. Сайт не аффилирован с правообладателем.
           </p>

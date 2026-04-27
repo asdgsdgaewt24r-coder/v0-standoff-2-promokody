@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = getNewsBySlug(slug)
   if (!item) return { title: 'Новость не найдена' }
   return {
-    title: `${item.title} | SO2Guide`,
+    title: `${item.title} | VAULT`,
     description: item.summary,
   }
 }
@@ -89,7 +89,7 @@ export default async function NewsDetailPage({ params }: Props) {
               <Clock className="h-4 w-4" />
               {item.readMinutes} мин чтения
             </span>
-            <span className="ml-auto text-slate-400">SO2Guide</span>
+            <span className="ml-auto text-slate-400">VAULT</span>
           </div>
 
           <ArticleBody blocks={item.body} />

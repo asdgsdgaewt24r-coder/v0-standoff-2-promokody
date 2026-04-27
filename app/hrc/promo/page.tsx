@@ -7,9 +7,9 @@ import PromoCatalog from '@/components/hrc/promo-catalog'
 import { getPromoCodesSorted } from '@/lib/hrc-content/promo-codes'
 
 export const metadata: Metadata = {
-  title: 'Все промокоды Standoff 2 — каталог 2026 | SO2Guide',
+  title: 'Все промокоды Standoff 2 — каталог 2026 | VAULT',
   description:
-    'Полный каталог рабочих промокодов Standoff 2: бесплатная голда, скины, эксклюзивные кейсы и ивент-награды. Проверено редакцией SO2Guide.',
+    'Полный каталог рабочих промокодов Standoff 2: бесплатная голда, скины, эксклюзивные кейсы и ивент-награды. Проверено редакцией VAULT.',
 }
 
 export default function PromoPage() {
@@ -45,7 +45,7 @@ export default function PromoPage() {
                 Все промокоды Standoff&nbsp;2
               </h1>
               <p className="mt-3 text-base text-slate-600 leading-relaxed">
-                {promos.length} промокодов, проверенных вручную редакцией SO2Guide.
+                {promos.length} промокодов, проверенных вручную редакцией VAULT.
                 Используйте фильтры, чтобы найти нужную награду — голда, скин,
                 кейс или ивент-бонус.
               </p>

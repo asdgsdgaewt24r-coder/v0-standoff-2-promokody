@@ -5,9 +5,9 @@ import SiteHeader from '@/components/hrc/site-header'
 import SiteFooter from '@/components/hrc/site-footer'
 
 export const metadata: Metadata = {
-  title: 'Пользовательское соглашение — SO2Guide',
+  title: 'Пользовательское соглашение — VAULT',
   description:
-    'Условия использования информационного портала SO2Guide на домене oadd.ru: права и обязанности посетителей, ограничения и дисклеймеры.',
+    'Условия использования информационного портала VAULT на домене lampcourse.click: права и обязанности посетителей, ограничения и дисклеймеры.',
 }
 
 const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
@@ -16,8 +16,8 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
     body: (
       <>
         <p>
-          Документ описывает правила пользования сайтом SO2Guide
-          (<strong>oadd.ru</strong>, далее — «Сайт»). Открывая любую
+          Документ описывает правила пользования сайтом VAULT
+          (<strong>lampcourse.click</strong>, далее — «Сайт»). Открывая любую
           страницу Сайта, посетитель подтверждает, что прочитал и принял эти
           правила. Если что-то из перечисленного вас не устраивает —
           пожалуйста, не пользуйтесь сайтом.
@@ -26,11 +26,11 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
     ),
   },
   {
-    heading: '2. Что такое SO2Guide',
+    heading: '2. Что такое VAULT',
     body: (
       <>
         <p className="mb-3">
-          SO2Guide — независимый информационный портал, посвящённый игре{' '}
+          VAULT — портал, посвящённый игре{' '}
           <em>Standoff 2</em>. Сайт публикует:
         </p>
         <ul className="list-disc pl-5 space-y-1.5 mb-3">
@@ -40,7 +40,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
           <li>обзоры маппула, оружия и боевых пропусков.</li>
         </ul>
         <div className="rounded-md bg-blue-50 border border-blue-200 p-4 text-blue-900">
-          <strong>Важно:</strong> SO2Guide не является официальным ресурсом
+          <strong>Важно:</strong> VAULT не является официальным ресурсом
           Standoff 2. Мы не аффилированы с компанией Axlebolt Ltd. — все
           упомянутые товарные знаки и игровые материалы принадлежат их законным
           правообладателям.
@@ -75,7 +75,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
     heading: '5. Что вправе делать редакция',
     body: (
       <>
-        <p className="mb-2">Редакция SO2Guide может:</p>
+        <p className="mb-2">Редакция VAULT может:</p>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>обновлять и переписывать любые материалы без уведомления;</li>
           <li>удалять промокоды, которые перестали работать;</li>
@@ -114,7 +114,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
     heading: '8. Авторские права',
     body: (
       <p>
-        Тексты гайдов и новостей, оформление страниц и логотип SO2Guide
+        Тексты гайдов и новостей, оформление страниц и логотип VAULT
         являются объектом авторского права. Использование материалов в
         коммерческих целях возможно только с письменного разрешения редакции.
         Скриншоты из игры и упоминания товарных знаков Standoff 2 размещены на
@@ -138,10 +138,10 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <p>
         По любым вопросам, связанным с этим соглашением — пишите на{' '}
         <a
-          href="mailto:hello@oadd.ru"
+          href="mailto:admin@lampcourse.click"
           className="text-blue-600 hover:text-blue-700 underline"
         >
-          hello@oadd.ru
+          admin@lampcourse.click
         </a>{' '}
         или через{' '}
         <Link href="/contact" className="text-blue-600 hover:text-blue-700 underline">

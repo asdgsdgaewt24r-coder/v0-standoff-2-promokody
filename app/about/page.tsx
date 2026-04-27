@@ -12,9 +12,9 @@ import SiteHeader from '@/components/hrc/site-header'
 import SiteFooter from '@/components/hrc/site-footer'
 
 export const metadata: Metadata = {
-  title: 'О проекте — SO2Guide',
+  title: 'О проекте — VAULT',
   description:
-    'SO2Guide — независимый портал о Standoff 2: рабочие промокоды, разборы патчей и тактические гайды. Кто мы, как работаем и почему доверяют именно нам.',
+    'VAULT — портал о Standoff 2: рабочие промокоды, разборы патчей и тактические гайды. Кто мы, как работаем и почему доверяют именно нам.',
 }
 
 export default function AboutPage() {
@@ -34,11 +34,11 @@ export default function AboutPage() {
             </ol>
           </nav>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
-            О портале SO2Guide
+            О портале VAULT
           </h1>
           <p className="mt-3 text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl">
-            Независимый информационный ресурс о игре Standoff 2 на домене{' '}
-            <span className="font-medium text-slate-700">oadd.ru</span>. Мы
+            Портал о Standoff 2 на домене{' '}
+            <span className="font-medium text-slate-700">lampcourse.click</span>. Мы
             пишем, проверяем коды и держим базу актуальной для тех, кто
             играет каждый день.
           </p>
@@ -95,7 +95,7 @@ export default function AboutPage() {
             Юридическая чистота
           </h2>
           <p className="text-sm md:text-base text-slate-700 leading-relaxed mb-3">
-            SO2Guide не аффилирован с компанией Axlebolt Ltd. — разработчиком
+            VAULT не аффилирован с компанией Axlebolt Ltd. — разработчиком
             и издателем Standoff 2. Все упомянутые товарные знаки, скриншоты
             и игровые элементы принадлежат их законным владельцам. Сайт
             является фанатским ресурсом и существует на правах добросовестного

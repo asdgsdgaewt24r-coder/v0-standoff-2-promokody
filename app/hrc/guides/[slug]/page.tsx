@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = getGuideBySlug(slug)
   if (!guide) return { title: 'Гайд не найден' }
   return {
-    title: `${guide.title} | SO2Guide`,
+    title: `${guide.title} | VAULT`,
     description: guide.summary,
   }
 }
@@ -81,7 +81,7 @@ export default async function GuideDetailPage({ params }: Props) {
               <Clock className="h-4 w-4" />
               {guide.readMinutes} мин чтения
             </span>
-            <span className="ml-auto text-slate-400">SO2Guide</span>
+            <span className="ml-auto text-slate-400">VAULT</span>
           </div>
 
           <ArticleBody blocks={guide.body} />
