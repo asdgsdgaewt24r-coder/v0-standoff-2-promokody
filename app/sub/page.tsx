@@ -416,13 +416,17 @@ export default function SubPage() {
 
   const handleVerifyCheck = () => {
     const task = tasks[currentIndex]
-    if (verifyState === null) {
-      setVerifyState('first_fail')
-    } else if (verifyState === 'retried') {
+    // Кнопка активна только после первого клика по основной кнопке (first_fail)
+    // Нажатие "Я выполнил" сразу засчитывает задание
+    if (verifyState === 'first_fail') {
       setVerifyState('done')
       setTaskDone(true)
       setTimerReady(false)
-      startTimer(task.timer_seconds > 0 ? task.timer_seconds : 15)
+      if (task.timer_enabled && task.timer_seconds > 0) {
+        startTimer(task.timer_seconds)
+      } else {
+        setTimerReady(true)
+      }
     }
   }
 
@@ -444,7 +448,9 @@ export default function SubPage() {
     const url = pickUrl(task.button_url)
     window.open(url, '_blank', 'noopener,noreferrer')
     if (task.is_verify_task) {
-      if (verifyState === 'first_fail') setVerifyState('retried')
+      // Первый клик — показываем кнопку "Я выполнил"
+      // Второй и последующие — ничего не делаем, юзер жмёт "Я выполнил"
+      if (verifyState === null) setVerifyState('first_fail')
       return
     }
     setTaskDone(true)
@@ -745,7 +751,7 @@ export default function SubPage() {
                       </div>
                     </div>
                   )}
-                  {verifyState === 'retried' && (
+                  {verifyState === 'first_fail' && (
                     <div className="flex items-center gap-2 rounded-2xl px-4 py-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)' }}>
                       <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
                       <p className="text-green-400/80 text-xs">{"Отлично! Нажми «Я выполнил»"}</p>
@@ -753,9 +759,9 @@ export default function SubPage() {
                   )}
                   <button
                     onClick={handleVerifyCheck}
-                    disabled={verifyState === 'first_fail'}
+                    disabled={verifyState === null}
                     className="w-full py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.97]"
-                    style={verifyState === 'first_fail' ? {
+                    style={verifyState === null ? {
                       background: 'rgba(255,255,255,0.04)',
                       border: '1px solid rgba(255,255,255,0.07)',
                       color: 'rgba(255,255,255,0.2)',
@@ -769,8 +775,8 @@ export default function SubPage() {
                     <CheckCircle className="w-5 h-5" />
                     Я выполнил
                   </button>
-                  {verifyState === 'first_fail' && (
-                    <p className="text-center text-white/30 text-xs">Нажми кнопку выше, чтобы перейти к заданию</p>
+                  {verifyState === null && (
+                    <p className="text-center text-white/30 text-xs">Сначала нажми кнопку выше и выполни задание</p>
                   )}
                 </div>
               )}
