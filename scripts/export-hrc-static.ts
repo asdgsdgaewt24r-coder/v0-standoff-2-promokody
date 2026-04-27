@@ -1,21 +1,17 @@
 /**
- * Static HTML/CSS/JS exporter for the SO2Guide / oadd.ru landing.
+ * Static HTML/CSS/JS exporter for the FRAG / lrnl.ru landing.
  *
- * Reads the existing TypeScript content modules (promo-codes, news,
- * guides) via `tsx` and emits a fully static site into `./export/`.
- * The output has zero runtime dependencies — copy the folder onto any
- * nginx/Apache server and it works.
+ * Reads promo-codes and guides from existing TypeScript modules, then
+ * emits a fully static dark-themed gaming portal into ./export/.
+ * No runtime dependencies — drop the folder onto any server.
  *
  * Usage:
- *   pnpm exec tsx scripts/export-hrc-static.mjs
- * or:
- *   node --import tsx scripts/export-hrc-static.mjs
+ *   pnpm exec tsx scripts/export-hrc-static.ts
  *
- * IMPORTANT: this script intentionally does NOT depend on Next.js,
- * React or Tailwind. The portal UI is reimplemented as plain HTML +
- * one hand-written CSS file mirroring the official portal design we
- * use on /hrc (white background, slate borders, blue accent). This is
- * the only way to ship a truly static bundle without a Node runtime.
+ * Brand: FRAG — short, gaming-native, anglo-russian.
+ * Domain: lrnl.ru.
+ * Structure: Home + Promo + Guides (no news — they age too fast).
+ * Design: dark neon gaming aesthetic, Standoff 2 orange + cyan glow.
  */
 
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
@@ -27,7 +23,6 @@ import {
   CATEGORIES as PROMO_CATEGORIES,
   RARITIES as PROMO_RARITIES,
 } from '../lib/hrc-content/promo-codes.ts'
-import { NEWS as news, NEWS_CATEGORIES } from '../lib/hrc-content/news.ts'
 import { GUIDES as guides, TOPICS, DIFFICULTIES } from '../lib/hrc-content/guides.ts'
 
 // ---------------------------------------------------------------------------
@@ -44,25 +39,24 @@ mkdirSync(join(ROOT, 'assets'), { recursive: true })
 //  Site config
 // ---------------------------------------------------------------------------
 const SITE = {
-  name: 'SO2Guide',
-  domain: 'oadd.ru',
-  tagline: 'Гайды и промокоды Standoff 2',
+  name: 'FRAG',
+  domain: 'lrnl.ru',
+  tagline: 'Промокоды и тактики Standoff 2',
   description:
-    'Независимый портал по Standoff 2: рабочие промокоды, разборы патчей, тактики, экономика и психология игры. Без регистраций.',
-  email: 'editor@oadd.ru',
+    'FRAG — независимый портал по Standoff 2. Рабочие промокоды на голду, кейсы и скины, а также гайды по экономике, прицелу и тактикам на картах Sandstone, Province, Sakura.',
+  email: 'team@lrnl.ru',
 }
 
 const NAV = [
   { href: '/', label: 'Главная' },
   { href: '/promo/', label: 'Промокоды' },
-  { href: '/news/', label: 'Новости' },
   { href: '/guides/', label: 'Гайды' },
   { href: '/about/', label: 'О проекте' },
   { href: '/faq/', label: 'FAQ' },
 ]
 
 // ---------------------------------------------------------------------------
-//  Tiny escape helper
+//  Helpers
 // ---------------------------------------------------------------------------
 function esc(s) {
   if (s == null) return ''
@@ -84,6 +78,12 @@ function fmtDate(iso) {
   })
 }
 
+function write(path, contents) {
+  const full = join(ROOT, path)
+  mkdirSync(dirname(full), { recursive: true })
+  writeFileSync(full, contents, 'utf8')
+}
+
 // ---------------------------------------------------------------------------
 //  Layout
 // ---------------------------------------------------------------------------
@@ -98,7 +98,9 @@ function header(active) {
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="logo" aria-label="${esc(SITE.name)} — главная">
-      <span class="logo-mark">SO2</span>
+      <span class="logo-mark" aria-hidden="true">
+        <span class="logo-mark-inner">F</span>
+      </span>
       <span class="logo-text">
         <span class="logo-name">${esc(SITE.name)}</span>
         <span class="logo-sub">${esc(SITE.tagline)}</span>
@@ -118,23 +120,25 @@ function footer() {
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="footer-brand">${esc(SITE.name)}</div>
+      <div class="footer-brand">
+        <span class="footer-mark">F</span>
+        <span>${esc(SITE.name)}</span>
+      </div>
       <p class="footer-tag">${esc(SITE.tagline)}.<br>Сайт не аффилирован с Axlebolt.</p>
     </div>
     <div>
       <h4>Разделы</h4>
       <ul>
         <li><a href="/promo/">Все промокоды</a></li>
-        <li><a href="/news/">Новости Standoff 2</a></li>
         <li><a href="/guides/">Гайды и тактики</a></li>
+        <li><a href="/about/">О проекте</a></li>
       </ul>
     </div>
     <div>
       <h4>Информация</h4>
       <ul>
-        <li><a href="/about/">О проекте</a></li>
         <li><a href="/faq/">Частые вопросы</a></li>
-        <li><a href="/contact/">Связаться с редакцией</a></li>
+        <li><a href="/contact/">Связаться</a></li>
       </ul>
     </div>
     <div>
@@ -153,12 +157,13 @@ function footer() {
 }
 
 function page({ title, description, active = '/', body, canonical = '/' }) {
-  const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name
+  const fullTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`
   return `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a0b14" />
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description || SITE.description)}" />
 <link rel="canonical" href="https://${SITE.domain}${canonical}" />
@@ -167,6 +172,9 @@ function page({ title, description, active = '/', body, canonical = '/' }) {
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ru_RU" />
 <meta property="og:site_name" content="${esc(SITE.name)}" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css" />
 </head>
 <body>
@@ -179,7 +187,7 @@ ${footer()}
 }
 
 // ---------------------------------------------------------------------------
-//  Promo helpers
+//  Cards & components
 // ---------------------------------------------------------------------------
 function categoryLabel(cat) {
   return (PROMO_CATEGORIES[cat] && PROMO_CATEGORIES[cat].label) || cat
@@ -189,21 +197,13 @@ function rarityLabel(r) {
 }
 
 function promoTitle(p) {
-  // No `title` field in source data — derive from reward + code so the
-  // catalog reads naturally ("Голда — AXLEBOLT8") on listings.
   return p.reward
 }
 
 function promoCard(p) {
   const cat = categoryLabel(p.category)
-  const expires = p.expiresAt ? `до ${fmtDate(p.expiresAt)}` : 'без срока'
-  const haystack = [
-    p.code,
-    p.reward,
-    p.description,
-    p.category,
-    p.rarity,
-  ]
+  const expires = p.expiresAt ? `до ${fmtDate(p.expiresAt)}` : 'бессрочно'
+  const haystack = [p.code, p.reward, p.description, p.category, p.rarity]
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
@@ -211,49 +211,41 @@ function promoCard(p) {
 <article class="promo-card" data-category="${esc(p.category)}" data-search="${esc(haystack)}">
   <div class="promo-card-top">
     <span class="badge badge-${esc(p.category)}">${esc(cat)}</span>
-    <span class="badge badge-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
+    <span class="badge-rarity rarity-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
   </div>
   <h3 class="promo-title"><a href="/promo/${esc(p.id)}/">${esc(promoTitle(p))}</a></h3>
-  <p class="promo-reward">${esc(p.description.slice(0, 120))}${p.description.length > 120 ? '…' : ''}</p>
+  <p class="promo-desc">${esc(p.description.slice(0, 110))}${p.description.length > 110 ? '…' : ''}</p>
   <div class="promo-code-row">
     <code class="promo-code" data-code="${esc(p.code)}">${'•'.repeat(
       Math.min(10, p.code.length),
     )}</code>
-    <button class="btn btn-primary btn-copy" type="button" data-code="${esc(
-      p.code,
-    )}">Показать код</button>
+    <button class="btn btn-primary btn-copy" type="button" data-code="${esc(p.code)}">Показать</button>
   </div>
   <div class="promo-meta">
-    <span>${esc(expires)}</span>
-    <a href="/promo/${esc(p.id)}/" class="link-arrow">Подробнее →</a>
+    <span class="promo-expires">${esc(expires)}</span>
+    <a href="/promo/${esc(p.id)}/" class="link-arrow">Подробнее</a>
   </div>
 </article>`
-}
-
-function newsCard(n) {
-  const catLabel = NEWS_CATEGORIES[n.category] || n.category
-  return `
-<a class="article-card" href="/news/${esc(n.slug)}/">
-  <div class="card-meta">${esc(fmtDate(n.publishedAt))} · ${esc(catLabel)} · ${esc(n.readMinutes)} мин</div>
-  <h3 class="card-title">${esc(n.title)}</h3>
-  <p class="card-excerpt">${esc(n.summary)}</p>
-</a>`
 }
 
 function guideCard(g) {
   const diff = (DIFFICULTIES[g.difficulty] && DIFFICULTIES[g.difficulty].label) || g.difficulty
   const topic = TOPICS[g.topic] || g.topic
   return `
-<a class="article-card" href="/guides/${esc(g.slug)}/">
-  <div class="card-meta">${esc(diff)} · ${esc(topic)} · ${esc(g.readMinutes)} мин</div>
-  <h3 class="card-title">${esc(g.title)}</h3>
-  <p class="card-excerpt">${esc(g.summary)}</p>
+<a class="guide-card" href="/guides/${esc(g.slug)}/">
+  <div class="guide-meta">
+    <span class="diff diff-${esc(g.difficulty)}">${esc(diff)}</span>
+    <span class="dot">·</span>
+    <span>${esc(topic)}</span>
+    <span class="dot">·</span>
+    <span>${esc(g.readMinutes)} мин</span>
+  </div>
+  <h3 class="guide-title">${esc(g.title)}</h3>
+  <p class="guide-summary">${esc(g.summary)}</p>
+  <span class="guide-cta">Читать гайд →</span>
 </a>`
 }
 
-// ---------------------------------------------------------------------------
-//  Article body renderer (matches NewsBlock shape: h | p | list | quote)
-// ---------------------------------------------------------------------------
 function renderBlocks(blocks) {
   if (!Array.isArray(blocks)) return ''
   return blocks
@@ -280,68 +272,108 @@ function renderBlocks(blocks) {
 //  Pages
 // ---------------------------------------------------------------------------
 function pageIndex() {
-  // No `verified` flag in source data — show the most recently added.
   const top = [...promoCodes]
     .sort((a, b) => +new Date(b.addedAt) - +new Date(a.addedAt))
     .slice(0, 6)
-  const fresh = [...news]
-    .sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt))
-    .slice(0, 4)
   const popular = guides.slice(0, 4)
+  const totalPromo = promoCodes.length
+  const totalGuides = guides.length
+
   return page({
-    title: 'Промокоды и гайды Standoff 2',
+    title: '',
     description: SITE.description,
     active: '/',
     canonical: '/',
     body: `
 <section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
   <div class="container hero-inner">
-    <div>
-      <p class="eyebrow">Информационный портал</p>
-      <h1>${esc(SITE.tagline)}</h1>
-      <p class="lead">Рабочие промокоды на голду, кейсы и скины, разборы патчей, тактики по картам Sandstone, Province и Sakura, а также гайды по экономике и стрельбе.</p>
+    <div class="hero-text">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>Standoff 2 · ${new Date().getFullYear()}</span>
+      <h1 class="hero-title">
+        Промокоды и тактики<br />
+        для <span class="text-accent">Standoff 2</span>
+      </h1>
+      <p class="hero-lead">${esc(SITE.description)}</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/promo/">Все промокоды</a>
-        <a class="btn btn-ghost" href="/guides/">Открыть гайды</a>
+        <a class="btn btn-primary btn-lg" href="/promo/">Все промокоды</a>
+        <a class="btn btn-ghost btn-lg" href="/guides/">Открыть гайды</a>
       </div>
     </div>
     <div class="hero-stats">
-      <div><strong>${promoCodes.length}</strong><span>промокодов</span></div>
-      <div><strong>${news.length}</strong><span>новостей</span></div>
-      <div><strong>${guides.length}</strong><span>гайдов</span></div>
+      <div class="stat">
+        <strong>${totalPromo}</strong>
+        <span>активных кодов</span>
+      </div>
+      <div class="stat">
+        <strong>${totalGuides}</strong>
+        <span>детальных гайдов</span>
+      </div>
+      <div class="stat">
+        <strong>24/7</strong>
+        <span>обновления каталога</span>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="container section">
   <div class="section-head">
-    <h2>Свежие промокоды</h2>
-    <a href="/promo/" class="link-arrow">Каталог →</a>
+    <div>
+      <span class="eyebrow">Свежее</span>
+      <h2>Последние промокоды</h2>
+    </div>
+    <a href="/promo/" class="link-arrow">Весь каталог →</a>
   </div>
   <div class="grid grid-promo">${top.map(promoCard).join('')}</div>
 </section>
 
 <section class="container section">
   <div class="section-head">
-    <h2>Новости Standoff 2</h2>
-    <a href="/news/" class="link-arrow">Все новости →</a>
+    <div>
+      <span class="eyebrow">Прокачка</span>
+      <h2>Популярные гайды</h2>
+    </div>
+    <a href="/guides/" class="link-arrow">Все гайды →</a>
   </div>
-  <div class="grid grid-cards">${fresh.map(newsCard).join('')}</div>
+  <div class="grid grid-guides">${popular.map(guideCard).join('')}</div>
 </section>
 
 <section class="container section">
-  <div class="section-head">
-    <h2>Популярные гайды</h2>
-    <a href="/guides/" class="link-arrow">Все гайды →</a>
+  <div class="features">
+    <article class="feature">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <h3>Только проверенные</h3>
+      <p>Каждый промокод активируется редакцией ${esc(SITE.name)} на реальном аккаунте до публикации.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7v8l10-12h-7V2z"/></svg>
+      </div>
+      <h3>Без регистраций</h3>
+      <p>Никаких форм, подписок и личных данных. Открыл код, скопировал, ввёл в Standoff 2 — готово.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3l3 3M3 21l3.5-1 11.5-11.5-2.5-2.5L4 17.5 3 21z"/></svg>
+      </div>
+      <h3>Глубокие гайды</h3>
+      <p>Не «топ-10 советов», а полные разборы экономики, спрея AK-47 и тактик на каждой карте маппула.</p>
+    </article>
   </div>
-  <div class="grid grid-cards">${popular.map(guideCard).join('')}</div>
 </section>
 
 <section class="container section">
   <div class="cta-banner">
-    <h2>Не пропускайте обновления Standoff 2</h2>
-    <p>Команда ${esc(SITE.name)} следит за патчами Axlebolt, проверяет промокоды и публикует тактики каждую неделю.</p>
-    <a class="btn btn-primary" href="/news/">Читать ленту новостей</a>
+    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="cta-content">
+      <span class="eyebrow">База знаний</span>
+      <h2>Каталог растёт каждую неделю</h2>
+      <p>Команда ${esc(SITE.name)} мониторит обновления Axlebolt, ловит промокоды со стримов и пишет тактики, проверенные в Чемпион-ранкеде.</p>
+      <a class="btn btn-primary btn-lg" href="/promo/">Перейти в каталог</a>
+    </div>
   </div>
 </section>
 `,
@@ -353,27 +385,32 @@ function pagePromoList() {
   const buttons = cats
     .map(
       (c) =>
-        `<button class="filter-btn${c === 'all' ? ' is-active' : ''}" data-filter="${esc(
-          c,
-        )}">${esc(c === 'all' ? 'Все' : categoryLabel(c))}</button>`,
+        `<button class="filter-btn${c === 'all' ? ' is-active' : ''}" data-filter="${esc(c)}">${esc(
+          c === 'all' ? 'Все' : categoryLabel(c),
+        )}</button>`,
     )
     .join('')
   return page({
     title: 'Каталог промокодов Standoff 2',
     description:
-      'Все рабочие промокоды Standoff 2: на голду, кейсы, скины, элементы боевого пропуска и редкое оружие.',
+      'Все актуальные промокоды Standoff 2: на голду, кейсы, скины оружия, элементы боевого пропуска и сезонные ивенты. Проверено редакцией FRAG.',
     active: '/promo/',
     canonical: '/promo/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Каталог</p>
-  <h1>Промокоды Standoff 2</h1>
-  <p class="lead">${promoCodes.length} активных промокодов. Каждый код проверяется редакцией ${esc(SITE.name)} перед публикацией.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Каталог</span>
+    <h1>Промокоды Standoff 2</h1>
+    <p class="lead">${promoCodes.length} активных промокодов. Каждый код проверяется редакцией ${esc(SITE.name)} перед публикацией.</p>
+  </div>
 </section>
 <section class="container section">
   <div class="catalog-controls">
     <div class="filter-row">${buttons}</div>
-    <input type="search" id="catalogSearch" class="catalog-search" placeholder="Поиск по награде, оружию, карте…" />
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="catalogSearch" class="catalog-search" placeholder="Поиск по награде, оружию, карте…" />
+    </div>
   </div>
   <div class="grid grid-promo" id="catalogGrid">${promoCodes.map(promoCard).join('')}</div>
   <p class="empty-state hidden" id="catalogEmpty">По вашему запросу ничего не найдено. Попробуйте сменить фильтр.</p>
@@ -395,8 +432,10 @@ function pagePromoDetail(p) {
   <nav class="breadcrumb"><a href="/promo/">← Все промокоды</a></nav>
   <article class="promo-detail">
     <header>
-      <span class="badge badge-${esc(p.category)}">${esc(categoryLabel(p.category))}</span>
-      <span class="badge badge-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
+      <div class="promo-detail-tags">
+        <span class="badge badge-${esc(p.category)}">${esc(categoryLabel(p.category))}</span>
+        <span class="badge-rarity rarity-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
+      </div>
       <h1>${esc(title)}</h1>
       <p class="lead">${esc(p.description)}</p>
     </header>
@@ -405,12 +444,10 @@ function pagePromoDetail(p) {
       <div class="promo-code-block">
         <span class="promo-code-label">Промокод</span>
         <code class="promo-code-big" data-code="${esc(p.code)}">${'•'.repeat(
-          Math.min(14, p.code.length),
-        )}</code>
+      Math.min(14, p.code.length),
+    )}</code>
       </div>
-      <button class="btn btn-primary btn-copy btn-lg" type="button" data-code="${esc(
-        p.code,
-      )}">Показать код</button>
+      <button class="btn btn-primary btn-copy btn-lg" type="button" data-code="${esc(p.code)}">Показать код</button>
     </div>
 
     <h2>Что вы получите</h2>
@@ -421,67 +458,15 @@ function pagePromoDetail(p) {
       ${p.howToUse.map((s) => `<li>${esc(s)}</li>`).join('\n      ')}
     </ol>
 
-    ${p.expiresAt ? `<p class="info">Действует до <strong>${esc(fmtDate(p.expiresAt))}</strong>. После этой даты код может быть деактивирован Axlebolt.</p>` : ''}
+    ${p.expiresAt ? `<div class="info-box">Действует до <strong>${esc(fmtDate(p.expiresAt))}</strong>. После этой даты код может быть деактивирован Axlebolt.</div>` : ''}
 
     <p class="muted">Добавлен в каталог: ${esc(fmtDate(p.addedAt))}.</p>
   </article>
 
-  <aside class="related">
+  ${others.length > 0 ? `<aside class="related">
     <h2>Другие промокоды</h2>
     <div class="grid grid-promo">${others.map(promoCard).join('')}</div>
-  </aside>
-</section>
-`,
-  })
-}
-
-function pageNewsList() {
-  const sorted = [...news].sort(
-    (a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt),
-  )
-  return page({
-    title: 'Новости Standoff 2',
-    description:
-      'Последние новости Standoff 2: обновления Axlebolt, патчи, киберспортивные турниры, новые карты и оружие.',
-    active: '/news/',
-    canonical: '/news/',
-    body: `
-<section class="page-head container">
-  <p class="eyebrow">Лента</p>
-  <h1>Новости Standoff 2</h1>
-  <p class="lead">Что нового в игре: патчи, турниры, обновления карт, изменения экономики.</p>
-</section>
-<section class="container section">
-  <div class="grid grid-cards">${sorted.map(newsCard).join('')}</div>
-</section>
-`,
-  })
-}
-
-function pageNewsDetail(n) {
-  const related = news.filter((x) => x.slug !== n.slug).slice(0, 3)
-  const catLabel = NEWS_CATEGORIES[n.category] || n.category
-  return page({
-    title: n.title,
-    description: n.summary,
-    active: '/news/',
-    canonical: `/news/${n.slug}/`,
-    body: `
-<section class="container section">
-  <nav class="breadcrumb"><a href="/news/">← Лента новостей</a></nav>
-  <article class="article">
-    <header>
-      <p class="article-meta">${esc(fmtDate(n.publishedAt))} · ${esc(catLabel)} · ${esc(n.readMinutes)} мин чтения</p>
-      <h1>${esc(n.title)}</h1>
-      <p class="lead">${esc(n.summary)}</p>
-    </header>
-    <div class="article-body">${renderBlocks(n.body)}</div>
-  </article>
-
-  <aside class="related">
-    <h2>Ещё новости</h2>
-    <div class="grid grid-cards">${related.map(newsCard).join('')}</div>
-  </aside>
+  </aside>` : ''}
 </section>
 `,
   })
@@ -489,19 +474,21 @@ function pageNewsDetail(n) {
 
 function pageGuidesList() {
   return page({
-    title: 'Гайды и тактики Standoff 2',
+    title: 'Гайды по Standoff 2',
     description:
-      'Гайды по Standoff 2: как поднять ранг, экономика раундов, лучшие настройки прицела и чувствительности, тактики на картах.',
+      'Гайды по Standoff 2 от FRAG: тренировка прицела, контроль отдачи AK-47, экономика раундов, тактики на Sandstone и Province, карта спреев.',
     active: '/guides/',
     canonical: '/guides/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Обучение</p>
-  <h1>Гайды по Standoff 2</h1>
-  <p class="lead">Разборы тактик, экономики, настроек и психологии игры. Пишет редакция ${esc(SITE.name)}.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Обучение</span>
+    <h1>Гайды по Standoff 2</h1>
+    <p class="lead">Разборы тактик, экономики, настроек и психологии игры. Пишет редакция ${esc(SITE.name)}.</p>
+  </div>
 </section>
 <section class="container section">
-  <div class="grid grid-cards">${guides.map(guideCard).join('')}</div>
+  <div class="grid grid-guides">${guides.map(guideCard).join('')}</div>
 </section>
 `,
   })
@@ -521,17 +508,23 @@ function pageGuideDetail(g) {
   <nav class="breadcrumb"><a href="/guides/">← Все гайды</a></nav>
   <article class="article">
     <header>
-      <p class="article-meta">${esc(diff)} · ${esc(topic)} · ${esc(g.readMinutes)} мин чтения</p>
+      <div class="article-tags">
+        <span class="diff diff-${esc(g.difficulty)}">${esc(diff)}</span>
+        <span class="dot">·</span>
+        <span>${esc(topic)}</span>
+        <span class="dot">·</span>
+        <span>${esc(g.readMinutes)} мин чтения</span>
+      </div>
       <h1>${esc(g.title)}</h1>
       <p class="lead">${esc(g.summary)}</p>
     </header>
     <div class="article-body">${renderBlocks(g.body)}</div>
   </article>
 
-  <aside class="related">
+  ${related.length > 0 ? `<aside class="related">
     <h2>Похожие гайды</h2>
-    <div class="grid grid-cards">${related.map(guideCard).join('')}</div>
-  </aside>
+    <div class="grid grid-guides">${related.map(guideCard).join('')}</div>
+  </aside>` : ''}
 </section>
 `,
   })
@@ -544,17 +537,19 @@ function pageAbout() {
     active: '/about/',
     canonical: '/about/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">О нас</p>
-  <h1>О проекте ${esc(SITE.name)}</h1>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">О нас</span>
+    <h1>О проекте ${esc(SITE.name)}</h1>
+  </div>
 </section>
 <section class="container section static-content">
-  <p>${esc(SITE.name)} — независимый информационный портал, посвящённый игре Standoff 2 от студии Axlebolt. Мы не связаны с разработчиком и не получаем от него вознаграждения за публикации.</p>
+  <p class="lead">${esc(SITE.name)} — независимый информационный портал, посвящённый игре Standoff 2 от студии Axlebolt. Мы не связаны с разработчиком и не получаем от него вознаграждения за публикации.</p>
   <h2>Что мы делаем</h2>
   <ul>
-    <li>Публикуем актуальные промокоды на голду, кейсы и скины.</li>
-    <li>Освещаем патчи, обновления карт и кибертурниры.</li>
-    <li>Пишем гайды по тактикам, экономике, настройкам и оружию.</li>
+    <li>Публикуем актуальные промокоды на голду, кейсы и скины Standoff 2.</li>
+    <li>Пишем гайды по тактикам, экономике, настройкам прицела и оружию.</li>
+    <li>Разбираем карты маппула — Sandstone, Province, Sakura, Rust.</li>
   </ul>
   <h2>Принципы редакции</h2>
   <ul>
@@ -573,51 +568,53 @@ function pageFaq() {
   const items = [
     {
       q: 'Промокоды действительно работают?',
-      a: 'Да. Каждый код перед публикацией проверяется редакцией на реальном аккаунте Standoff 2. Если код перестал работать — напишите нам, мы пометим его как истёкший.',
+      a: 'Да. Каждый код перед публикацией проверяется редакцией FRAG на реальном аккаунте Standoff 2. Если код перестал работать — напишите нам, и мы пометим его как истёкший в течение нескольких часов.',
     },
     {
       q: 'Где вводить промокод в Standoff 2?',
-      a: 'В главном меню откройте «Магазин», затем нажмите на значок подарка в правом верхнем углу экрана магазина. В появившемся окне введите код и нажмите «Активировать».',
+      a: 'В главном меню откройте «Магазин», затем нажмите на иконку подарка в правом верхнем углу. В появившемся поле введите код и подтвердите. Награда зачислится сразу.',
     },
     {
-      q: 'Почему мой промокод не сработал?',
-      a: 'Возможные причины: код устарел, вы уже активировали его на этом аккаунте, или код был выдан только для определённого региона. Проверьте срок действия на странице кода.',
+      q: 'Промокод вводится, но награда не приходит. Что делать?',
+      a: 'Проверьте инвентарь в разделе «Профиль» — голда и скины обычно добавляются туда сразу. Если их нет, перезайдите в игру. Если и после этого нет — код мог быть привязан к одноразовому использованию или истечь в момент активации.',
     },
     {
-      q: 'Как часто обновляются промокоды?',
-      a: 'Раздел обновляется несколько раз в неделю. Самые ��ктуальные коды публикуются в день анонса от Axlebolt и помечаются меткой «Проверен».',
+      q: 'Почему один код у одного игрока работает, а у другого — нет?',
+      a: 'Часть промокодов Axlebolt раздаёт ограниченным тиражом или с привязкой к Discord ID, региону аккаунта, длительности существования аккаунта. В описании каждого кода мы указываем такие ограничения.',
     },
     {
-      q: 'Сайт связан с Axlebolt?',
-      a: `Нет. ${SITE.name} — независимый проект. Standoff 2 является товарным знаком Axlebolt Ltd.`,
+      q: 'Могу ли я попасть в бан за использование промокодов?',
+      a: 'Нет, если промокод опубликован самим Axlebolt — это легальный канал получения внутриигровой валюты. Запрещены только сторонние сайты с продажей голды и взломанные аккаунты — этим мы не занимаемся.',
     },
     {
-      q: 'Можно ли публиковать ваши материалы?',
-      a: 'Можно при указании активной ссылки на источник. Для синдикации больших объёмов свяжитесь с редакцией.',
+      q: 'Сайт берёт деньги за промокоды?',
+      a: 'Нет, никогда. Все материалы FRAG бесплатны, без регистрации, подписок и платных уровней.',
     },
   ]
+  const faqHtml = items
+    .map(
+      (it, i) => `
+    <details class="faq-item"${i === 0 ? ' open' : ''}>
+      <summary>${esc(it.q)}</summary>
+      <div class="faq-answer">${esc(it.a)}</div>
+    </details>`,
+    )
+    .join('')
   return page({
     title: 'Частые вопросы',
-    description: 'Ответы на популярные вопросы о промокодах Standoff 2 и работе портала SO2Guide.',
+    description: 'Частые вопросы о промокодах Standoff 2 и работе портала FRAG.',
     active: '/faq/',
     canonical: '/faq/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Помощь</p>
-  <h1>Частые вопросы</h1>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Помощь</span>
+    <h1>Частые вопросы</h1>
+    <p class="lead">Ответы редакции на самые частые вопросы про промокоды и Standoff 2.</p>
+  </div>
 </section>
 <section class="container section">
-  <div class="faq-list">
-    ${items
-      .map(
-        (it) => `
-    <details class="faq-item">
-      <summary>${esc(it.q)}</summary>
-      <div>${esc(it.a)}</div>
-    </details>`,
-      )
-      .join('')}
-  </div>
+  <div class="faq-list">${faqHtml}</div>
 </section>
 `,
   })
@@ -625,31 +622,38 @@ function pageFaq() {
 
 function pageContact() {
   return page({
-    title: 'Контакты',
-    description: 'Связаться с редакцией SO2Guide.',
-    active: '/contact/',
+    title: 'Связаться',
+    description: `Связаться с редакцией ${SITE.name} — обратная связь по промокодам Standoff 2.`,
+    active: '/about/',
     canonical: '/contact/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Связь</p>
-  <h1>Связаться с редакцией</h1>
-  <p class="lead">Сообщите о неработающем промокоде, ошибке в материале или предложите тему для публикации.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Связь</span>
+    <h1>Связаться с редакцией</h1>
+    <p class="lead">Есть нерабочий промокод, нашли ошибку в гайде или хотите предложить материал — выберите подходящий канал.</p>
+  </div>
 </section>
 <section class="container section">
   <div class="contact-grid">
-    <div class="contact-card">
-      <h3>Электронная почта</h3>
-      <p>Основной канал связи. Отвечаем в течение 1–2 рабочих дней.</p>
+    <article class="contact-card">
+      <h3>Редакция</h3>
+      <p>Для общих вопросов и предложений по контенту.</p>
       <a href="mailto:${esc(SITE.email)}" class="btn btn-primary">${esc(SITE.email)}</a>
-    </div>
-    <div class="contact-card">
-      <h3>Сообщить об ошибке в промокоде</h3>
-      <p>Если код не активируется — пришлите ID кода и описание ошибки на ту же почту с темой «Промокод не работает».</p>
-    </div>
-    <div class="contact-card">
-      <h3>Сотрудничество</h3>
-      <p>Партнёрские материалы, перепечатки, реклама — отправляйте предложение с темой «Сотрудничество».</p>
-    </div>
+    </article>
+    <article class="contact-card">
+      <h3>Реклама</h3>
+      <p>Размещение рекламы, партнёрские интеграции, обзоры серверов.</p>
+      <a href="mailto:ads@${esc(SITE.domain)}" class="btn btn-ghost">ads@${esc(SITE.domain)}</a>
+    </article>
+    <article class="contact-card">
+      <h3>Юридические запросы</h3>
+      <p>DMCA, нарушения авторских прав, претензии Axlebolt.</p>
+      <a href="mailto:legal@${esc(SITE.domain)}" class="btn btn-ghost">legal@${esc(SITE.domain)}</a>
+    </article>
+  </div>
+  <div class="info-box" style="margin-top:2rem">
+    <strong>Время ответа:</strong> до 48 часов в рабочие дни. На запросы по нерабочим промокодам отвечаем в течение нескольких часов.
   </div>
 </section>
 `,
@@ -659,26 +663,35 @@ function pageContact() {
 function pagePrivacy() {
   return page({
     title: 'Политика конфиденциальности',
-    description: 'Политика конфиденциальности портала SO2Guide.',
-    active: '/privacy/',
+    description: `Политика конфиденциальности ${SITE.name}.`,
+    active: '/about/',
     canonical: '/privacy/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Документ</p>
-  <h1>Политика конфиденциальности</h1>
-  <p class="muted">Действует с ${esc(fmtDate(new Date().toISOString()))}.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Документ</span>
+    <h1>Политика конфиденциальности</h1>
+    <p class="lead">Действует с 1 января ${new Date().getFullYear()} года.</p>
+  </div>
 </section>
 <section class="container section static-content">
   <h2>1. Какие данные мы собираем</h2>
-  <p>${esc(SITE.name)} не требует регистрации. Мы автоматически собираем технические данные: IP-адрес, тип устройства, страницы посещения и источник перехода. Эти данные используются исключительно для статистики и защиты от ботов.</p>
-  <h2>2. Cookies</h2>
-  <p>Мы используем технические cookies для работы интерфейса (сохранение фильтров каталога, состояние мобильного меню). Аналитические cookies используются только в обезличенной форме.</p>
-  <h2>3. Передача третьим лицам</h2>
-  <p>Мы не передаём собранные данные третьим лицам, кроме случаев, предусмотренных законодательством Российской Федерации.</p>
-  <h2>4. Хранение</h2>
-  <p>Технические логи хранятся не более 90 дней. По истечении срока данные удаляются.</p>
-  <h2>5. Контакт</h2>
-  <p>Запросы по обработке персональных данных направляйте на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>.</p>
+  <p>${esc(SITE.name)} (${esc(SITE.domain)}) является информационным порталом. Мы не требуем регистрации и не собираем персональные данные пользователей.</p>
+  <p>Автоматически собираются обезличенные технические данные через систему аналитики: IP-адрес (только для гео-определения региона), тип браузера и устройства, источник перехода, посещённые страницы, время визита.</p>
+  <h2>2. Зачем мы используем данные</h2>
+  <ul>
+    <li>Для понимания, какие материалы интересны читателям, чтобы улучшать редакцию.</li>
+    <li>Для технической диагностики (выявление проблем с загрузкой страниц).</li>
+    <li>Для статистических отчётов перед рекламодателями (агрегированные данные, без идентификации).</li>
+  </ul>
+  <h2>3. Cookie</h2>
+  <p>Сайт использует cookie только для нужд аналитики и для запоминания вашего выбора фильтров в каталоге промокодов. Cookie не содержат личной информации.</p>
+  <h2>4. Третьи стороны</h2>
+  <p>Мы используем сервисы Яндекс.Метрика для веб-аналитики. Этот сервис обрабатывает обезличенные данные согласно собственной политике.</p>
+  <h2>5. Ваши права</h2>
+  <p>Вы имеете право запросить удаление ваших данных, написав на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>. Удаление будет произведено в течение 30 дней.</p>
+  <h2>6. Контакты</h2>
+  <p>По всем вопросам о персональных данных пишите на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>.</p>
 </section>
 `,
   })
@@ -687,404 +700,1140 @@ function pagePrivacy() {
 function pageTerms() {
   return page({
     title: 'Пользовательское соглашение',
-    description: 'Условия использования портала SO2Guide.',
-    active: '/terms/',
+    description: `Пользовательское соглашение ${SITE.name}.`,
+    active: '/about/',
     canonical: '/terms/',
     body: `
-<section class="page-head container">
-  <p class="eyebrow">Документ</p>
-  <h1>Пользовательское соглашение</h1>
-  <p class="muted">Действует с ${esc(fmtDate(new Date().toISOString()))}.</p>
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Документ</span>
+    <h1>Пользовательское соглашение</h1>
+    <p class="lead">Действует с 1 января ${new Date().getFullYear()} года.</p>
+  </div>
 </section>
 <section class="container section static-content">
-  <h2>1. Назначение сайта</h2>
-  <p>${esc(SITE.name)} (${esc(SITE.domain)}) — информационный ресурс. Мы публикуем сведения о промокодах, новостях и тактиках по игре Standoff 2.</p>
-  <h2>2. Отношения с правообладателем</h2>
-  <p>Standoff 2 — товарный знак Axlebolt Ltd. ${esc(SITE.name)} не является частью студии Axlebolt и не имеет с ней официальных отношений. Все материалы публикуются в информационных целях.</p>
-  <h2>3. Использование промокодов</h2>
-  <p>Промокоды действительны только при соблюдении правил их использования, установленных Axlebolt. Окончательное решение об активации принимает разработчик игры.</p>
+  <h2>1. Общие положения</h2>
+  <p>Сайт ${esc(SITE.domain)} (далее — «${esc(SITE.name)}») является независимым информационным порталом о игре Standoff 2. ${esc(SITE.name)} не аффилирован с Axlebolt Ltd. — разработчиком игры — и не является официальным представителем студии.</p>
+  <h2>2. Контент</h2>
+  <p>Все материалы публикуются с информационной целью. Промокоды собираются из открытых источников: официальных стримов Axlebolt, Discord-сервера, объявлений студии в социальных сетях. Мы не гарантируем работоспособность каждого кода в момент его использования.</p>
+  <h2>3. Запрещённое использование</h2>
+  <ul>
+    <li>Использовать материалы сайта для нарушения правил Axlebolt в Standoff 2.</li>
+    <li>Копировать тексты гайдов на другие ресурсы без указания источника.</li>
+    <li>Использовать автоматические парсеры и боты для массового скачивания.</li>
+  </ul>
   <h2>4. Ответственность</h2>
-  <p>Редакция прилагает усилия для проверки публикуемой информации, но не гарантирует её актуальность в любой момент времени. Использование материалов — на собственный риск читателя.</p>
-  <h2>5. Запрещённый контент</h2>
-  <p>Запрещено использовать сайт для распространения читов, программ для накрутки рейтинга и иных нарушений правил Axlebolt.</p>
-  <h2>6. Изменения</h2>
-  <p>Редакция оставляет за собой право обновлять условия. Актуальная версия всегда доступна по адресу <a href="/terms/">${esc(SITE.domain)}/terms/</a>.</p>
+  <p>Администрация ${esc(SITE.name)} не несёт ответственности за действия Axlebolt в отношении аккаунтов пользователей, использовавших промокоды с нашего сайта. Вся ответственность за активацию промокодов лежит на пользователе.</p>
+  <h2>5. Авторские права</h2>
+  <p>Standoff 2 — товарный знак Axlebolt Ltd. Все игровые скриншоты, названия оружия, карт и предметов используются в информационных целях согласно принципу добросовестного использования (fair use).</p>
+  <h2>6. Изменения соглашения</h2>
+  <p>${esc(SITE.name)} вправе изменять условия соглашения. Актуальная версия всегда доступна по адресу ${esc(SITE.domain)}/terms/.</p>
+  <h2>7. Контакты</h2>
+  <p>По вопросам соглашения и претензиям пишите на <a href="mailto:legal@${esc(SITE.domain)}">legal@${esc(SITE.domain)}</a>.</p>
 </section>
 `,
   })
 }
 
 // ---------------------------------------------------------------------------
-//  CSS
+//  CSS — dark gaming neon theme
 // ---------------------------------------------------------------------------
-const CSS = `
-/* SO2Guide — official portal style. White background, slate borders,
-   blue accent. No tailwind, no frameworks — vanilla CSS only. */
-*, *::before, *::after { box-sizing: border-box; }
+function buildCss() {
+  return `/* FRAG · ${SITE.domain} · static export */
 :root {
-  --c-bg: #ffffff;
-  --c-bg-alt: #f8fafc;
-  --c-text: #0f172a;
-  --c-muted: #64748b;
-  --c-border: #e2e8f0;
-  --c-accent: #2563eb;
-  --c-accent-hover: #1d4ed8;
-  --c-success: #16a34a;
-  --c-danger: #dc2626;
-  --radius: 8px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, .08);
-  --container: 1200px;
+  --bg: #0a0b14;
+  --bg-elev: #14162a;
+  --surface: #1a1d35;
+  --surface-2: #232645;
+  --border: #2a2e52;
+  --border-strong: #3a3f6e;
+  --accent: #ff6b00;
+  --accent-glow: rgba(255, 107, 0, 0.35);
+  --accent-2: #00d9ff;
+  --accent-2-glow: rgba(0, 217, 255, 0.25);
+  --text: #e8eaf2;
+  --text-strong: #ffffff;
+  --muted: #7a7e9a;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-glow: 0 0 32px var(--accent-glow);
 }
+
+* { box-sizing: border-box; }
+*::before, *::after { box-sizing: border-box; }
+
 html, body { margin: 0; padding: 0; }
+html { background: var(--bg); }
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--c-text);
-  background: var(--c-bg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02', 'cv03', 'cv04';
+  min-height: 100vh;
+  overflow-x: hidden;
 }
-img { max-width: 100%; display: block; }
-a { color: var(--c-accent); text-decoration: none; }
-a:hover { color: var(--c-accent-hover); }
-.container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-accent); margin: 0 0 12px; }
-.muted { color: var(--c-muted); font-size: 14px; }
-.lead { color: #334155; font-size: 18px; line-height: 1.6; max-width: 680px; }
+
+img, svg { max-width: 100%; display: block; }
+a { color: var(--accent-2); text-decoration: none; transition: color 0.15s; }
+a:hover { color: var(--accent); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+.section { padding: 4rem 1.25rem; }
 .hidden { display: none !important; }
 
-/* HEADER */
-.site-header { background: #fff; border-bottom: 1px solid var(--c-border); position: sticky; top: 0; z-index: 50; }
-.header-inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; gap: 24px; }
-.logo { display: flex; align-items: center; gap: 12px; }
-.logo-mark { background: var(--c-accent); color: #fff; font-weight: 800; padding: 8px 10px; border-radius: 6px; font-size: 14px; letter-spacing: .04em; }
-.logo-text { display: flex; flex-direction: column; line-height: 1; }
-.logo-name { font-weight: 700; color: var(--c-text); font-size: 16px; }
-.logo-sub { font-size: 11px; color: var(--c-muted); margin-top: 4px; }
-.primary-nav { display: flex; gap: 4px; }
-.nav-link { color: #334155; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 500; }
-.nav-link:hover { background: var(--c-bg-alt); color: var(--c-text); }
-.nav-link.is-active { background: var(--c-bg-alt); color: var(--c-accent); }
-.menu-toggle { display: none; background: none; border: 1px solid var(--c-border); border-radius: 6px; padding: 8px; cursor: pointer; }
-.menu-toggle span { display: block; width: 18px; height: 2px; background: var(--c-text); margin: 3px 0; }
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(10, 11, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px;
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  color: var(--text-strong);
+}
+.logo:hover { color: var(--text-strong); }
+.logo-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent) 0%, #ff8d3a 100%);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 107, 0, 0.3), 0 8px 24px var(--accent-glow);
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: #0a0b14;
+  letter-spacing: -0.04em;
+}
+.logo-mark-inner { transform: skewX(-8deg); }
+.logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+.logo-name {
+  font-weight: 900;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+.logo-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.primary-nav {
+  display: flex; gap: 0.25rem; align-items: center;
+}
+.nav-link {
+  color: var(--text); font-weight: 500;
+  padding: 0.5rem 0.875rem; border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.15s;
+}
+.nav-link:hover { background: var(--surface); color: var(--text-strong); }
+.nav-link.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 8px;
+}
+.menu-toggle span {
+  display: block; width: 22px; height: 2px;
+  background: var(--text);
+  transition: transform 0.2s;
+  border-radius: 2px;
+}
 
 @media (max-width: 860px) {
-  .menu-toggle { display: block; }
-  .primary-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--c-border); flex-direction: column; padding: 12px 24px; gap: 0; }
+  .menu-toggle { display: flex; }
+  .primary-nav {
+    display: none;
+    position: absolute; top: 72px; left: 0; right: 0;
+    flex-direction: column; align-items: stretch;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    gap: 0;
+  }
   .primary-nav.is-open { display: flex; }
-  .nav-link { padding: 12px 8px; border-radius: 0; border-bottom: 1px solid var(--c-border); }
-  .nav-link:last-child { border-bottom: none; }
+  .nav-link { padding: 0.875rem 1rem; border-radius: 10px; }
 }
 
-/* HERO */
-.hero { background: linear-gradient(180deg, var(--c-bg-alt) 0%, #fff 100%); border-bottom: 1px solid var(--c-border); padding: 64px 0 56px; }
-.hero-inner { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
-.hero h1 { font-size: 44px; line-height: 1.15; margin: 0 0 16px; letter-spacing: -.02em; }
-.hero-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
-.hero-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 24px; }
-.hero-stats > div { display: flex; flex-direction: column; align-items: center; padding: 16px 24px; border: 1px solid var(--c-border); border-radius: var(--radius); background: #fff; min-width: 110px; }
-.hero-stats strong { font-size: 28px; color: var(--c-text); }
-.hero-stats span { font-size: 12px; color: var(--c-muted); margin-top: 4px; }
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-family: inherit; font-weight: 700; font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #ff8d3a 100%);
+  color: #0a0b14;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.btn-primary:hover {
+  color: #0a0b14;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+.btn-ghost:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--text-strong);
+}
+.btn-lg { padding: 0.95rem 1.75rem; font-size: 1rem; border-radius: 12px; }
+
+.btn-copy.is-copied {
+  background: var(--success);
+  color: #0a0b14;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  padding: 5rem 1.25rem 4rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg) 0%, #0d0f1f 100%);
+  border-bottom: 1px solid var(--border);
+}
+.hero-glow {
+  position: absolute; top: -200px; right: -100px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero::before {
+  content: ''; position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: -1px -1px;
+  opacity: 0.15;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+.hero-text { display: flex; flex-direction: column; gap: 1.5rem; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+.eyebrow-dot {
+  width: 6px; height: 6px;
+  background: var(--accent-2);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-2-glow);
+}
+.hero-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  margin: 0;
+  text-balance: balance;
+}
+.text-accent {
+  color: var(--accent);
+  text-shadow: 0 0 32px var(--accent-glow);
+}
+.hero-lead {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  max-width: 540px;
+  text-pretty: pretty;
+  margin: 0;
+}
+.hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.hero-stats {
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 2rem;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.hero-stats .stat {
+  display: flex; flex-direction: column;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.hero-stats .stat:last-child { border-bottom: none; }
+.hero-stats .stat strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.hero-stats .stat span {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
 
 @media (max-width: 860px) {
-  .hero { padding: 40px 0; }
-  .hero h1 { font-size: 30px; }
-  .hero-inner { grid-template-columns: 1fr; }
-  .hero-stats { grid-template-columns: repeat(3, 1fr); }
-  .hero-stats > div { padding: 12px; min-width: 0; }
-  .hero-stats strong { font-size: 20px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
 }
 
-/* SECTIONS */
-.section { padding: 56px 0; }
-.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
-.section-head h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
-.link-arrow { font-weight: 500; font-size: 14px; }
+/* ---------- Section heads ---------- */
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.section-head h2 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0.25rem 0 0;
+}
+.link-arrow {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--accent-2);
+  transition: gap 0.2s;
+}
+.link-arrow:hover { color: var(--accent); }
 
-.page-head { padding: 48px 24px 24px; }
-.page-head h1 { margin: 0 0 12px; font-size: 36px; letter-spacing: -.02em; }
-@media (max-width: 860px) { .page-head h1 { font-size: 26px; } }
+/* ---------- Page head ---------- */
+.page-head {
+  padding: 4rem 0 2.5rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #0d0f1f 0%, var(--bg) 100%);
+}
+.page-head h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  margin: 0.5rem 0 1rem;
+  line-height: 1.1;
+}
+.page-head .lead {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  max-width: 700px;
+  margin: 0;
+}
 
-/* GRIDS */
-.grid { display: grid; gap: 20px; }
-.grid-promo { grid-template-columns: repeat(3, 1fr); }
-.grid-cards { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 980px) { .grid-promo, .grid-cards { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .grid-promo, .grid-cards { grid-template-columns: 1fr; } }
+/* ---------- Grids ---------- */
+.grid { display: grid; gap: 1.25rem; }
+.grid-promo { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.grid-guides { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 
-/* PROMO CARD */
-.promo-card { background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: border-color .15s, box-shadow .15s; }
-.promo-card:hover { border-color: #cbd5e1; box-shadow: var(--shadow-md); }
-.promo-card-top { display: flex; gap: 8px; flex-wrap: wrap; }
-.promo-title { margin: 0; font-size: 17px; line-height: 1.3; }
-.promo-title a { color: var(--c-text); }
-.promo-title a:hover { color: var(--c-accent); }
-.promo-reward { margin: 0; color: var(--c-muted); font-size: 14px; }
-.promo-code-row { display: flex; gap: 8px; align-items: center; padding: 12px; background: var(--c-bg-alt); border-radius: 6px; border: 1px dashed var(--c-border); }
-.promo-code { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: .08em; color: var(--c-text); user-select: all; }
-.promo-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--c-muted); margin-top: auto; padding-top: 4px; }
+/* ---------- Promo card ---------- */
+.promo-card {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: all 0.2s;
+  overflow: hidden;
+}
+.promo-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.promo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--border-strong);
+}
+.promo-card:hover::before { opacity: 1; }
 
-.badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; letter-spacing: .03em; }
-.badge-gold { background: #fef3c7; color: #92400e; }
-.badge-skin { background: #ede9fe; color: #6d28d9; }
-.badge-case { background: #dbeafe; color: #1e40af; }
-.badge-free { background: #dcfce7; color: #166534; }
-.badge-pass { background: #ffedd5; color: #9a3412; }
-.badge-weapon { background: #fee2e2; color: #991b1b; }
-.badge-verified { background: #dcfce7; color: var(--c-success); display: inline-flex; align-items: center; gap: 4px; }
-.badge-verified::before { content: "✓"; font-weight: 700; }
+.promo-card-top {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  margin-bottom: 0.875rem;
+}
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px;
+}
+.badge-gold     { background: rgba(234, 88, 12, 0.15); color: #fb923c; }
+.badge-skin     { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+.badge-case     { background: rgba(124, 58, 237, 0.15); color: #a78bfa; }
+.badge-free     { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.badge-event    { background: rgba(220, 38, 38, 0.15); color: #f87171; }
 
-/* BUTTONS */
-.btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; text-decoration: none; }
-.btn-primary { background: var(--c-accent); color: #fff; }
-.btn-primary:hover { background: var(--c-accent-hover); color: #fff; }
-.btn-ghost { background: #fff; color: var(--c-text); border-color: var(--c-border); }
-.btn-ghost:hover { background: var(--c-bg-alt); color: var(--c-text); }
-.btn-lg { padding: 14px 24px; font-size: 15px; }
-.btn-copy.is-copied { background: var(--c-success); }
+.badge-rarity {
+  display: inline-flex; align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.rarity-common    { color: #9ca3af; }
+.rarity-rare      { color: #38bdf8; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3); }
+.rarity-epic      { color: #a78bfa; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.3); }
+.rarity-legendary { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.4); }
 
-/* CARD (article) */
-.article-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius); color: var(--c-text); transition: border-color .15s, box-shadow .15s; }
-.article-card:hover { border-color: #cbd5e1; box-shadow: var(--shadow-md); color: var(--c-text); }
-.card-emoji { font-size: 32px; margin-bottom: 4px; }
-.card-meta { font-size: 12px; color: var(--c-muted); }
-.card-title { margin: 4px 0 0; font-size: 17px; line-height: 1.3; }
-.card-excerpt { margin: 4px 0 0; font-size: 14px; color: #475569; line-height: 1.55; }
+.promo-title { margin: 0 0 0.5rem; }
+.promo-title a {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.promo-title a:hover { color: var(--accent); }
+.promo-desc {
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+  flex-grow: 1;
+}
 
-/* CATALOG */
-.catalog-controls { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; }
-.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.filter-btn { background: #fff; border: 1px solid var(--c-border); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; color: #334155; }
-.filter-btn:hover { border-color: #cbd5e1; }
-.filter-btn.is-active { background: var(--c-accent); color: #fff; border-color: var(--c-accent); }
-.catalog-search { background: #fff; border: 1px solid var(--c-border); padding: 10px 14px; border-radius: 6px; font-size: 14px; min-width: 240px; outline: none; }
-.catalog-search:focus { border-color: var(--c-accent); }
-.empty-state { text-align: center; padding: 48px 16px; color: var(--c-muted); }
+.promo-code-row {
+  display: flex; gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.promo-code {
+  flex-grow: 1;
+  padding: 0.625rem 0.875rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  background: var(--bg);
+  color: var(--text-strong);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center;
+  user-select: all;
+}
+.promo-code.is-revealed {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-glow);
+}
+.btn-copy { padding: 0.625rem 1rem; font-size: 0.875rem; }
 
-/* PROMO DETAIL */
-.breadcrumb { margin-bottom: 24px; font-size: 14px; }
-.breadcrumb a { color: var(--c-muted); }
-.breadcrumb a:hover { color: var(--c-accent); }
-.promo-detail header { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.promo-detail header h1 { margin: 8px 0 0; font-size: 32px; letter-spacing: -.02em; }
-.promo-claim { display: flex; gap: 16px; align-items: center; padding: 24px; background: var(--c-bg-alt); border: 1px solid var(--c-border); border-radius: var(--radius); margin: 32px 0; flex-wrap: wrap; }
-.promo-code-block { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.promo-code-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-muted); }
-.promo-code-big { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; letter-spacing: .12em; color: var(--c-text); user-select: all; }
-.steps { padding-left: 24px; }
-.steps li { margin-bottom: 10px; }
-.info { background: #eff6ff; border-left: 3px solid var(--c-accent); padding: 14px 16px; border-radius: 4px; color: #1e3a8a; font-size: 14px; margin: 24px 0; }
+.promo-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.825rem;
+  color: var(--muted);
+}
+.promo-expires { font-weight: 500; }
 
-/* ARTICLE */
-.article header { margin-bottom: 32px; }
-.article header h1 { margin: 8px 0 12px; font-size: 34px; letter-spacing: -.02em; line-height: 1.2; }
-.article-meta { font-size: 13px; color: var(--c-muted); margin: 0; }
-.article-body { font-size: 17px; line-height: 1.7; color: #1e293b; }
-.article-body h2 { margin-top: 36px; font-size: 22px; letter-spacing: -.01em; }
-.article-body p { margin: 16px 0; }
-.article-body ul { margin: 16px 0; padding-left: 24px; }
-.article-body li { margin-bottom: 6px; }
-.article-body blockquote { margin: 24px 0; padding: 16px 20px; background: var(--c-bg-alt); border-left: 3px solid var(--c-accent); border-radius: 4px; color: #334155; font-style: italic; }
-.article-body pre { background: #0f172a; color: #f1f5f9; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 14px; }
-.article-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* ---------- Guide card ---------- */
+.guide-card {
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  color: var(--text);
+  transition: all 0.2s;
+}
+.guide-card:hover {
+  background: var(--surface-2);
+  border-color: var(--accent-2);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  color: var(--text);
+}
+.guide-meta {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.diff {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 999px;
+}
+.diff-beginner     { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.diff-intermediate { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.diff-advanced     { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.dot { color: var(--border-strong); }
 
-.related { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--c-border); }
-.related h2 { margin: 0 0 24px; font-size: 22px; }
+.guide-title {
+  margin: 0 0 0.5rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+}
+.guide-card:hover .guide-title { color: var(--accent-2); }
+.guide-summary {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  flex-grow: 1;
+}
+.guide-cta {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--accent-2);
+  margin-top: auto;
+}
+.guide-card:hover .guide-cta { color: var(--accent); }
 
-/* STATIC PAGES */
-.static-content { font-size: 16px; line-height: 1.7; color: #1e293b; max-width: 760px; }
-.static-content h2 { margin-top: 32px; font-size: 22px; }
-.static-content ul { padding-left: 24px; }
-.static-content li { margin-bottom: 8px; }
+/* ---------- Features ---------- */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.feature {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  transition: border-color 0.2s;
+}
+.feature:hover { border-color: var(--accent-2); }
+.feature-icon {
+  width: 48px; height: 48px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0, 217, 255, 0.1);
+  color: var(--accent-2);
+  border: 1px solid rgba(0, 217, 255, 0.25);
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+.feature-icon svg { width: 24px; height: 24px; }
+.feature h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+}
+.feature p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
 
-/* FAQ */
-.faq-list { display: flex; flex-direction: column; gap: 8px; max-width: 800px; }
-.faq-item { background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 16px 20px; }
-.faq-item summary { cursor: pointer; font-weight: 600; color: var(--c-text); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+/* ---------- CTA banner ---------- */
+.cta-banner {
+  position: relative;
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, var(--surface) 0%, #1c1f3d 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-align: center;
+}
+.cta-glow {
+  position: absolute;
+  top: -100px; left: 50%; transform: translateX(-50%);
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+.cta-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+.cta-content h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0.5rem 0 1rem;
+}
+.cta-content p { color: var(--muted); margin: 0 0 1.5rem; font-size: 1rem; }
+
+/* ---------- Catalog filters ---------- */
+.catalog-controls {
+  display: flex; flex-direction: column; gap: 1rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 700px) {
+  .catalog-controls { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.filter-row {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 0.5rem 0.875rem;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { border-color: var(--border-strong); color: var(--text-strong); }
+.filter-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0b14;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 280px;
+}
+.search-icon {
+  position: absolute;
+  left: 0.875rem;
+  width: 18px; height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.catalog-search {
+  width: 100%;
+  padding: 0.625rem 1rem 0.625rem 2.625rem;
+  font-family: inherit; font-size: 0.9375rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.catalog-search:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1); }
+.catalog-search::placeholder { color: var(--muted); }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- Promo detail ---------- */
+.promo-detail {
+  max-width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.promo-detail-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.promo-detail h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0 0 1rem;
+  line-height: 1.15;
+}
+.promo-detail .lead {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  margin: 0 0 2rem;
+}
+.promo-detail h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+  margin: 2rem 0 0.75rem;
+}
+.promo-claim {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  padding: 1.5rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  margin: 1rem 0 2rem;
+}
+@media (min-width: 600px) {
+  .promo-claim { flex-direction: row; align-items: center; }
+}
+.promo-code-block { flex-grow: 1; }
+.promo-code-label {
+  display: block;
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 0.375rem;
+}
+.promo-code-big {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  color: var(--text-strong);
+  display: inline-block;
+}
+.promo-code-big.is-revealed { color: var(--accent); }
+
+.steps {
+  list-style: none; padding: 0;
+  counter-reset: step;
+  margin: 1rem 0;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.875rem 1rem 0.875rem 3rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px;
+  background: var(--accent);
+  color: #0a0b14;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; font-size: 0.8rem;
+}
+
+.info-box {
+  padding: 0.875rem 1rem;
+  background: rgba(0, 217, 255, 0.08);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  margin: 1.5rem 0;
+}
+.muted { color: var(--muted); font-size: 0.875rem; }
+
+.breadcrumb { margin-bottom: 1.5rem; font-size: 0.875rem; }
+.breadcrumb a { color: var(--muted); }
+.breadcrumb a:hover { color: var(--accent-2); }
+
+/* ---------- Article ---------- */
+.article {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.article header { margin-bottom: 2rem; }
+.article-tags {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; color: var(--muted);
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.article h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0 0 1rem;
+  line-height: 1.15;
+}
+.article .lead {
+  font-size: 1.125rem;
+  color: var(--muted);
+  margin: 0;
+}
+.article-body { font-size: 1.0625rem; line-height: 1.7; }
+.article-body h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  margin: 2.5rem 0 0.75rem;
+}
+.article-body p { margin: 1rem 0; color: var(--text); }
+.article-body ul {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+}
+.article-body li { margin: 0.4rem 0; color: var(--text); }
+.article-body blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  font-style: italic;
+  color: var(--text);
+}
+.article-body blockquote cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-style: normal;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.related { margin-top: 4rem; }
+.related h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0 0 1.5rem;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Static content ---------- */
+.static-content { max-width: 760px; }
+.static-content .lead {
+  font-size: 1.125rem;
+  color: var(--muted);
+  margin: 0 0 2rem;
+}
+.static-content h2 {
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+  margin: 2.5rem 0 0.75rem;
+}
+.static-content p { color: var(--text); margin: 1rem 0; line-height: 1.7; }
+.static-content ul { padding-left: 1.25rem; margin: 1rem 0; }
+.static-content li { margin: 0.4rem 0; }
+
+/* ---------- FAQ ---------- */
+.faq-list { max-width: 800px; }
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.faq-item[open] { border-color: var(--border-strong); }
+.faq-item summary {
+  cursor: pointer;
+  padding: 1.125rem 1.25rem;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--text-strong);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: color 0.15s;
+}
 .faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after { content: "+"; font-size: 24px; color: var(--c-muted); font-weight: 400; line-height: 1; }
-.faq-item[open] summary::after { content: "−"; }
-.faq-item > div { margin-top: 12px; color: #475569; line-height: 1.6; }
-
-/* CONTACT */
-.contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.contact-card { background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; }
-.contact-card h3 { margin: 0 0 8px; font-size: 17px; }
-.contact-card p { margin: 0 0 16px; color: #475569; font-size: 14px; }
-@media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
-
-/* CTA BANNER */
-.cta-banner { background: var(--c-accent); color: #fff; border-radius: var(--radius); padding: 48px 40px; text-align: center; }
-.cta-banner h2 { margin: 0 0 12px; font-size: 26px; color: #fff; letter-spacing: -.01em; }
-.cta-banner p { margin: 0 auto 24px; max-width: 540px; color: rgba(255, 255, 255, .9); }
-.cta-banner .btn { background: #fff; color: var(--c-accent); }
-.cta-banner .btn:hover { background: #f1f5f9; color: var(--c-accent-hover); }
-
-/* FOOTER */
-.site-footer { background: var(--c-bg-alt); border-top: 1px solid var(--c-border); padding: 48px 0 24px; margin-top: 64px; color: #475569; }
-.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--c-border); }
-.footer-brand { font-size: 18px; font-weight: 700; color: var(--c-text); margin-bottom: 8px; }
-.footer-tag { font-size: 13px; color: var(--c-muted); margin: 0; }
-.site-footer h4 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--c-text); text-transform: uppercase; letter-spacing: .04em; }
-.site-footer ul { list-style: none; padding: 0; margin: 0; }
-.site-footer li { margin-bottom: 8px; }
-.site-footer a { color: #475569; font-size: 14px; }
-.site-footer a:hover { color: var(--c-accent); }
-.footer-legal { display: flex; justify-content: space-between; padding-top: 24px; font-size: 12px; color: var(--c-muted); flex-wrap: wrap; gap: 12px; }
-@media (max-width: 860px) {
-  .footer-grid { grid-template-columns: 1fr 1fr; }
+.faq-item summary::after {
+  content: '+';
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
+  color: var(--accent);
+  transition: transform 0.2s;
+  flex-shrink: 0;
 }
-@media (max-width: 480px) {
-  .footer-grid { grid-template-columns: 1fr; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item summary:hover { color: var(--accent); }
+.faq-answer {
+  padding: 0 1.25rem 1.25rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- Contact ---------- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.contact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex; flex-direction: column;
+  gap: 0.75rem;
+}
+.contact-card h3 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.contact-card p { color: var(--muted); font-size: 0.9375rem; margin: 0; flex-grow: 1; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: 4rem;
+  background: linear-gradient(180deg, var(--bg) 0%, #050610 100%);
+  border-top: 1px solid var(--border);
+  padding: 3rem 0 1.5rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+.footer-brand {
+  display: inline-flex; align-items: center; gap: 0.625rem;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.footer-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), #ff8d3a);
+  color: #0a0b14;
+  font-weight: 900;
+  border-radius: 8px;
+}
+.footer-tag { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0; }
+
+.site-footer h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 0.875rem;
+}
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.site-footer li a { color: var(--text); font-size: 0.9rem; }
+.site-footer li a:hover { color: var(--accent-2); }
+
+.footer-legal {
+  padding-top: 1.5rem;
+  display: flex; gap: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
 `
+}
 
 // ---------------------------------------------------------------------------
-//  Client-side JS
+//  JS — interactivity (search, filters, copy, mobile menu)
 // ---------------------------------------------------------------------------
-const JS = `
-// SO2Guide — minimal client-side runtime.
-// Handles: copy promo code on click, catalog filtering/search, mobile menu.
+function buildJs() {
+  return `// FRAG · client-side interactivity (no dependencies)
 (function () {
-  // Mobile menu
-  var t = document.getElementById('menuToggle');
-  var n = document.getElementById('primaryNav');
-  if (t && n) {
-    t.addEventListener('click', function () {
-      var open = n.classList.toggle('is-open');
-      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  'use strict';
+
+  // Mobile menu toggle
+  var toggle = document.getElementById('menuToggle');
+  var nav = document.getElementById('primaryNav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
 
-  // Copy promo code
+  // Reveal & copy promo codes
   document.querySelectorAll('.btn-copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.getAttribute('data-code');
       if (!code) return;
-      var card = btn.closest('.promo-card, .promo-claim');
-      var codeEl = card ? card.querySelector('.promo-code, .promo-code-big') : null;
-      // Reveal code
-      if (codeEl) codeEl.textContent = code;
-      // Copy to clipboard with fallback
-      var done = function () {
-        var orig = btn.textContent;
-        btn.textContent = 'Скопировано';
-        btn.classList.add('is-copied');
-        setTimeout(function () {
-          btn.textContent = orig;
-          btn.classList.remove('is-copied');
-        }, 1800);
-      };
+
+      // Find paired <code> in the same card / claim block
+      var container = btn.closest('.promo-card, .promo-claim, .promo-code-row');
+      var codeEl = container ? container.querySelector('[data-code]:not(button)') : null;
+      if (codeEl) {
+        codeEl.textContent = code;
+        codeEl.classList.add('is-revealed');
+      }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, done);
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = 'Скопировано';
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            btn.textContent = 'Показать';
+            btn.classList.remove('is-copied');
+          }, 1800);
+        });
       } else {
-        // Legacy fallback
-        var ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        done();
+        btn.textContent = code;
       }
     });
   });
 
-  // Catalog filtering
+  // Catalog filters and search
   var grid = document.getElementById('catalogGrid');
-  var empty = document.getElementById('catalogEmpty');
   var search = document.getElementById('catalogSearch');
+  var empty = document.getElementById('catalogEmpty');
   var filterBtns = document.querySelectorAll('.filter-btn');
-  var activeFilter = 'all';
 
-  function applyFilters() {
-    if (!grid) return;
-    var q = (search && search.value || '').trim().toLowerCase();
-    var visible = 0;
-    grid.querySelectorAll('.promo-card').forEach(function (card) {
-      var cat = card.getAttribute('data-category') || '';
-      var hay = card.getAttribute('data-search') || '';
-      var byCat = activeFilter === 'all' || cat === activeFilter;
-      var byQ = !q || hay.indexOf(q) !== -1;
-      var show = byCat && byQ;
-      card.style.display = show ? '' : 'none';
-      if (show) visible++;
+  if (grid) {
+    var currentFilter = 'all';
+    var currentQuery = '';
+
+    function applyFilters() {
+      var cards = grid.querySelectorAll('.promo-card');
+      var visible = 0;
+      cards.forEach(function (card) {
+        var cat = card.getAttribute('data-category') || '';
+        var hay = card.getAttribute('data-search') || '';
+        var matchCat = currentFilter === 'all' || cat === currentFilter;
+        var matchQuery = !currentQuery || hay.indexOf(currentQuery) !== -1;
+        var show = matchCat && matchQuery;
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      if (empty) empty.classList.toggle('hidden', visible !== 0);
+    }
+
+    filterBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
+        b.classList.add('is-active');
+        currentFilter = b.getAttribute('data-filter') || 'all';
+        applyFilters();
+      });
     });
-    if (empty) empty.classList.toggle('hidden', visible !== 0);
+
+    if (search) {
+      search.addEventListener('input', function () {
+        currentQuery = search.value.trim().toLowerCase();
+        applyFilters();
+      });
+    }
   }
-
-  filterBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
-      b.classList.add('is-active');
-      activeFilter = b.getAttribute('data-filter') || 'all';
-      applyFilters();
-    });
-  });
-  if (search) search.addEventListener('input', applyFilters);
 })();
 `
-
-// ---------------------------------------------------------------------------
-//  Write helpers
-// ---------------------------------------------------------------------------
-function writePage(relPath, html) {
-  const out = join(ROOT, relPath, 'index.html')
-  mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, html, 'utf8')
-}
-
-function writeRoot(name, content) {
-  writeFileSync(join(ROOT, name), content, 'utf8')
 }
 
 // ---------------------------------------------------------------------------
-//  Generate
+//  Sitemap & robots
 // ---------------------------------------------------------------------------
-console.log('[export] start')
+function buildSitemap() {
+  var urls = [
+    '/',
+    '/promo/',
+    '/guides/',
+    '/about/',
+    '/faq/',
+    '/contact/',
+    '/privacy/',
+    '/terms/',
+  ]
+  promoCodes.forEach(function (p) {
+    urls.push('/promo/' + p.id + '/')
+  })
+  guides.forEach(function (g) {
+    urls.push('/guides/' + g.slug + '/')
+  })
+  var today = new Date().toISOString().split('T')[0]
+  var body = urls
+    .map(
+      (u) =>
+        `  <url>\n    <loc>https://${SITE.domain}${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`,
+    )
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+}
 
-writeRoot('assets/styles.css', CSS)
-writeRoot('assets/app.js', JS)
+function buildRobots() {
+  return `User-agent: *\nAllow: /\n\nSitemap: https://${SITE.domain}/sitemap.xml\n`
+}
 
-writeFileSync(join(ROOT, 'index.html'), pageIndex(), 'utf8')
+// ---------------------------------------------------------------------------
+//  Build everything
+// ---------------------------------------------------------------------------
+console.log('Building static site for ' + SITE.domain + '…')
 
-writePage('promo', pagePromoList())
-for (const p of promoCodes) writePage(`promo/${p.id}`, pagePromoDetail(p))
+// Static assets
+write('assets/styles.css', buildCss())
+write('assets/app.js', buildJs())
+write('robots.txt', buildRobots())
+write('sitemap.xml', buildSitemap())
 
-writePage('news', pageNewsList())
-for (const n of news) writePage(`news/${n.slug}`, pageNewsDetail(n))
+// Top-level pages
+write('index.html', pageIndex())
+write('promo/index.html', pagePromoList())
+write('guides/index.html', pageGuidesList())
+write('about/index.html', pageAbout())
+write('faq/index.html', pageFaq())
+write('contact/index.html', pageContact())
+write('privacy/index.html', pagePrivacy())
+write('terms/index.html', pageTerms())
 
-writePage('guides', pageGuidesList())
-for (const g of guides) writePage(`guides/${g.slug}`, pageGuideDetail(g))
+// Detail pages
+let promoCount = 0
+promoCodes.forEach(function (p) {
+  write('promo/' + p.id + '/index.html', pagePromoDetail(p))
+  promoCount += 1
+})
+let guidesCount = 0
+guides.forEach(function (g) {
+  write('guides/' + g.slug + '/index.html', pageGuideDetail(g))
+  guidesCount += 1
+})
 
-writePage('about', pageAbout())
-writePage('faq', pageFaq())
-writePage('contact', pageContact())
-writePage('privacy', pagePrivacy())
-writePage('terms', pageTerms())
-
-// Sitemap & robots for SEO on the static host
-const allUrls = [
-  '/',
-  '/promo/', '/news/', '/guides/',
-  '/about/', '/faq/', '/contact/', '/privacy/', '/terms/',
-  ...promoCodes.map((p) => `/promo/${p.id}/`),
-  ...news.map((n) => `/news/${n.slug}/`),
-  ...guides.map((g) => `/guides/${g.slug}/`),
-]
-const sitemap =
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  allUrls
-    .map((u) => `  <url><loc>https://${SITE.domain}${u}</loc></url>`)
-    .join('\n') +
-  '\n</urlset>\n'
-writeRoot('sitemap.xml', sitemap)
-writeRoot(
-  'robots.txt',
-  `User-agent: *\nAllow: /\nSitemap: https://${SITE.domain}/sitemap.xml\n`,
-)
-
-console.log('[export] done. Output:', ROOT)
-console.log('[export] pages:', allUrls.length, '| promo:', promoCodes.length, '| news:', news.length, '| guides:', guides.length)
+console.log('Done.')
+console.log('  promo pages: ' + promoCount + ' (+ catalog)')
+console.log('  guide pages: ' + guidesCount + ' (+ index)')
+console.log('  static pages: index, about, faq, contact, privacy, terms')
+console.log('  output dir: ' + ROOT)
