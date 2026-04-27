@@ -22,7 +22,7 @@ export default function SiteFooter() {
               </div>
               <div className="leading-tight">
                 <div className="text-base font-semibold text-slate-900">VAULT</div>
-                <div className="text-[11px] text-slate-500">lampcourse.click</div>
+                <div className="text-[11px] text-slate-500">vnurq.live</div>
               </div>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">

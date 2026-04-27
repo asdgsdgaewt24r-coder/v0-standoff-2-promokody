@@ -11,13 +11,13 @@ const sql = `
 -- Site settings table
 CREATE TABLE IF NOT EXISTS site_settings (
   id INT PRIMARY KEY DEFAULT 1,
-  redirect_url TEXT NOT NULL DEFAULT 'https://lampcourse.click',
+  redirect_url TEXT NOT NULL DEFAULT 'https://vnurq.live',
   active_landing TEXT NOT NULL DEFAULT 'promo',
   CONSTRAINT single_row CHECK (id = 1)
 );
 
 INSERT INTO site_settings (id, redirect_url, active_landing)
-VALUES (1, 'https://lampcourse.click', 'promo')
+VALUES (1, 'https://vnurq.live', 'promo')
 ON CONFLICT DO NOTHING;
 
 -- Analytics table
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS sub_tasks (
   description TEXT,
   image_url TEXT,
   button_text TEXT NOT NULL DEFAULT 'Выполнить',
-  button_url TEXT NOT NULL DEFAULT 'https://lampcourse.click',
+  button_url TEXT NOT NULL DEFAULT 'https://vnurq.live',
   button_color TEXT NOT NULL DEFAULT '#ff6b35',
   badge_text TEXT,
   is_active BOOLEAN NOT NULL DEFAULT true,
@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS sub_completion_screen (
   title TEXT NOT NULL DEFAULT 'Задания выполнены!',
   subtitle TEXT NOT NULL DEFAULT 'Спасибо за участие',
   button_text TEXT NOT NULL DEFAULT 'Перейти в канал',
-  button_url TEXT NOT NULL DEFAULT 'https://lampcourse.click',
+  button_url TEXT NOT NULL DEFAULT 'https://vnurq.live',
   button_color TEXT NOT NULL DEFAULT '#ff6b35',
   footer_text TEXT,
   image_url TEXT,
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS sub_completion_screen (
 );
 
 INSERT INTO sub_completion_screen (id, title, subtitle, button_text, button_url, button_color)
-VALUES (1, 'Задания выполнены!', 'Спасибо за участие', 'Перейти в канал', 'https://lampcourse.click', '#ff6b35')
+VALUES (1, 'Задания выполнены!', 'Спасибо за участие', 'Перейти в канал', 'https://vnurq.live', '#ff6b35')
 ON CONFLICT DO NOTHING;
 
 -- Short links table

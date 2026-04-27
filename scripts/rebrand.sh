@@ -4,8 +4,8 @@
 #  Использование:
 #    bash scripts/rebrand.sh \
 #      --brand "VAULT" \
-#      --domain "lampcourse.click" \
-#      --email "admin@lampcourse.click" \
+#      --domain "vnurq.live" \
+#      --email "admin@vnurq.live" \
 #      --ym-id "12345678"
 # ─────────────────────────────────────────────
 
@@ -30,7 +30,7 @@ done
 # Проверяем обязательные параметры
 if [[ -z "$BRAND" || -z "$DOMAIN" || -z "$EMAIL" ]]; then
   echo "Ошибка: --brand, --domain и --email обязательны."
-  echo "Пример: bash scripts/rebrand.sh --brand VAULT --domain lampcourse.click --email admin@lampcourse.click --ym-id 12345678"
+  echo "Пример: bash scripts/rebrand.sh --brand VAULT --domain vnurq.live --email admin@vnurq.live --ym-id 12345678"
   exit 1
 fi
 

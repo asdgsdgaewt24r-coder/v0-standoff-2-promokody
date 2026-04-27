@@ -7,7 +7,7 @@ import SiteFooter from '@/components/hrc/site-footer'
 export const metadata: Metadata = {
   title: 'Пользовательское соглашение — VAULT',
   description:
-    'Условия использования информационного портала VAULT на домене lampcourse.click: права и обязанности посетителей, ограничения и дисклеймеры.',
+    'Условия использования информационного портала VAULT на домене vnurq.live: права и обязанности посетителей, ограничения и дисклеймеры.',
 }
 
 const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
@@ -17,7 +17,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <>
         <p>
           Документ описывает правила пользования сайтом VAULT
-          (<strong>lampcourse.click</strong>, далее — «Сайт»). Открывая любую
+          (<strong>vnurq.live</strong>, далее — «Сайт»). Открывая любую
           страницу Сайта, посетитель подтверждает, что прочитал и принял эти
           правила. Если что-то из перечисленного вас не устраивает —
           пожалуйста, не пользуйтесь сайтом.
@@ -138,10 +138,10 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <p>
         По любым вопросам, связанным с этим соглашением — пишите на{' '}
         <a
-          href="mailto:admin@lampcourse.click"
+          href="mailto:admin@vnurq.live"
           className="text-blue-600 hover:text-blue-700 underline"
         >
-          admin@lampcourse.click
+          admin@vnurq.live
         </a>{' '}
         или через{' '}
         <Link href="/contact" className="text-blue-600 hover:text-blue-700 underline">

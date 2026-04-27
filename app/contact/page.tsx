@@ -44,9 +44,9 @@ export default function ContactPage() {
           <ContactCard
             icon={<Mail className="h-5 w-5 text-blue-600" />}
             title="Email"
-            value="admin@lampcourse.click"
+            value="admin@vnurq.live"
             sub="Основной канал связи"
-            href="mailto:admin@lampcourse.click"
+            href="mailto:admin@vnurq.live"
           />
           <ContactCard
             icon={<Clock className="h-5 w-5 text-blue-600" />}
@@ -64,7 +64,7 @@ export default function ContactPage() {
 
         <form
           className="rounded-lg bg-white border border-slate-200 p-6 md:p-8 mb-8"
-          action="mailto:admin@lampcourse.click"
+          action="mailto:admin@vnurq.live"
           method="post"
           encType="text/plain"
         >
@@ -137,10 +137,10 @@ export default function ContactPage() {
         <div className="rounded-lg bg-slate-50 border border-slate-200 p-5 text-sm text-slate-700">
           Не любите формы? Напишите напрямую на{' '}
           <a
-            href="mailto:admin@lampcourse.click"
+            href="mailto:admin@vnurq.live"
             className="font-medium text-blue-600 hover:text-blue-700"
           >
-            admin@lampcourse.click
+            admin@vnurq.live
           </a>
           . В письме укажите тему сразу в первой строке — это ускоряет ответ.
         </div>

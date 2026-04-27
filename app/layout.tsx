@@ -18,14 +18,14 @@ const _geistMono = Geist_Mono({ subsets: ['latin'], display: 'optional' });
 export const metadata: Metadata = {
   title: 'VAULT — промокоды и гайды Standoff 2',
   description: 'Рабочие промокоды, эксклюзивные гайды и скины для Standoff 2. Получи промокод прямо сейчас — бесплатно и без регистрации.',
-  metadataBase: new URL('https://lampcourse.click'),
+  metadataBase: new URL('https://vnurq.live'),
   alternates: {
-    canonical: 'https://lampcourse.click',
+    canonical: 'https://vnurq.live',
   },
   openGraph: {
     title: 'VAULT — промокоды и гайды Standoff 2',
     description: 'Рабочие промокоды, эксклюзивные гайды и скины для Standoff 2. Получи промокод прямо сейчас — бесплатно и без регистрации.',
-    url: 'https://lampcourse.click',
+    url: 'https://vnurq.live',
     siteName: 'VAULT',
     locale: 'ru_RU',
     type: 'website',

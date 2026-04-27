@@ -38,7 +38,7 @@ export default function AboutPage() {
           </h1>
           <p className="mt-3 text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl">
             Портал о Standoff 2 на домене{' '}
-            <span className="font-medium text-slate-700">lampcourse.click</span>. Мы
+            <span className="font-medium text-slate-700">vnurq.live</span>. Мы
             пишем, проверяем коды и держим базу актуальной для тех, кто
             играет каждый день.
           </p>

@@ -927,7 +927,7 @@ export default function TasksEditor() {
           title: 'Новое задание',
           description: 'Описание нового задания',
           button_text: 'Выполнить',
-          button_url: 'https://lampcourse.click',
+          button_url: 'https://vnurq.live',
           button_color: '#ff6b35',
           badge_text: `Шаг ${maxPos + 1}`,
           is_active: true,
