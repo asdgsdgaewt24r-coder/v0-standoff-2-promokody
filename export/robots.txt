@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow:
 
-Sitemap: https://lrnl.ru/sitemap.xml
+Sitemap: https://lioe.ru/sitemap.xml
