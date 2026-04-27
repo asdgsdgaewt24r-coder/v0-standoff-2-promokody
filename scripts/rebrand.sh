@@ -48,13 +48,19 @@ echo " Email:   $EMAIL"
 echo " YM ID:   ${YM_ID:-'не задан (убираем из кода)'}"
 echo "──────────────────────────────────────"
 
+escape_sed() {
+  # Экранируем спецсимволы sed в строке замены
+  echo "$1" | sed 's/[&/\]/\\&/g'
+}
+
 replace() {
   local from="$1"
-  local to="$2"
+  local to
+  to=$(escape_sed "$2")
   echo "$TARGETS" | while read -r file; do
     if grep -q "$from" "$file" 2>/dev/null; then
       sed -i "s|$from|$to|g" "$file"
-      echo "  [ok] $file  ($from → $to)"
+      echo "  [ok] $file  ($from → $2)"
     fi
   done
 }
