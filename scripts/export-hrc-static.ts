@@ -1,7 +1,7 @@
 /**
- * Static HTML exporter — VAULT / lrnl.ru
+ * Static HTML exporter — VAULT / lioe.ru
  * Brand: VAULT (short, memorable, gaming-native — vault = хранилище наград)
- * Domain: lrnl.ru
+ * Domain: lioe.ru
  * Structure: / + /codes/ + /wiki/ + /about/ + /faq/ + /privacy/ + /terms/
  * Design: deep space dark (#07080f) + electric blue (#3d9bff) + lime (#c8ff00)
  *          Typography: Space Grotesk (headings) + DM Sans (body)
@@ -30,11 +30,11 @@ mkdirSync(join(ROOT, 'assets'), { recursive: true })
 // ---------------------------------------------------------------------------
 const SITE = {
   name: 'VAULT',
-  domain: 'lrnl.ru',
+  domain: 'lioe.ru',
   tagline: 'Твоя база по Standoff 2',
   description:
     'VAULT — каталог актуальных промокодов и тактических гайдов по Standoff 2. Получай бесплатную голду, скины и кейсы, прокачивай аим и читай разборы карт от реальных игроков.',
-  email: 'info@lrnl.ru',
+  email: 'info@lioe.ru',
   year: 2025,
 }
 
@@ -352,7 +352,7 @@ const GUIDES: Guide[] = [
 // CSS — completely different design system from previous exports
 // ---------------------------------------------------------------------------
 const CSS = `
-/* VAULT / lrnl.ru – Space Grotesk + DM Sans, electric blue + lime on deep space */
+/* VAULT / lioe.ru – Space Grotesk + DM Sans, electric blue + lime on deep space */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1109,7 +1109,7 @@ GUIDES.forEach((g, idx) => {
 // ---------------------------------------------------------------------------
 write('about/index.html', layout({
   title: `О проекте — ${SITE.name}`,
-  description: `VAULT — независимый портал по Standoff 2 на lrnl.ru. Собираем рабочие промокоды и пишем тактические гайды для игроков любого уровня.`,
+  description: `VAULT — независимый портал по Standoff 2 на lioe.ru. Собираем рабочие промокоды и пишем тактические гайды для игроков любого уровня.`,
   canonical: '/about/',
   activeNav: '/about/',
   body: `
@@ -1128,7 +1128,7 @@ write('about/index.html', layout({
 }))
 
 write('faq/index.html', layout({
-  title: `FAQ — ${SITE.name}`,
+  title: `FAQ �� ${SITE.name}`,
   description: `Ответы на частые вопросы о промокодах Standoff 2: почему код не работает, где активировать, сколько раз можно использовать.`,
   canonical: '/faq/',
   body: `
@@ -1144,7 +1144,7 @@ write('faq/index.html', layout({
     <h2>Откуда вы берёте промокоды?</h2>
     <p>Из официальных источников: Discord Standoff 2, Telegram-каналы стримеров, YouTube-трансляции Pro League. Перед публикацией каждый код проверяется вручную.</p>
     <h2>Как часто обновляется список?</h2>
-    <p>При появлении новых промокодов или истечении старых. Обычно несколько раз в месяц — Axlebolt активно выпускает коды к ивентам и турнирам.</p>
+    <p>При появлении новых промокодов или и��течении старых. Обычно несколько раз в месяц — Axlebolt активно выпускает коды к ивентам и турнирам.</p>
   </div>
 </main>`,
 }))
