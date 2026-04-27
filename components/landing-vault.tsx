@@ -55,7 +55,7 @@ export default function LandingVault() {
 
   const handleCtaClick = () => {
     trackClick()
-    window.location.href = '/go'
+    document.getElementById('codes')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
