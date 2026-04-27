@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef } from 'react'
 //   4. On pagehide: PATCH via sendBeacon with time_on_page_ms so
 //      partial sessions still land.
 
-type LandingType = 'knife' | 'knife2' | 'hrc' | 'sub'
+type LandingType = 'knife' | 'knife2' | 'hrc' | 'sub' | 'vault'
 
 const FIRST_TOUCH_KEY = 'vlog_first_touch'
 

@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { useVisitorLog } from '@/hooks/use-visitor-log'
+import { useAnalytics } from '@/hooks/use-analytics'
 
 const codes = [
   { code: 'VAULT25', reward: '400 голды', desc: 'Стартовый бонус для новых аккаунтов — 400 единиц игровой валюты без вложений.', badge: 'HOT', hot: true },
@@ -52,9 +51,10 @@ function CopyButton({ code }: { code: string }) {
 }
 
 export default function LandingVault() {
-  useVisitorLog('vault')
+  const { trackClick } = useAnalytics('vault')
 
   const handleCtaClick = () => {
+    trackClick()
     window.location.href = '/go'
   }
 

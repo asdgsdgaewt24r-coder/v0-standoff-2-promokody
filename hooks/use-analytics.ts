@@ -9,7 +9,7 @@ import { useVisitorLog } from '@/hooks/use-visitor-log'
 // map in analytics-dashboard.tsx. 'sub' is the task-flow page —
 // technically not a landing but we still want its visit/click funnel
 // in the dashboard.
-type LandingType = 'knife' | 'knife2' | 'hrc' | 'sub'
+type LandingType = 'knife' | 'knife2' | 'hrc' | 'sub' | 'vault'
 
 interface AnalyticsData {
   event_type: 'visit' | 'click'
