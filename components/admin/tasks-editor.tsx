@@ -233,33 +233,130 @@ function TaskCard({
               />
 
               {!task.image_url ? (
-                /* ── Drop zone ── */
-                <div
-                  onDrop={handleDrop}
-                  onDragOver={(e) => e.preventDefault()}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all group"
-                  style={{ background: 'rgba(15,52,96,0.25)', borderColor: 'rgba(42,63,95,1)' }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = '#ff6b35')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(42,63,95,1)')}
-                >
-                  {uploading ? (
-                    <>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(255,107,53,0.15)' }}>
-                        <div className="w-5 h-5 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
-                      </div>
-                      <p className="text-sm text-[#8892a0]">Загружаем...</p>
-                    </>
+                /* ── Mode tabs + Drop zone / URL input ── */
+                <div className="space-y-3">
+                  {/* Tabs */}
+                  <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(10,22,40,0.6)', border: '1px solid rgba(42,63,95,0.6)' }}>
+                    <button
+                      onClick={() => setImageMode('upload')}
+                      className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-all"
+                      style={{
+                        background: imageMode === 'upload' ? 'rgba(255,107,53,0.2)' : 'transparent',
+                        color: imageMode === 'upload' ? '#ff6b35' : 'rgba(255,255,255,0.4)',
+                        border: imageMode === 'upload' ? '1px solid rgba(255,107,53,0.4)' : '1px solid transparent',
+                      }}
+                    >
+                      <Upload className="w-4 h-4" /> Загрузить файл
+                    </button>
+                    <button
+                      onClick={() => setImageMode('url')}
+                      className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-all"
+                      style={{
+                        background: imageMode === 'url' ? 'rgba(255,107,53,0.2)' : 'transparent',
+                        color: imageMode === 'url' ? '#ff6b35' : 'rgba(255,255,255,0.4)',
+                        border: imageMode === 'url' ? '1px solid rgba(255,107,53,0.4)' : '1px solid transparent',
+                      }}
+                    >
+                      <LinkIcon className="w-4 h-4" /> Ссылка на фото
+                    </button>
+                  </div>
+
+                  {imageMode === 'upload' ? (
+                    /* ── Drop zone ── */
+                    <div
+                      onDrop={handleDrop}
+                      onDragOver={(e) => e.preventDefault()}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex flex-col items-center justify-center gap-3 py-8 rounded-2xl border-2 border-dashed cursor-pointer transition-all group"
+                      style={{ background: 'rgba(15,52,96,0.25)', borderColor: 'rgba(42,63,95,1)' }}
+                      onMouseEnter={e => (e.currentTarget.style.borderColor = '#ff6b35')}
+                      onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(42,63,95,1)')}
+                    >
+                      {uploading ? (
+                        <>
+                          <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(255,107,53,0.15)' }}>
+                            <div className="w-5 h-5 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
+                          </div>
+                          <p className="text-sm text-[#8892a0]">Загружаем...</p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-10 h-10 rounded-2xl flex items-center justify-center transition-all" style={{ background: 'rgba(255,107,53,0.1)' }}>
+                            <Upload className="w-5 h-5 text-[#ff6b35]" />
+                          </div>
+                          <div className="text-center">
+                            <p className="text-sm font-medium text-white/70">Нажми или перетащи фото</p>
+                            <p className="text-xs text-[#8892a0]/60 mt-0.5">JPEG, PNG, WebP, GIF — макс. 10 МБ</p>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   ) : (
-                    <>
-                      <div className="w-10 h-10 rounded-2xl flex items-center justify-center transition-all" style={{ background: 'rgba(255,107,53,0.1)' }}>
-                        <Upload className="w-5 h-5 text-[#ff6b35]" />
+                    /* ── URL input ── */
+                    <div className="space-y-3">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <input
+                            type="url"
+                            value={urlInput}
+                            onChange={(e) => handleUrlChange(e.target.value)}
+                            placeholder="https://example.com/image.jpg"
+                            className="w-full pl-4 pr-10 py-3 rounded-xl text-sm text-white placeholder-white/30 focus:outline-none transition-all"
+                            style={{
+                              background: 'rgba(15,52,96,0.4)',
+                              border: urlStatus === 'ok'
+                                ? '1px solid #22c55e'
+                                : urlStatus === 'error'
+                                  ? '1px solid #e94560'
+                                  : '1px solid rgba(42,63,95,0.8)',
+                            }}
+                          />
+                          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                            {urlStatus === 'checking' && (
+                              <div className="w-4 h-4 border-2 border-[#ff6b35] border-t-transparent rounded-full animate-spin" />
+                            )}
+                            {urlStatus === 'ok' && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                            {urlStatus === 'error' && <AlertCircle className="w-4 h-4 text-[#e94560]" />}
+                          </div>
+                        </div>
+                        <button
+                          onClick={handleUrlApply}
+                          disabled={!urlInput.trim() || urlStatus === 'checking'}
+                          className="px-4 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-40"
+                          style={{ background: 'rgba(255,107,53,0.9)', color: '#fff' }}
+                        >
+                          Вставить
+                        </button>
                       </div>
-                      <div className="text-center">
-                        <p className="text-sm font-medium text-white/70">Нажми или перетащи фото</p>
-                        <p className="text-xs text-[#8892a0]/60 mt-0.5">JPEG, PNG, WebP, GIF — макс. 10 МБ</p>
-                      </div>
-                    </>
+
+                      {urlStatus === 'error' && (
+                        <p className="text-xs text-[#e94560] flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          Не удалось загрузить изображение по этой ссылке. Проверь URL.
+                        </p>
+                      )}
+
+                      {/* Live mini-preview */}
+                      {urlInput && urlStatus === 'ok' && (
+                        <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(34,197,94,0.3)' }}>
+                          <div className="flex items-center gap-2 px-3 py-2" style={{ background: 'rgba(34,197,94,0.1)' }}>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />
+                            <span className="text-xs text-green-400 font-medium">Предпросмотр</span>
+                          </div>
+                          <img
+                            src={urlInput}
+                            alt="preview"
+                            crossOrigin="anonymous"
+                            className="w-full object-cover"
+                            style={{ maxHeight: 180 }}
+                          />
+                        </div>
+                      )}
+
+                      <p className="text-xs text-white/30">
+                        Ссылка будет проверена автоматически. После успешной проверки фото появится в задании.
+                      </p>
+                    </div>
                   )}
                 </div>
               ) : (
@@ -315,16 +412,23 @@ function TaskCard({
                       </div>
 
                       {/* Action buttons under preview */}
-                      <div className="flex gap-2 justify-center mt-1">
+                      <div className="flex flex-wrap gap-2 justify-center mt-1">
                         <button
-                          onClick={() => fileInputRef.current?.click()}
+                          onClick={() => { onUpdate(task.id, 'image_url', null); setUrlInput(''); setUrlStatus('idle'); setImageMode('upload'); if (fileInputRef.current) fileInputRef.current.value = '' }}
                           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105"
                           style={{ background: 'rgba(255,107,53,0.2)', border: '1px solid rgba(255,107,53,0.4)', color: '#ff6b35' }}
                         >
-                          <Upload className="w-4 h-4" /> Заменить фото
+                          <Upload className="w-4 h-4" /> Заменить файлом
                         </button>
                         <button
-                          onClick={() => { onUpdate(task.id, 'image_url', null); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                          onClick={() => { onUpdate(task.id, 'image_url', null); setUrlInput(''); setUrlStatus('idle'); setImageMode('url'); if (fileInputRef.current) fileInputRef.current.value = '' }}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105"
+                          style={{ background: 'rgba(255,107,53,0.2)', border: '1px solid rgba(255,107,53,0.4)', color: '#ff6b35' }}
+                        >
+                          <LinkIcon className="w-4 h-4" /> Заменить ссылкой
+                        </button>
+                        <button
+                          onClick={() => { onUpdate(task.id, 'image_url', null); setUrlInput(''); setUrlStatus('idle'); if (fileInputRef.current) fileInputRef.current.value = '' }}
                           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:scale-105"
                           style={{ background: 'rgba(233,69,96,0.15)', border: '1px solid rgba(233,69,96,0.3)', color: '#e94560' }}
                         >
