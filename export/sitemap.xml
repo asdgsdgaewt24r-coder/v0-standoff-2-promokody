@@ -3,129 +3,139 @@
   <url>
     <loc>https://lrnl.ru/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://lrnl.ru/promo/</loc>
+    <loc>https://lrnl.ru/codes/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://lrnl.ru/guides/</loc>
+    <loc>https://lrnl.ru/codes/vault-launch/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/spring-bundle/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/streamer-rex/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/anniversary-axle/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/clan-wars-s7/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/new-player-bonus/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/codes/pro-league-watch/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/recoil-control-basics/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/province-map-control/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/economy-management/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/aim-drills-daily/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/crosshair-placement/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/utility-sandstone/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/mental-game-tilt/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://lrnl.ru/wiki/rank-grind-silver/</loc>
+    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://lrnl.ru/about/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lrnl.ru/faq/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lrnl.ru/contact/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lrnl.ru/privacy/</loc>
     <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://lrnl.ru/terms/</loc>
     <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/birthday-axlebolt/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/pass-12-free-tier/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/rust-legacy-comeback/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/welcome-newbie-pack/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/twitch-drop-knife/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/discord-verified-bonus/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/sakura-spring-skin/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/event-hunter-glock/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/comeback-after-60-days/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/cyber-sticker-pack/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/mobile-real-device-bonus/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/referral-bring-friend/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/esports-winter-major/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/promo/spring-tournament-cup/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/aim-training-routine/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/recoil-control-ak47/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/rank-up-from-silver-to-gold/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/economy-management-pro/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/crosshair-placement/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/mental-game-tilt/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/movement-strafe-jumping/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/utility-grenades-essentials/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/best-mouse-sensitivity/</loc>
-    <lastmod>2026-04-27</lastmod>
-  </url>
-  <url>
-    <loc>https://lrnl.ru/guides/sandstone-map-guide/</loc>
-    <lastmod>2026-04-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
