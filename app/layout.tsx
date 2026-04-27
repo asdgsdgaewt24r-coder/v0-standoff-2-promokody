@@ -17,13 +17,11 @@ const YM_COUNTER_ID = 108770962
 // for subsequent visits. No FOUT, no layout shift. Purely a perf win,
 // visually indistinguishable from `swap` once the font is cached.
 const _geist = Geist({ subsets: ['latin'], display: 'optional' });
-// Geist Mono is used for codes, dates, issue numbers and editorial
-// labels across /hrc — it's the visual signature of SO2Guide.
 const _geistMono = Geist_Mono({ subsets: ['latin'], display: 'optional' });
 
 export const metadata: Metadata = {
-  title: 'SO2Guide — гайды и промокоды Standoff 2',
-  description: 'Независимый редакционный гайд по Standoff 2: рабочие промокоды, разборы патчей, тактики, экономика и психология игры. Без регистраций и рекламы.',
+  title: 'VAULT — промокоды и гайды Standoff 2',
+  description: 'Рабочие промокоды, эксклюзивные гайды и скины для Standoff 2. Получи промокод прямо сейчас — бесплатно и без регистрации.',
   icons: {
     icon: [
       {
