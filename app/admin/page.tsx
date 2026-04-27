@@ -24,7 +24,7 @@ type Tab =
   | 'completion'
   | 'links'
 
-type Landing = 'knife' | 'knife2' | 'hrc'
+type Landing = 'knife' | 'knife2' | 'hrc' | 'vault'
 
 interface Notification {
   id: string
@@ -103,7 +103,7 @@ export default function AdminPage() {
 
       if (settingsRes?.active_landing !== undefined) {
         const lnd = settingsRes.active_landing as string
-        if (lnd === 'knife' || lnd === 'knife2' || lnd === 'hrc') {
+        if (lnd === 'knife' || lnd === 'knife2' || lnd === 'hrc' || lnd === 'vault') {
           setActiveLanding(lnd)
         }
         setPushPromptOnCta(!!settingsRes.push_prompt_on_cta)
@@ -415,6 +415,13 @@ export default function AdminPage() {
                 onClick={setActiveLanding}
                 title="HRC (Standoff 2 — editorial)"
                 desc="Светлый brutalist-постер · редактируется во вкладке «HRC» · /hrc"
+              />
+              <LandingCard
+                value="vault"
+                active={activeLanding}
+                onClick={setActiveLanding}
+                title="VAULT (промокоды и гайды)"
+                desc="Тёмный space-тематический лендинг · электрический синий + лаймовый"
               />
             </div>
 

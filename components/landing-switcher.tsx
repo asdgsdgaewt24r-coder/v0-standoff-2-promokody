@@ -5,6 +5,7 @@ import type { ActiveLanding } from '@/lib/security-toggles'
 import LandingKnife from '@/components/landing-knife'
 import LandingKnife2 from '@/components/landing-knife2'
 import LandingHrc from '@/components/landing-hrc'
+import LandingVault from '@/components/landing-vault'
 
 // Instant landing switch.
 //
@@ -30,6 +31,8 @@ function renderLanding(landing: ActiveLanding) {
       return <LandingKnife />
     case 'knife2':
       return <LandingKnife2 />
+    case 'vault':
+      return <LandingVault />
     case 'hrc':
     default:
       return <LandingHrc />

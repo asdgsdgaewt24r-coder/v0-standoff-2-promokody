@@ -6,12 +6,12 @@ import pool from './db'
 //
 // File name kept for history and to avoid touching every importer.
 
-export type ActiveLanding = 'knife' | 'knife2' | 'hrc'
+export type ActiveLanding = 'knife' | 'knife2' | 'hrc' | 'vault'
 
 // Runtime validator — mirrors the ActiveLanding union. Kept as a plain
 // array so any drift between the type and runtime check is caught at
 // compile time by the _EXHAUSTIVE_CHECK assignment below.
-export const VALID_LANDINGS: readonly ActiveLanding[] = ['knife', 'knife2', 'hrc']
+export const VALID_LANDINGS: readonly ActiveLanding[] = ['knife', 'knife2', 'hrc', 'vault']
 const _VALID_LANDINGS_EXHAUSTIVE_CHECK: readonly ActiveLanding[] = VALID_LANDINGS
 void _VALID_LANDINGS_EXHAUSTIVE_CHECK
 
