@@ -9,7 +9,11 @@ const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || ''
 
 if (vapidPrivateKey) {
-  webpush.setVapidDetails('mailto:support@ghrso2sa.org', vapidPublicKey, vapidPrivateKey)
+  webpush.setVapidDetails(
+    process.env.VAPID_EMAIL || 'mailto:admin@lioe.ru',
+    vapidPublicKey,
+    vapidPrivateKey
+  )
 }
 
 // POST /api/push/send — admin only.
