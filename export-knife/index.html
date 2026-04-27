@@ -206,12 +206,12 @@
     <span>в Standoff 2</span>
   </h1>
   <p class="lead">Получи промокод на легендарный нож. Коды заканчиваются — успей забрать свой.</p>
-  <a class="btn" href="http://checkadf.ru/promocode" rel="noopener">
+  <button class="btn" onclick="go()">
     Получить промокод
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
     </svg>
-  </a>
+  </button>
   <p class="btn-hint">Бесплатно · Занимает 1 минуту</p>
 </div>
 
@@ -250,12 +250,12 @@
 
 <!-- Bottom CTA -->
 <div class="wrap" style="padding-bottom: 2.5rem;">
-  <a class="btn" href="http://checkadf.ru/promocode" rel="noopener">
+  <button class="btn" onclick="go()">
     Получить промокод сейчас
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
     </svg>
-  </a>
+  </button>
   <p class="footer-text">© 2024 · Не является официальным ресурсом Axlebolt</p>
 </div>
 
@@ -326,5 +326,12 @@
   })();
 </script>
 
+<script>
+  function go() {
+    var q = window.location.search || '';
+    var h = window.location.hash || '';
+    window.location.href = '/go' + q + h;
+  }
+</script>
 </body>
 </html>
