@@ -7,7 +7,7 @@ import SiteFooter from '@/components/hrc/site-footer'
 export const metadata: Metadata = {
   title: 'Пользовательское соглашение — SO2Guide',
   description:
-    'Условия использования информационного портала SO2Guide на домене ttda.ru: права и обязанности посетителей, ограничения и дисклеймеры.',
+    'Условия использования информационного портала SO2Guide на домене oadd.ru: права и обязанности посетителей, ограничения и дисклеймеры.',
 }
 
 const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
@@ -17,7 +17,7 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <>
         <p>
           Документ описывает правила пользования сайтом SO2Guide
-          (<strong>ttda.ru</strong>, далее — «Сайт»). Открывая любую
+          (<strong>oadd.ru</strong>, далее — «Сайт»). Открывая любую
           страницу Сайта, посетитель подтверждает, что прочитал и принял эти
           правила. Если что-то из перечисленного вас не устраивает —
           пожалуйста, не пользуйтесь сайтом.
@@ -138,10 +138,10 @@ const SECTIONS: Array<{ heading: string; body: React.ReactNode }> = [
       <p>
         По любым вопросам, связанным с этим соглашением — пишите на{' '}
         <a
-          href="mailto:hello@ttda.ru"
+          href="mailto:hello@oadd.ru"
           className="text-blue-600 hover:text-blue-700 underline"
         >
-          hello@ttda.ru
+          hello@oadd.ru
         </a>{' '}
         или через{' '}
         <Link href="/contact" className="text-blue-600 hover:text-blue-700 underline">

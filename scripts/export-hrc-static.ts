@@ -1,5 +1,5 @@
 /**
- * Static HTML/CSS/JS exporter for the SO2Guide / ttda.ru landing.
+ * Static HTML/CSS/JS exporter for the SO2Guide / oadd.ru landing.
  *
  * Reads the existing TypeScript content modules (promo-codes, news,
  * guides) via `tsx` and emits a fully static site into `./export/`.
@@ -45,11 +45,11 @@ mkdirSync(join(ROOT, 'assets'), { recursive: true })
 // ---------------------------------------------------------------------------
 const SITE = {
   name: 'SO2Guide',
-  domain: 'ttda.ru',
+  domain: 'oadd.ru',
   tagline: 'Гайды и промокоды Standoff 2',
   description:
     'Независимый портал по Standoff 2: рабочие промокоды, разборы патчей, тактики, экономика и психология игры. Без регистраций.',
-  email: 'editor@ttda.ru',
+  email: 'editor@oadd.ru',
 }
 
 const NAV = [
@@ -585,7 +585,7 @@ function pageFaq() {
     },
     {
       q: 'Как часто обновляются промокоды?',
-      a: 'Раздел обновляется несколько раз в неделю. Самые актуальные коды публикуются в день анонса от Axlebolt и помечаются меткой «Проверен».',
+      a: 'Раздел обновляется несколько раз в неделю. Самые ��ктуальные коды публикуются в день анонса от Axlebolt и помечаются меткой «Проверен».',
     },
     {
       q: 'Сайт связан с Axlebolt?',
