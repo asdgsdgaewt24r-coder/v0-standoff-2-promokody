@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   Plus, Trash2, GripVertical, Eye, EyeOff, Save, Bell, ShieldCheck,
   ChevronUp, ChevronDown, Image, Link, Type, Palette, Tag, AlignLeft, Timer,
-  Upload, X
+  Upload, X, LinkIcon, AlertCircle, CheckCircle2
 } from 'lucide-react'
 
 interface SubTask {
@@ -67,7 +67,42 @@ function TaskCard({
   const [expanded, setExpanded] = useState(true)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [imageMode, setImageMode] = useState<'upload' | 'url'>('upload')
+  const [urlInput, setUrlInput] = useState(task.image_url || '')
+  const [urlStatus, setUrlStatus] = useState<'idle' | 'checking' | 'ok' | 'error'>('idle')
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const urlDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleUrlChange = (val: string) => {
+    setUrlInput(val)
+    setUrlStatus('idle')
+    if (urlDebounceRef.current) clearTimeout(urlDebounceRef.current)
+    if (!val.trim()) return
+    urlDebounceRef.current = setTimeout(() => {
+      setUrlStatus('checking')
+      const img = new window.Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => {
+        setUrlStatus('ok')
+        onUpdate(task.id, 'image_url', val.trim())
+      }
+      img.onerror = () => setUrlStatus('error')
+      img.src = val.trim()
+    }, 600)
+  }
+
+  const handleUrlApply = () => {
+    if (!urlInput.trim()) return
+    setUrlStatus('checking')
+    const img = new window.Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      setUrlStatus('ok')
+      onUpdate(task.id, 'image_url', urlInput.trim())
+    }
+    img.onerror = () => setUrlStatus('error')
+    img.src = urlInput.trim()
+  }
 
   const handleFileUpload = async (file: File) => {
     setUploading(true)
