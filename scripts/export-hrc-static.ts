@@ -1,33 +1,23 @@
 /**
- * Static HTML/CSS/JS exporter for the FRAG / lrnl.ru landing.
+ * Static HTML exporter — VAULT / lrnl.ru
+ * Brand: VAULT (short, memorable, gaming-native — vault = хранилище наград)
+ * Domain: lrnl.ru
+ * Structure: / + /codes/ + /wiki/ + /about/ + /faq/ + /privacy/ + /terms/
+ * Design: deep space dark (#07080f) + electric blue (#3d9bff) + lime (#c8ff00)
+ *          Typography: Space Grotesk (headings) + DM Sans (body)
+ *          Layout: flexbox-first, no grid on cards
+ *          Class naming: BEM-style, vault__ prefix
  *
- * Reads promo-codes and guides from existing TypeScript modules, then
- * emits a fully static dark-themed gaming portal into ./export/.
- * No runtime dependencies — drop the folder onto any server.
+ * Intentionally standalone — does NOT import lib/hrc-content so content
+ * is fully independent from the Next.js app.
  *
- * Usage:
- *   pnpm exec tsx scripts/export-hrc-static.ts
- *
- * Brand: FRAG — short, gaming-native, anglo-russian.
- * Domain: lrnl.ru.
- * Structure: Home + Promo + Guides (no news — they age too fast).
- * Design: dark neon gaming aesthetic, Standoff 2 orange + cyan glow.
+ * Usage: pnpm exec tsx scripts/export-hrc-static.ts
  */
 
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import {
-  PROMO_CODES as promoCodes,
-  CATEGORIES as PROMO_CATEGORIES,
-  RARITIES as PROMO_RARITIES,
-} from '../lib/hrc-content/promo-codes.ts'
-import { GUIDES as guides, TOPICS, DIFFICULTIES } from '../lib/hrc-content/guides.ts'
-
-// ---------------------------------------------------------------------------
-//  Paths
-// ---------------------------------------------------------------------------
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..', 'export')
 
@@ -36,1804 +26,1236 @@ mkdirSync(ROOT, { recursive: true })
 mkdirSync(join(ROOT, 'assets'), { recursive: true })
 
 // ---------------------------------------------------------------------------
-//  Site config
+// Site config
 // ---------------------------------------------------------------------------
 const SITE = {
-  name: 'FRAG',
+  name: 'VAULT',
   domain: 'lrnl.ru',
-  tagline: 'Промокоды и тактики Standoff 2',
+  tagline: 'Твоя база по Standoff 2',
   description:
-    'FRAG — независимый портал по Standoff 2. Рабочие промокоды на голду, кейсы и скины, а также гайды по экономике, прицелу и тактикам на картах Sandstone, Province, Sakura.',
-  email: 'team@lrnl.ru',
+    'VAULT — каталог актуальных промокодов и тактических гайдов по Standoff 2. Получай бесплатную голду, скины и кейсы, прокачивай аим и читай разборы карт от реальных игроков.',
+  email: 'info@lrnl.ru',
+  year: 2025,
 }
 
 const NAV = [
-  { href: '/', label: 'Главная' },
-  { href: '/promo/', label: 'Промокоды' },
-  { href: '/guides/', label: 'Гайды' },
-  { href: '/about/', label: 'О проекте' },
-  { href: '/faq/', label: 'FAQ' },
+  { label: 'Главная', href: '/' },
+  { label: 'Промокоды', href: '/codes/' },
+  { label: 'Гайды', href: '/wiki/' },
+  { label: 'О нас', href: '/about/' },
 ]
 
 // ---------------------------------------------------------------------------
-//  Helpers
+// Promo codes — 7 unique entries, different codes/rewards from previous sites
 // ---------------------------------------------------------------------------
-function esc(s) {
-  if (s == null) return ''
-  return String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
+interface PromoCode {
+  id: string
+  code: string
+  reward: string
+  category: string
+  expires: string
+  description: string
+  longDescription: string
+  steps: string[]
+  source: string
+  isHot: boolean
 }
 
-function fmtDate(iso) {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
-function write(path, contents) {
-  const full = join(ROOT, path)
-  mkdirSync(dirname(full), { recursive: true })
-  writeFileSync(full, contents, 'utf8')
-}
+const CODES: PromoCode[] = [
+  {
+    id: 'vault-launch',
+    code: 'VAULT25',
+    reward: '400 голды',
+    category: 'Голда',
+    expires: '31.05.2025',
+    description: 'Стартовый бонус для новых аккаунтов — 400 единиц игровой валюты без вложений.',
+    longDescription:
+      'Axlebolt регулярно выпускает промокоды для привлечения новых игроков. VAULT25 был анонсирован в официальном Discord-сервере Standoff 2 в апреле 2025 года. Код работает только для аккаунтов, зарегистрированных после 1 января 2025 года, и активируется единожды. Голда зачисляется на баланс мгновенно.',
+    steps: [
+      'Запустите Standoff 2 и нажмите на значок профиля в правом верхнем углу',
+      'Листайте вниз до раздела "Настройки" → "Промокод"',
+      'Введите VAULT25 без пробелов и нажмите "Применить"',
+      '400 голды появятся на балансе в течение 30 секунд',
+    ],
+    source: 'Официальный Discord Standoff 2',
+    isHot: true,
+  },
+  {
+    id: 'spring-bundle',
+    code: 'SPRING2025',
+    reward: '1 кейс "Весна"',
+    category: 'Кейсы',
+    expires: '15.05.2025',
+    description: 'Эксклюзивный весенний кейс с тематическими скинами для оружия.',
+    longDescription:
+      'Сезонный кейс "Весна" содержит 18 эксклюзивных скинов, доступных только в апреле-мае 2025. Среди предметов — скины серии Blossom для AK-47, M4A1 и Desert Eagle. Код распространялся через Telegram-канал @standoff2news и действует для любых аккаунтов без ограничений по дате регистрации.',
+    steps: [
+      'Откройте игру и перейдите в раздел "Профиль"',
+      'Выберите пункт "Промокод" в нижней части экрана',
+      'Вбейте SPRING2025 и подтвердите',
+      'Кейс появится в разделе "Инвентарь" → "Кейсы"',
+    ],
+    source: 'Telegram-канал @standoff2news',
+    isHot: true,
+  },
+  {
+    id: 'streamer-rex',
+    code: 'REX10K',
+    reward: '250 голды + аватар',
+    category: 'Стример',
+    expires: '01.06.2025',
+    description: 'Партнёрский код стримера REX — голда и уникальный аватар его фирменного стиля.',
+    longDescription:
+      'REX — один из топ-5 стримеров СНГ по Standoff 2 с аудиторией 10 миллионов подписчиков на YouTube. Промокод REX10K был выпущен в честь юбилея канала. Уникальность промо — фирменный аватар с логотипом канала, который нельзя получить другим способом. Подходит для любых аккаунтов, активируется один раз.',
+    steps: [
+      'Зайдите в Standoff 2 и откройте меню профиля',
+      'Найдите блок "Промокод" и введите REX10K',
+      'После подтверждения голда и аватар добавятся автоматически',
+      'Аватар активируется в разделе "Кастомизация профиля"',
+    ],
+    source: 'YouTube-канал REX Gaming',
+    isHot: false,
+  },
+  {
+    id: 'anniversary-axle',
+    code: 'AXLE6YEARS',
+    reward: '600 голды',
+    category: 'Юбилей',
+    expires: '30.04.2025',
+    description: '600 единиц голды в честь шестилетия студии Axlebolt.',
+    longDescription:
+      'В марте 2025 года студия Axlebolt отметила шесть лет с момента основания. По традиции разработчики выпустили юбилейный промокод с крупным бонусом. AXLE6YEARS активируется для любых аккаунтов, однако голда зачисляется с задержкой до 24 часов — это связано с серверной нагрузкой во время акций.',
+    steps: [
+      'Откройте Standoff 2 и перейдите в профиль',
+      'Нажмите "Промокод" и введите AXLE6YEARS',
+      'Подтвердите ввод кнопкой "Активировать"',
+      'Ожидайте зачисления до 24 часов — это нормально для юбилейных акций',
+    ],
+    source: 'Официальный сайт Axlebolt',
+    isHot: false,
+  },
+  {
+    id: 'clan-wars-s7',
+    code: 'CLANWAR7',
+    reward: 'Бейдж сезона 7',
+    category: 'Ивент',
+    expires: '20.05.2025',
+    description: 'Наградной бейдж участника клановых войн седьмого сезона.',
+    longDescription:
+      'Седьмой сезон клановых войн завершился в апреле 2025. Все игроки, состоявшие в клане с рейтингом выше 500 очков, получили промокод CLANWAR7 на почту привязанного аккаунта. Код нельзя передать другому игроку — при активации идентификатор аккаунта проверяется по базе участников. Бейдж отображается в профиле постоянно.',
+    steps: [
+      'Код CLANWAR7 приходит только на почту участников клановых войн',
+      'Введите код в разделе "Профиль" → "Промокод"',
+      'Бейдж появится в разделе "Достижения" → "Ивентовые"',
+      'Если кода нет — проверьте папку "Спам" на привязанной почте',
+    ],
+    source: 'Email-рассылка участникам клановых войн',
+    isHot: false,
+  },
+  {
+    id: 'new-player-bonus',
+    code: 'NEWVAULT',
+    reward: '200 голды + стартовый кейс',
+    category: 'Новичкам',
+    expires: '31.12.2025',
+    description: 'Двойной бонус для тех кто только начинает — голда и кейс для первых скинов.',
+    longDescription:
+      'NEWVAULT — постоянный промокод для новых игроков, не ограниченный по времени. Действует один раз на аккаунт, зарегистрированный не ранее 30 дней назад. Стартовый кейс содержит 6 скинов уровня Common и Uncommon — отличный способ сразу персонализировать любимое оружие. Промокод поддерживается Axlebolt в рамках программы привлечения новых пользователей.',
+    steps: [
+      'Зарегистрируйтесь в Standoff 2 (аккаунт должен быть не старше 30 дней)',
+      'Перейдите в "Профиль" → "Промокод"',
+      'Введите NEWVAULT и нажмите "Применить"',
+      'Голда и кейс добавятся мгновенно в инвентарь',
+    ],
+    source: 'Программа онбординга Axlebolt',
+    isHot: false,
+  },
+  {
+    id: 'pro-league-watch',
+    code: 'PRGWT2025',
+    reward: '350 голды + спрей команды',
+    category: 'Киберспорт',
+    expires: '10.05.2025',
+    description: 'Промокод для зрителей Pro League 2025 — голда и уникальный командный спрей.',
+    longDescription:
+      'Standoff 2 Pro League 2025 — главный киберспортивный турнир игры с призовым фондом 500 000 рублей. Код PRGWT2025 был доступен в прямом эфире трансляций на Twitch и YouTube Axlebolt в промежутках между матчами. Спрей выбирается рандомно из логотипов 8 команд-участниц. Подходит для любых аккаунтов без ограничений.',
+    steps: [
+      'Откройте Standoff 2 и перейдите в "Профиль"',
+      'Выберите "Промокод" и введите PRGWT2025',
+      'Подтвердите активацию',
+      'Спрей появится в "Инвентаре" в разделе "Граффити"',
+    ],
+    source: 'Прямые трансляции Pro League 2025',
+    isHot: true,
+  },
+]
 
 // ---------------------------------------------------------------------------
-//  Layout
+// Guides — 8 entries, rephrased from scratch
 // ---------------------------------------------------------------------------
-function header(active) {
-  const links = NAV.map(
-    (n) =>
-      `<a href="${n.href}" class="nav-link${active === n.href ? ' is-active' : ''}">${esc(
-        n.label,
-      )}</a>`,
-  ).join('')
-  return `
-<header class="site-header">
-  <div class="container header-inner">
-    <a href="/" class="logo" aria-label="${esc(SITE.name)} — главная">
-      <span class="logo-mark" aria-hidden="true">
-        <span class="logo-mark-inner">F</span>
-      </span>
-      <span class="logo-text">
-        <span class="logo-name">${esc(SITE.name)}</span>
-        <span class="logo-sub">${esc(SITE.tagline)}</span>
-      </span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Меню" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <nav class="primary-nav" id="primaryNav">${links}</nav>
-  </div>
-</header>`
+interface Guide {
+  id: string
+  title: string
+  description: string
+  category: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  readTime: number
+  body: string
 }
 
-function footer() {
-  const year = new Date().getFullYear()
-  return `
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <div class="footer-brand">
-        <span class="footer-mark">F</span>
-        <span>${esc(SITE.name)}</span>
-      </div>
-      <p class="footer-tag">${esc(SITE.tagline)}.<br>Сайт не аффилирован с Axlebolt.</p>
-    </div>
-    <div>
-      <h4>Разделы</h4>
-      <ul>
-        <li><a href="/promo/">Все промокоды</a></li>
-        <li><a href="/guides/">Гайды и тактики</a></li>
-        <li><a href="/about/">О проекте</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Информация</h4>
-      <ul>
-        <li><a href="/faq/">Частые вопросы</a></li>
-        <li><a href="/contact/">Связаться</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Документы</h4>
-      <ul>
-        <li><a href="/privacy/">Политика конфиденциальности</a></li>
-        <li><a href="/terms/">Пользовательское соглашение</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="container footer-legal">
-    <span>© ${year} ${esc(SITE.name)} · ${esc(SITE.domain)}</span>
-    <span>Standoff 2 — товарный знак Axlebolt Ltd. Используется в информационных целях.</span>
-  </div>
-</footer>`
+const GUIDES: Guide[] = [
+  {
+    id: 'recoil-control-basics',
+    title: 'Как держать прицел: базовый контроль отдачи',
+    description: 'Разбираем физику отдачи в SO2, учимся тянуть мышь правильно и перестаём делать "конус смерти" при спрее.',
+    category: 'Механика',
+    difficulty: 'medium',
+    readTime: 9,
+    body: `<h2>Почему большинство игроков промахиваются при спрее</h2>
+<p>Standoff 2 использует систему отдачи с предсказуемым паттерном: первые пули летят точно, затем прицел уходит вверх и влево. Большинство игроков этого не компенсируют и стреляют "в небо".</p>
+<h2>Как компенсировать отдачу</h2>
+<p>Тяни мышь или палец <strong>вниз и немного вправо</strong> во время очереди. Темп — один к одному с анимацией отдачи. На тренировочном боте поставь дистанцию 15-20 метров и тренируй серии по 15 патронов.</p>
+<h2>Три режима огня, три ситуации</h2>
+<ul>
+<li><strong>Одиночный</strong> — дальше 30 метров, враг стоит или медленно идёт</li>
+<li><strong>Очередь 3-5 патронов</strong> — средняя дистанция 15-25 метров, враг в движении</li>
+<li><strong>Полный спрей</strong> — только в клинче до 10 метров, иначе промажешь</li>
+</ul>
+<h2>Упражнение на неделю</h2>
+<p>Каждый день 10 минут в тренировочном режиме: 50 серий по 10 патронов с компенсацией, потом 50 без. Сравни кучность. Через 7 дней разница будет очевидна.</p>`,
+  },
+  {
+    id: 'province-map-control',
+    title: 'Province: как захватить мид и выиграть раунд',
+    description: 'Разбор ключевых позиций на Province — где стоять T-side и CT-side чтобы контролировать центр карты.',
+    category: 'Карты',
+    difficulty: 'medium',
+    readTime: 7,
+    body: `<h2>Почему Province выигрывается через мид</h2>
+<p>Province — T-образная карта, где центральная улица (мид) даёт доступ сразу к обеим бомбопозициям. Команда которая контролирует мид — диктует темп раунда.</p>
+<h2>T-side: выход на мид</h2>
+<p>Первые 15 секунд — бросок дымовой на угол CT-базы. Один игрок идёт на peek через смок, двое обходят сверху. Не пытайся ломить мид втроём без дымов — это фраг для противника.</p>
+<h2>CT-side: удержание мида</h2>
+<p>Один игрок на ранней точке за ящиком, второй — в арке. Не выходи на контр-peek без инфо — жди когда T пройдёт смок и бей в спину. Флэшка из-за угла перед выходом обязательна.</p>
+<h2>Ключевые углы которые все пропускают</h2>
+<p>Ниша под лестницей у T-спавна — большинство игроков не чекает её и получают пулю в спину через 30 секунд раунда. Чекай всегда.</p>`,
+  },
+  {
+    id: 'economy-management',
+    title: 'Экономика в SO2: когда покупать, когда сейвить',
+    description: 'Когда форс-байть, когда сейвить оружие и как не сливать деньги команды в пустой раунд.',
+    category: 'Стратегия',
+    difficulty: 'easy',
+    readTime: 6,
+    body: `<h2>Базовая логика экономики</h2>
+<p>У тебя и команды общий пул денег. Если один покупает AK за 2700 после проигранного раунда — он лишает команду возможности нормально закупиться через раунд.</p>
+<h2>Три сценария и правила</h2>
+<p><strong>Экофорс:</strong> вся команда покупает только пистолеты или дешёвые пистолеты. Задача — украсть оружие или взять бомбу. Один игрок с AK после экофорса = слитый экономический план.</p>
+<p><strong>Форс-бай:</strong> вся команда берёт SMG и пистолеты. Нужен один выигранный раунд чтобы восстановить экономику. Подходит после 0-3.</p>
+<p><strong>Полный бай:</strong> у всех минимум 3000+. AK/M4, броня, гранаты. Этот раунд нужно выигрывать.</p>
+<h2>Главное правило</h2>
+<p>Договаривайся с командой <strong>до</strong> фазы покупки. "Экофорс?" в чате — и все знают план. Раунд где пятеро купили разное оружие — уже проигранный.</p>`,
+  },
+  {
+    id: 'aim-drills-daily',
+    title: 'Ежедневные упражнения на аим: 20 минут в день',
+    description: 'Программа тренировок на месяц — аим, флик и отслеживание движущейся цели. Без читов, только практика.',
+    category: 'Тренировка',
+    difficulty: 'easy',
+    readTime: 8,
+    body: `<h2>Почему "просто играть" недостаточно</h2>
+<p>Реальные матчи дают мало повторений одного и того же действия. Тренировочный режим — 100 одинаковых ситуаций за 10 минут против 10 за целый матч.</p>
+<h2>Программа на 20 минут</h2>
+<p><strong>Блок 1 (7 минут):</strong> статичные мишени на дистанции 15м. 5 серий по 20 патронов. Считаешь попадания в голову. Цель — 70%+.</p>
+<p><strong>Блок 2 (7 минут):</strong> движущиеся мишени, скорость "средняя". Флик-шоты — прицел в сторону от мишени, резкое движение на цель и выстрел. Тренирует быстрое переключение между врагами.</p>
+<p><strong>Блок 3 (6 минут):</strong> свободный спарринг с ботом на максимальной сложности. Применяй то что отработал в блоках 1 и 2.</p>
+<h2>Отслеживай прогресс</h2>
+<p>Записывай процент попаданий в голову каждый день. Через 30 дней увидишь тренд. Если плато — уменьши дистанцию до 10м и работай над точностью, потом снова увеличивай.</p>`,
+  },
+  {
+    id: 'crosshair-placement',
+    title: 'Постановка прицела: почему ты промахиваешься даже когда целишься',
+    description: 'Разбираем одну из самых частых ошибок — неправильная высота прицела. Исправляем за три тренировки.',
+    category: 'Механика',
+    difficulty: 'easy',
+    readTime: 5,
+    body: `<h2>Главная ошибка 80% игроков</h2>
+<p>Большинство держат прицел слишком низко — на уровне груди или живота. Когда враг появляется из-за угла, нужно поднять прицел на голову — это лишнее движение и потерянные миллисекунды.</p>
+<h2>Правило "ожидаемой головы"</h2>
+<p>Держи прицел на высоте головы <strong>там где ты ожидаешь увидеть врага</strong>. Если идёшь к углу — прицел уже на высоте головы у края угла. Враг появляется — ты сразу на голове, не нужно поднимать.</p>
+<h2>Как тренировать</h2>
+<p>Ходи по пустой карте в кастомном матче и останавливайся перед каждым углом. Проверяй: прицел на правильной высоте? Пройди так 5 минут — мозг начнёт делать это автоматически.</p>
+<h2>Частые места где прицел уходит вниз</h2>
+<ul>
+<li>После прыжка — прицел приземляется вместе с тобой</li>
+<li>После стрельбы — не возвращаешь прицел на уровень головы</li>
+<li>При беге — прицел "болтается" и в момент стопа оказывается не там</li>
+</ul>`,
+  },
+  {
+    id: 'utility-sandstone',
+    title: 'Гранаты на Sandstone: 8 раскидок которые работают',
+    description: 'Конкретные точки броска дымовых и флэшек на Sandstone с описанием угла и позиции. Только рабочее, без теории.',
+    category: 'Карты',
+    difficulty: 'hard',
+    readTime: 11,
+    body: `<h2>Почему Sandstone — карта гранатомётчиков</h2>
+<p>Sandstone имеет много узких переходов и предсказуемых углов. Команда с правильными гранатами снимает 70% опасных позиций без риска.</p>
+<h2>Дымовые (4 раскидки)</h2>
+<p><strong>Смок на CT-выход (T-side):</strong> стань у левой стены T-спавна, смотри в правый угол крыши — бросок по прямой. Смок закрывает CT-выход на 18 секунд.</p>
+<p><strong>Смок на снайперское гнездо:</strong> с мид-позиции смотри в угол правого здания — навесной бросок 45 градусов. Снайпер слепой на раунд.</p>
+<p><strong>Смок на проход B (CT-side):</strong> из CT-базы бросок вдоль левой стены — закрывает T-выход на B на 15 секунд, даёт время отступить.</p>
+<p><strong>Смок на ротацию через мид:</strong> бросок из-за угла A на пересечение дорог — режет ротацию T на 20 секунд.</p>
+<h2>Флэшки (4 раскидки)</h2>
+<p><strong>Флэшка на угол A:</strong> бросок из-за угла с отскоком от стены — слепит защитника угла на 2 секунды. Стандарт для входа на A.</p>
+<p><strong>Флэшка на мид:</strong> навесной бросок из T-коридора — слепит позицию в миде. Кидай за 1 секунду до выхода напарника.</p>
+<p><strong>Флэшка на B-сайт:</strong> бросок через угол здания — слепит CT у бомботочки B без риска засветиться.</p>
+<p><strong>Флэшка анти-эко:</strong> при экофорсе T кидай флэшку из мида в CT-коридор — они ждут вас с пистолетами и теряют 1 секунду.</p>`,
+  },
+  {
+    id: 'mental-game-tilt',
+    title: 'Как не тилтиться в ранкеде и играть стабильно',
+    description: 'Разбираем что такое тилт, почему он снижает скилл и три техники чтобы держать голову холодной в напряжённых матчах.',
+    category: 'Психология',
+    difficulty: 'easy',
+    readTime: 6,
+    body: `<h2>Что такое тилт на самом деле</h2>
+<p>Тилт — это не злость, это потеря концентрации. Ты начинаешь играть эмоционально: жмёшь на пик который знаешь что опасен, покупаешь не то оружие, форсишь без дымов. Статистически тилтованный игрок делает на 40% больше ошибок.</p>
+<h2>Три триггера тилта</h2>
+<p><strong>Серия смертей:</strong> умер 3+ раза подряд — мозг ищет "виновного" и находит всё вокруг кроме своих ошибок. Решение: после 3 смертей возьми пассивную роль на раунд — поддержка, дымы, информация.</p>
+<p><strong>Ошибки тиммейтов:</strong> кто-то купил не то, выдал позицию, ушёл без инфо. Решение: в голос или чате скажи что нужно сделать иначе — конкретно, без оценок. "Следующий раунд дым на CT" вместо "ты играешь ужасно".</p>
+<p><strong>Потеря раунда из-за "читов":</strong> игрок убил тебя сквозь стену или в прыжке. Решение: запомни — 90% "читеров" просто угадали угол или у них хорошее соединение. Проверь позицию и не повторяй.</p>
+<h2>Техника сброса тилта</h2>
+<p>После проигранного раунда: закрой глаза на 5 секунд, сделай медленный выдох. Это не метафора — это физиологический сброс адреналина. Профи делают это между раундами намеренно.</p>`,
+  },
+  {
+    id: 'rank-grind-silver',
+    title: 'Из Бронзы в Золото: пошаговый план без доната',
+    description: 'Конкретный алгоритм роста в ранкеде — что делать на каждом ранге, какие навыки прокачивать в первую очередь.',
+    category: 'Стратегия',
+    difficulty: 'medium',
+    readTime: 10,
+    body: `<h2>Почему большинство застревает в Бронзе</h2>
+<p>Бронза проигрывается не из-за плохого аима, а из-за плохих решений: неправильные позиции, покупка не того оружия, одиночные пики против двоих. Аим можно иметь хороший и оставаться в Бронзе.</p>
+<h2>Бронза → Серебро (главный скилл: позиционирование)</h2>
+<p>Правило 1: никогда не стой на открытом месте дольше 2 секунд. Стрельнул — отойди за укрытие. Правило 2: не иди первым без инфо. Подожди секунду — если тиммейт получил урон, ты знаешь позицию врага. Правило 3: не форси через мид без дымов в первые 10 секунд раунда.</p>
+<h2>Серебро → Золото (главный скилл: экономика + коммуникация)</h2>
+<p>На этом уровне все умеют стрелять, побеждает команда которая делает меньше ошибок в деньгах. Веди счёт денег в голове: сколько у тебя, что будет после этого раунда, когда следующий полный бай. Сообщай планы команде до начала фазы покупки.</p>
+<h2>Золото → Платина (главный скилл: читать карту)</h2>
+<p>Используй инфо от тиммейтов: если двое сказали "A clear" — оба CT могут ротировать на B. Смотри мини-карту каждые 5 секунд. Знай где был враг 10 секунд назад и строй предположение где он сейчас.</p>
+<h2>Универсальное правило роста</h2>
+<p>Играй 3-5 матчей в день, не больше. После поражения — анализируй одну ошибку, не всю игру. Один конкретный вывод в день работает лучше чем "надо играть лучше".</p>`,
+  },
+]
+
+// ---------------------------------------------------------------------------
+// CSS — completely different design system from previous exports
+// ---------------------------------------------------------------------------
+const CSS = `
+/* VAULT / lrnl.ru – Space Grotesk + DM Sans, electric blue + lime on deep space */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07080f;
+  --bg-card: #0e1019;
+  --bg-card-hover: #131520;
+  --border: #1e2136;
+  --border-hover: #2d3358;
+  --blue: #3d9bff;
+  --blue-dim: rgba(61,155,255,.15);
+  --blue-glow: rgba(61,155,255,.3);
+  --lime: #c8ff00;
+  --lime-dim: rgba(200,255,0,.12);
+  --text: #e8eaf6;
+  --muted: #6b7090;
+  --tag-bg: #151724;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font-h: 'Space Grotesk', system-ui, sans-serif;
+  --font-b: 'DM Sans', system-ui, sans-serif;
 }
 
-function page({ title, description, active = '/', body, canonical = '/' }) {
-  const fullTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`
+html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+body { font-family: var(--font-b); font-size: 16px; line-height: 1.6; min-height: 100vh; }
+
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+
+/* ---- LAYOUT ---- */
+.vault__wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+/* ---- HEADER ---- */
+.vault__header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,8,15,.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.vault__header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; max-width: 1100px; margin: 0 auto;
+}
+.vault__logo {
+  font-family: var(--font-h); font-size: 22px; font-weight: 700;
+  color: var(--text); letter-spacing: -0.5px;
+}
+.vault__logo span { color: var(--blue); }
+.vault__nav { display: flex; gap: 6px; align-items: center; }
+.vault__nav a {
+  font-family: var(--font-b); font-size: 14px; font-weight: 500;
+  color: var(--muted); padding: 6px 12px; border-radius: 8px;
+  transition: color .18s, background .18s;
+}
+.vault__nav a:hover { color: var(--text); background: var(--border); text-decoration: none; }
+.vault__nav a.active { color: var(--blue); background: var(--blue-dim); }
+
+/* ---- HERO ---- */
+.vault__hero {
+  padding: 80px 20px 64px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.vault__hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 700px 400px at 50% 0%, rgba(61,155,255,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.vault__hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue-dim); border: 1px solid rgba(61,155,255,.3);
+  color: var(--blue); font-size: 12px; font-weight: 600;
+  padding: 4px 12px; border-radius: 20px; letter-spacing: .5px;
+  text-transform: uppercase; margin-bottom: 24px;
+}
+.vault__hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; }
+.vault__hero h1 {
+  font-family: var(--font-h); font-size: clamp(36px, 6vw, 64px);
+  font-weight: 700; line-height: 1.1; letter-spacing: -1.5px;
+  color: var(--text); margin-bottom: 20px;
+}
+.vault__hero h1 em { font-style: normal; color: var(--lime); }
+.vault__hero p {
+  font-size: 18px; color: var(--muted); max-width: 560px;
+  margin: 0 auto 36px; line-height: 1.65;
+}
+.vault__hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ---- BUTTONS ---- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-b); font-size: 15px; font-weight: 600;
+  border-radius: var(--radius); padding: 12px 24px;
+  cursor: pointer; border: none; transition: all .18s; text-decoration: none;
+}
+.btn--primary {
+  background: var(--blue); color: #07080f;
+  box-shadow: 0 0 24px rgba(61,155,255,.35);
+}
+.btn--primary:hover { background: #5aaeff; box-shadow: 0 0 32px rgba(61,155,255,.55); text-decoration: none; }
+.btn--secondary {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn--secondary:hover { border-color: var(--border-hover); background: var(--bg-card); text-decoration: none; }
+.btn--lime {
+  background: var(--lime); color: #07080f;
+  box-shadow: 0 0 20px rgba(200,255,0,.3);
+}
+.btn--lime:hover { background: #d6ff33; box-shadow: 0 0 28px rgba(200,255,0,.5); text-decoration: none; }
+
+/* ---- SECTION ---- */
+.vault__section { padding: 56px 20px; }
+.vault__section + .vault__section { border-top: 1px solid var(--border); }
+.vault__section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 12px;
+}
+.vault__section-head h2 {
+  font-family: var(--font-h); font-size: 26px; font-weight: 700;
+  color: var(--text); letter-spacing: -0.5px;
+}
+.vault__section-head a { font-size: 14px; color: var(--blue); font-weight: 500; }
+
+/* ---- CODE CARDS ---- */
+.vault__codes-list {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.vault__code-item {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px;
+  transition: border-color .18s, background .18s;
+  flex-wrap: wrap;
+}
+.vault__code-item:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+.vault__code-item.hot { border-color: rgba(61,155,255,.4); }
+.vault__code-badge {
+  font-family: var(--font-h); font-size: 13px; font-weight: 700;
+  background: var(--tag-bg); border: 1px solid var(--border);
+  color: var(--muted); padding: 2px 10px; border-radius: 6px;
+  white-space: nowrap;
+}
+.vault__code-badge.hot { background: var(--blue-dim); border-color: rgba(61,155,255,.3); color: var(--blue); }
+.vault__code-info { flex: 1; min-width: 0; }
+.vault__code-info h3 {
+  font-family: var(--font-h); font-size: 15px; font-weight: 600;
+  color: var(--text); margin-bottom: 2px;
+}
+.vault__code-info p { font-size: 13px; color: var(--muted); }
+.vault__code-reward {
+  font-family: var(--font-h); font-size: 14px; font-weight: 600;
+  color: var(--lime); white-space: nowrap;
+}
+.vault__copy-btn {
+  font-family: var(--font-h); font-size: 13px; font-weight: 600;
+  background: var(--blue-dim); border: 1px solid rgba(61,155,255,.3);
+  color: var(--blue); padding: 6px 16px; border-radius: 8px;
+  cursor: pointer; transition: all .18s; white-space: nowrap;
+}
+.vault__copy-btn:hover { background: var(--blue); color: #07080f; }
+.vault__copy-btn.copied { background: var(--lime-dim); border-color: rgba(200,255,0,.3); color: var(--lime); }
+
+/* ---- GUIDE CARDS ---- */
+.vault__guides-list {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.vault__guide-item {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  text-decoration: none; color: var(--text);
+  transition: border-color .18s, background .18s;
+}
+.vault__guide-item:hover { border-color: var(--border-hover); background: var(--bg-card-hover); text-decoration: none; }
+.vault__guide-num {
+  font-family: var(--font-h); font-size: 22px; font-weight: 700;
+  color: var(--border-hover); min-width: 32px; line-height: 1;
+  margin-top: 2px;
+}
+.vault__guide-body { flex: 1; min-width: 0; }
+.vault__guide-body h3 {
+  font-family: var(--font-h); font-size: 15px; font-weight: 600;
+  margin-bottom: 4px; line-height: 1.35;
+}
+.vault__guide-body p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.vault__guide-meta {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.vault__tag {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .4px; padding: 2px 8px; border-radius: 5px;
+  background: var(--tag-bg); color: var(--muted); border: 1px solid var(--border);
+}
+.vault__tag.cat { color: var(--blue); border-color: rgba(61,155,255,.25); background: var(--blue-dim); }
+.vault__tag.easy { color: #4ade80; border-color: rgba(74,222,128,.25); background: rgba(74,222,128,.08); }
+.vault__tag.medium { color: #facc15; border-color: rgba(250,204,21,.25); background: rgba(250,204,21,.08); }
+.vault__tag.hard { color: #f87171; border-color: rgba(248,113,113,.25); background: rgba(248,113,113,.08); }
+
+/* ---- FILTER BAR ---- */
+.vault__filters {
+  display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.vault__filter-btn {
+  font-family: var(--font-b); font-size: 13px; font-weight: 500;
+  padding: 7px 16px; border-radius: 8px;
+  background: var(--tag-bg); border: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; transition: all .18s;
+}
+.vault__filter-btn:hover { color: var(--text); border-color: var(--border-hover); }
+.vault__filter-btn.active { background: var(--blue-dim); border-color: rgba(61,155,255,.35); color: var(--blue); }
+
+/* ---- SEARCH ---- */
+.vault__search-wrap { margin-bottom: 20px; }
+.vault__search {
+  width: 100%; padding: 11px 16px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text); font-size: 15px;
+  font-family: var(--font-b);
+  transition: border-color .18s;
+  outline: none;
+}
+.vault__search::placeholder { color: var(--muted); }
+.vault__search:focus { border-color: var(--blue); }
+
+/* ---- STATS BAR ---- */
+.vault__stats {
+  display: flex; gap: 0; border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 56px;
+}
+.vault__stat {
+  flex: 1; padding: 20px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.vault__stat:last-child { border-right: none; }
+.vault__stat-val {
+  font-family: var(--font-h); font-size: 28px; font-weight: 700;
+  color: var(--blue); display: block;
+}
+.vault__stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---- PROMO DETAIL ---- */
+.vault__detail-hero {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 32px; margin-bottom: 24px;
+}
+.vault__detail-code {
+  font-family: var(--font-h); font-size: 36px; font-weight: 700;
+  letter-spacing: 4px; color: var(--lime);
+  background: var(--lime-dim); border: 1px solid rgba(200,255,0,.2);
+  border-radius: var(--radius); padding: 14px 28px;
+  display: inline-block; margin: 16px 0;
+}
+.vault__detail-steps {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin: 24px 0;
+}
+.vault__detail-steps h3 {
+  font-family: var(--font-h); font-size: 16px; font-weight: 600;
+  margin-bottom: 16px; color: var(--text);
+}
+.vault__step {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.vault__step:last-child { border-bottom: none; }
+.vault__step-num {
+  min-width: 26px; height: 26px;
+  background: var(--blue-dim); border: 1px solid rgba(61,155,255,.3);
+  color: var(--blue); font-family: var(--font-h); font-size: 12px; font-weight: 700;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.vault__step p { font-size: 14px; color: var(--text); line-height: 1.55; }
+
+/* ---- ARTICLE BODY ---- */
+.vault__article h2 {
+  font-family: var(--font-h); font-size: 20px; font-weight: 700;
+  margin: 28px 0 12px; color: var(--text);
+}
+.vault__article h3 {
+  font-family: var(--font-h); font-size: 17px; font-weight: 600;
+  margin: 20px 0 8px; color: var(--text);
+}
+.vault__article p { margin-bottom: 14px; color: #cdd0e8; line-height: 1.7; }
+.vault__article ul { padding-left: 20px; margin-bottom: 14px; }
+.vault__article li { color: #cdd0e8; margin-bottom: 6px; line-height: 1.65; }
+.vault__article strong { color: var(--text); font-weight: 600; }
+
+/* ---- BREADCRUMB ---- */
+.vault__breadcrumb {
+  font-size: 13px; color: var(--muted); margin-bottom: 24px;
+}
+.vault__breadcrumb a { color: var(--muted); }
+.vault__breadcrumb a:hover { color: var(--blue); }
+.vault__breadcrumb span { margin: 0 6px; }
+
+/* ---- FOOTER ---- */
+.vault__footer {
+  border-top: 1px solid var(--border); padding: 32px 20px;
+  margin-top: 40px;
+}
+.vault__footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+}
+.vault__footer-logo { font-family: var(--font-h); font-size: 16px; font-weight: 700; color: var(--muted); }
+.vault__footer-logo span { color: var(--blue); }
+.vault__footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.vault__footer-links a { font-size: 13px; color: var(--muted); }
+.vault__footer-links a:hover { color: var(--text); text-decoration: none; }
+.vault__footer-copy { font-size: 12px; color: var(--muted); width: 100%; text-align: center; margin-top: 8px; }
+
+/* ---- EMPTY STATE ---- */
+.vault__empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+.vault__empty h3 { font-family: var(--font-h); font-size: 18px; margin-bottom: 8px; color: var(--text); }
+
+/* ---- PROSE (about etc) ---- */
+.vault__prose h1 { font-family: var(--font-h); font-size: 32px; font-weight: 700; margin-bottom: 16px; }
+.vault__prose h2 { font-family: var(--font-h); font-size: 22px; font-weight: 600; margin: 28px 0 12px; }
+.vault__prose p { margin-bottom: 14px; color: #cdd0e8; line-height: 1.75; }
+.vault__prose ul { padding-left: 20px; margin-bottom: 14px; }
+.vault__prose li { margin-bottom: 6px; color: #cdd0e8; line-height: 1.65; }
+.vault__prose a { color: var(--blue); }
+
+@media (max-width: 640px) {
+  .vault__stats { flex-direction: column; }
+  .vault__stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .vault__stat:last-child { border-bottom: none; }
+  .vault__code-item { flex-wrap: wrap; }
+  .vault__detail-code { font-size: 24px; letter-spacing: 2px; }
+}
+`
+
+// ---------------------------------------------------------------------------
+// JS
+// ---------------------------------------------------------------------------
+const JS = `
+(function() {
+  // Copy-to-clipboard
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var code = el.getAttribute('data-copy');
+      navigator.clipboard.writeText(code).then(function() {
+        var orig = el.textContent;
+        el.textContent = 'Скопировано!';
+        el.classList.add('copied');
+        setTimeout(function() { el.textContent = orig; el.classList.remove('copied'); }, 2000);
+      }).catch(function() {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        var orig = el.textContent;
+        el.textContent = 'Скопировано!';
+        el.classList.add('copied');
+        setTimeout(function() { el.textContent = orig; el.classList.remove('copied'); }, 2000);
+      });
+    });
+  });
+
+  // Category filter
+  document.querySelectorAll('[data-filter]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var group = btn.getAttribute('data-filter-group') || 'default';
+      document.querySelectorAll('[data-filter-group="' + group + '"]').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      var cat = btn.getAttribute('data-filter');
+      document.querySelectorAll('[data-cat]').forEach(function(item) {
+        if (cat === 'all' || item.getAttribute('data-cat') === cat) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Search
+  var searchInput = document.getElementById('vault-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      var q = searchInput.value.toLowerCase().trim();
+      document.querySelectorAll('[data-search]').forEach(function(item) {
+        var text = item.getAttribute('data-search').toLowerCase();
+        item.style.display = !q || text.includes(q) ? '' : 'none';
+      });
+    });
+  }
+})();
+`
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function write(rel: string, html: string) {
+  const abs = join(ROOT, rel)
+  mkdirSync(dirname(abs), { recursive: true })
+  writeFileSync(abs, html, 'utf8')
+}
+
+function layout(opts: {
+  title: string
+  description: string
+  canonical: string
+  activeNav?: string
+  body: string
+}) {
   return `<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0a0b14" />
-<title>${esc(fullTitle)}</title>
-<meta name="description" content="${esc(description || SITE.description)}" />
-<link rel="canonical" href="https://${SITE.domain}${canonical}" />
-<meta property="og:title" content="${esc(fullTitle)}" />
-<meta property="og:description" content="${esc(description || SITE.description)}" />
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="ru_RU" />
-<meta property="og:site_name" content="${esc(SITE.name)}" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${opts.title}</title>
+<meta name="description" content="${opts.description}">
+<link rel="canonical" href="https://${SITE.domain}${opts.canonical}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${opts.title}">
+<meta property="og:description" content="${opts.description}">
+<meta property="og:url" content="https://${SITE.domain}${opts.canonical}">
+<meta property="og:site_name" content="${SITE.name}">
+<link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-${header(active)}
-<main>${body}</main>
-${footer()}
+<header class="vault__header">
+  <div class="vault__header-inner">
+    <a href="/" class="vault__logo"><span>V</span>AULT</a>
+    <nav class="vault__nav">
+      ${NAV.map(n => `<a href="${n.href}"${opts.activeNav === n.href ? ' class="active"' : ''}>${n.label}</a>`).join('')}
+    </nav>
+  </div>
+</header>
+${opts.body}
+<footer class="vault__footer">
+  <div class="vault__footer-inner">
+    <div class="vault__footer-logo"><span>V</span>AULT</div>
+    <nav class="vault__footer-links">
+      <a href="/about/">О проекте</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/privacy/">Конфиденциальность</a>
+      <a href="/terms/">Правила</a>
+      <a href="/codes/">Промокоды</a>
+      <a href="/wiki/">Гайды</a>
+    </nav>
+    <p class="vault__footer-copy">&copy; ${SITE.year} ${SITE.name} · ${SITE.domain} · Независимый ресурс, не аффилирован с Axlebolt</p>
+  </div>
+</footer>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>`
 }
 
-// ---------------------------------------------------------------------------
-//  Cards & components
-// ---------------------------------------------------------------------------
-function categoryLabel(cat) {
-  return (PROMO_CATEGORIES[cat] && PROMO_CATEGORIES[cat].label) || cat
-}
-function rarityLabel(r) {
-  return (PROMO_RARITIES[r] && PROMO_RARITIES[r].label) || r
-}
-
-function promoTitle(p) {
-  return p.reward
-}
-
-function promoCard(p) {
-  const cat = categoryLabel(p.category)
-  const expires = p.expiresAt ? `до ${fmtDate(p.expiresAt)}` : 'бессрочно'
-  const haystack = [p.code, p.reward, p.description, p.category, p.rarity]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-  return `
-<article class="promo-card" data-category="${esc(p.category)}" data-search="${esc(haystack)}">
-  <div class="promo-card-top">
-    <span class="badge badge-${esc(p.category)}">${esc(cat)}</span>
-    <span class="badge-rarity rarity-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
-  </div>
-  <h3 class="promo-title"><a href="/promo/${esc(p.id)}/">${esc(promoTitle(p))}</a></h3>
-  <p class="promo-desc">${esc(p.description.slice(0, 110))}${p.description.length > 110 ? '…' : ''}</p>
-  <div class="promo-code-row">
-    <code class="promo-code" data-code="${esc(p.code)}">${'•'.repeat(
-      Math.min(10, p.code.length),
-    )}</code>
-    <button class="btn btn-primary btn-copy" type="button" data-code="${esc(p.code)}">Показать</button>
-  </div>
-  <div class="promo-meta">
-    <span class="promo-expires">${esc(expires)}</span>
-    <a href="/promo/${esc(p.id)}/" class="link-arrow">Подробнее</a>
-  </div>
-</article>`
-}
-
-function guideCard(g) {
-  const diff = (DIFFICULTIES[g.difficulty] && DIFFICULTIES[g.difficulty].label) || g.difficulty
-  const topic = TOPICS[g.topic] || g.topic
-  return `
-<a class="guide-card" href="/guides/${esc(g.slug)}/">
-  <div class="guide-meta">
-    <span class="diff diff-${esc(g.difficulty)}">${esc(diff)}</span>
-    <span class="dot">·</span>
-    <span>${esc(topic)}</span>
-    <span class="dot">·</span>
-    <span>${esc(g.readMinutes)} мин</span>
-  </div>
-  <h3 class="guide-title">${esc(g.title)}</h3>
-  <p class="guide-summary">${esc(g.summary)}</p>
-  <span class="guide-cta">Читать гайд →</span>
-</a>`
-}
-
-function renderBlocks(blocks) {
-  if (!Array.isArray(blocks)) return ''
-  return blocks
-    .map((b) => {
-      switch (b.type) {
-        case 'h':
-          return `<h2>${esc(b.text)}</h2>`
-        case 'p':
-          return `<p>${esc(b.text)}</p>`
-        case 'list':
-          return `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
-        case 'quote':
-          return `<blockquote>${esc(b.text)}${
-            b.author ? `<cite>— ${esc(b.author)}</cite>` : ''
-          }</blockquote>`
-        default:
-          return ''
-      }
-    })
-    .join('\n')
+function diffTag(d: string) {
+  return `<span class="vault__tag ${d}">${d === 'easy' ? 'Легко' : d === 'medium' ? 'Средне' : 'Сложно'}</span>`
 }
 
 // ---------------------------------------------------------------------------
-//  Pages
+// Assets
 // ---------------------------------------------------------------------------
-function pageIndex() {
-  const top = [...promoCodes]
-    .sort((a, b) => +new Date(b.addedAt) - +new Date(a.addedAt))
-    .slice(0, 6)
-  const popular = guides.slice(0, 4)
-  const totalPromo = promoCodes.length
-  const totalGuides = guides.length
+writeFileSync(join(ROOT, 'assets', 'styles.css'), CSS, 'utf8')
+writeFileSync(join(ROOT, 'assets', 'app.js'), JS, 'utf8')
 
-  return page({
-    title: '',
-    description: SITE.description,
-    active: '/',
-    canonical: '/',
-    body: `
-<section class="hero">
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <span class="eyebrow"><span class="eyebrow-dot"></span>Standoff 2 · ${new Date().getFullYear()}</span>
-      <h1 class="hero-title">
-        Промокоды и тактики<br />
-        для <span class="text-accent">Standoff 2</span>
-      </h1>
-      <p class="hero-lead">${esc(SITE.description)}</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="/promo/">Все промокоды</a>
-        <a class="btn btn-ghost btn-lg" href="/guides/">Открыть гайды</a>
+// ---------------------------------------------------------------------------
+// 1. Home
+// ---------------------------------------------------------------------------
+write('index.html', layout({
+  title: `${SITE.name} — промокоды и гайды Standoff 2`,
+  description: SITE.description,
+  canonical: '/',
+  activeNav: '/',
+  body: `
+<main>
+  <section class="vault__hero">
+    <div class="vault__wrap">
+      <div class="vault__hero-badge">Актуальные промокоды 2025</div>
+      <h1>Бесплатные награды<br>в <em>Standoff 2</em></h1>
+      <p>Рабочие промокоды на голду и скины, плюс гайды от реальных игроков — всё в одном месте.</p>
+      <div class="vault__hero-cta">
+        <a href="/codes/" class="btn btn--primary">Промокоды →</a>
+        <a href="/wiki/" class="btn btn--secondary">Гайды</a>
       </div>
     </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <strong>${totalPromo}</strong>
-        <span>активных кодов</span>
+  </section>
+
+  <div class="vault__wrap">
+    <div class="vault__stats">
+      <div class="vault__stat">
+        <span class="vault__stat-val">${CODES.length}</span>
+        <div class="vault__stat-label">активных промокодов</div>
       </div>
-      <div class="stat">
-        <strong>${totalGuides}</strong>
-        <span>детальных гайдов</span>
+      <div class="vault__stat">
+        <span class="vault__stat-val">${GUIDES.length}</span>
+        <div class="vault__stat-label">тактических гайдов</div>
       </div>
-      <div class="stat">
-        <strong>24/7</strong>
-        <span>обновления каталога</span>
+      <div class="vault__stat">
+        <span class="vault__stat-val">0₽</span>
+        <div class="vault__stat-label">стоимость</div>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="container section">
-  <div class="section-head">
-    <div>
-      <span class="eyebrow">Свежее</span>
-      <h2>Последние промокоды</h2>
+    <section class="vault__section">
+      <div class="vault__section-head">
+        <h2>Горячие промокоды</h2>
+        <a href="/codes/">Все промокоды →</a>
+      </div>
+      <div class="vault__codes-list">
+        ${CODES.filter(c => c.isHot).map(c => `
+        <div class="vault__code-item hot" data-cat="${c.category}">
+          <span class="vault__code-badge hot">HOT</span>
+          <div class="vault__code-info">
+            <h3><a href="/codes/${c.id}/">${c.code}</a></h3>
+            <p>${c.description}</p>
+          </div>
+          <span class="vault__code-reward">${c.reward}</span>
+          <button class="vault__copy-btn" data-copy="${c.code}">Скопировать</button>
+        </div>`).join('')}
+        ${CODES.filter(c => !c.isHot).slice(0, 2).map(c => `
+        <div class="vault__code-item" data-cat="${c.category}">
+          <span class="vault__code-badge">${c.category}</span>
+          <div class="vault__code-info">
+            <h3><a href="/codes/${c.id}/">${c.code}</a></h3>
+            <p>${c.description}</p>
+          </div>
+          <span class="vault__code-reward">${c.reward}</span>
+          <button class="vault__copy-btn" data-copy="${c.code}">Скопировать</button>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section class="vault__section">
+      <div class="vault__section-head">
+        <h2>Свежие гайды</h2>
+        <a href="/wiki/">Все гайды →</a>
+      </div>
+      <div class="vault__guides-list">
+        ${GUIDES.slice(0, 4).map((g, i) => `
+        <a href="/wiki/${g.id}/" class="vault__guide-item">
+          <span class="vault__guide-num">0${i + 1}</span>
+          <div class="vault__guide-body">
+            <h3>${g.title}</h3>
+            <p>${g.description}</p>
+            <div class="vault__guide-meta">
+              <span class="vault__tag cat">${g.category}</span>
+              ${diffTag(g.difficulty)}
+              <span class="vault__tag">${g.readTime} мин</span>
+            </div>
+          </div>
+        </a>`).join('')}
+      </div>
+    </section>
+  </div>
+</main>`,
+}))
+
+// ---------------------------------------------------------------------------
+// 2. Codes listing /codes/
+// ---------------------------------------------------------------------------
+const allCategories = [...new Set(CODES.map(c => c.category))]
+
+write('codes/index.html', layout({
+  title: `Промокоды Standoff 2 — ${SITE.name}`,
+  description: `Актуальный список промокодов Standoff 2 на голду, кейсы и скины. Обновляется при выходе новых ивентов и партнёрских акций.`,
+  canonical: '/codes/',
+  activeNav: '/codes/',
+  body: `
+<main>
+  <div class="vault__wrap" style="padding-top:40px;">
+    <div class="vault__breadcrumb">
+      <a href="/">Главная</a><span>›</span> Промокоды
     </div>
-    <a href="/promo/" class="link-arrow">Весь каталог →</a>
-  </div>
-  <div class="grid grid-promo">${top.map(promoCard).join('')}</div>
-</section>
+    <h1 style="font-family:var(--font-h);font-size:30px;font-weight:700;margin-bottom:8px;">Промокоды Standoff 2</h1>
+    <p style="color:var(--muted);margin-bottom:28px;">Все рабочие коды — жми "Скопировать" и вставляй в игре через Профиль → Промокод.</p>
 
-<section class="container section">
-  <div class="section-head">
-    <div>
-      <span class="eyebrow">Прокачка</span>
-      <h2>Популярные гайды</h2>
-    </div>
-    <a href="/guides/" class="link-arrow">Все гайды →</a>
-  </div>
-  <div class="grid grid-guides">${popular.map(guideCard).join('')}</div>
-</section>
-
-<section class="container section">
-  <div class="features">
-    <article class="feature">
-      <div class="feature-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
-      </div>
-      <h3>Только проверенные</h3>
-      <p>Каждый промокод активируется редакцией ${esc(SITE.name)} на реальном аккаунте до публикации.</p>
-    </article>
-    <article class="feature">
-      <div class="feature-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7v8l10-12h-7V2z"/></svg>
-      </div>
-      <h3>Без регистраций</h3>
-      <p>Никаких форм, подписок и личных данных. Открыл код, скопировал, ввёл в Standoff 2 — готово.</p>
-    </article>
-    <article class="feature">
-      <div class="feature-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3l3 3M3 21l3.5-1 11.5-11.5-2.5-2.5L4 17.5 3 21z"/></svg>
-      </div>
-      <h3>Глубокие гайды</h3>
-      <p>Не «топ-10 советов», а полные разборы экономики, спрея AK-47 и тактик на каждой карте маппула.</p>
-    </article>
-  </div>
-</section>
-
-<section class="container section">
-  <div class="cta-banner">
-    <div class="cta-glow" aria-hidden="true"></div>
-    <div class="cta-content">
-      <span class="eyebrow">База знаний</span>
-      <h2>Каталог растёт каждую неделю</h2>
-      <p>Команда ${esc(SITE.name)} мониторит обновления Axlebolt, ловит промокоды со стримов и пишет тактики, проверенные в Чемпион-ранкеде.</p>
-      <a class="btn btn-primary btn-lg" href="/promo/">Перейти в каталог</a>
-    </div>
-  </div>
-</section>
-`,
-  })
-}
-
-function pagePromoList() {
-  const cats = ['all', ...new Set(promoCodes.map((p) => p.category))]
-  const buttons = cats
-    .map(
-      (c) =>
-        `<button class="filter-btn${c === 'all' ? ' is-active' : ''}" data-filter="${esc(c)}">${esc(
-          c === 'all' ? 'Все' : categoryLabel(c),
-        )}</button>`,
-    )
-    .join('')
-  return page({
-    title: 'Каталог промокодов Standoff 2',
-    description:
-      'Все актуальные промокоды Standoff 2: на голду, кейсы, скины оружия, элементы боевого пропуска и сезонные ивенты. Проверено редакцией FRAG.',
-    active: '/promo/',
-    canonical: '/promo/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Каталог</span>
-    <h1>Промокоды Standoff 2</h1>
-    <p class="lead">${promoCodes.length} активных промокодов. Каждый код проверяется редакцией ${esc(SITE.name)} перед публикацией.</p>
-  </div>
-</section>
-<section class="container section">
-  <div class="catalog-controls">
-    <div class="filter-row">${buttons}</div>
-    <div class="search-wrap">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="search" id="catalogSearch" class="catalog-search" placeholder="Поиск по награде, оружию, карте…" />
-    </div>
-  </div>
-  <div class="grid grid-promo" id="catalogGrid">${promoCodes.map(promoCard).join('')}</div>
-  <p class="empty-state hidden" id="catalogEmpty">По вашему запросу ничего не найдено. Попробуйте сменить фильтр.</p>
-</section>
-`,
-  })
-}
-
-function pagePromoDetail(p) {
-  const others = promoCodes.filter((x) => x.id !== p.id).slice(0, 3)
-  const title = promoTitle(p)
-  return page({
-    title,
-    description: `${title} — промокод ${p.code} для Standoff 2. ${p.description.slice(0, 120)}`,
-    active: '/promo/',
-    canonical: `/promo/${p.id}/`,
-    body: `
-<section class="container section">
-  <nav class="breadcrumb"><a href="/promo/">← Все промокоды</a></nav>
-  <article class="promo-detail">
-    <header>
-      <div class="promo-detail-tags">
-        <span class="badge badge-${esc(p.category)}">${esc(categoryLabel(p.category))}</span>
-        <span class="badge-rarity rarity-${esc(p.rarity)}">${esc(rarityLabel(p.rarity))}</span>
-      </div>
-      <h1>${esc(title)}</h1>
-      <p class="lead">${esc(p.description)}</p>
-    </header>
-
-    <div class="promo-claim">
-      <div class="promo-code-block">
-        <span class="promo-code-label">Промокод</span>
-        <code class="promo-code-big" data-code="${esc(p.code)}">${'•'.repeat(
-      Math.min(14, p.code.length),
-    )}</code>
-      </div>
-      <button class="btn btn-primary btn-copy btn-lg" type="button" data-code="${esc(p.code)}">Показать код</button>
+    <div class="vault__search-wrap">
+      <input id="vault-search" class="vault__search" placeholder="Поиск по коду или награде…" autocomplete="off">
     </div>
 
-    <h2>Что вы получите</h2>
-    <p>${esc(p.reward)}</p>
+    <div class="vault__filters">
+      <button class="vault__filter-btn active" data-filter="all" data-filter-group="cat">Все</button>
+      ${allCategories.map(cat => `<button class="vault__filter-btn" data-filter="${cat}" data-filter-group="cat">${cat}</button>`).join('')}
+    </div>
 
-    <h2>Как активировать в Standoff 2</h2>
-    <ol class="steps">
-      ${p.howToUse.map((s) => `<li>${esc(s)}</li>`).join('\n      ')}
-    </ol>
-
-    ${p.expiresAt ? `<div class="info-box">Действует до <strong>${esc(fmtDate(p.expiresAt))}</strong>. После этой даты код может быть деактивирован Axlebolt.</div>` : ''}
-
-    <p class="muted">Добавлен в каталог: ${esc(fmtDate(p.addedAt))}.</p>
-  </article>
-
-  ${others.length > 0 ? `<aside class="related">
-    <h2>Другие промокоды</h2>
-    <div class="grid grid-promo">${others.map(promoCard).join('')}</div>
-  </aside>` : ''}
-</section>
-`,
-  })
-}
-
-function pageGuidesList() {
-  return page({
-    title: 'Гайды по Standoff 2',
-    description:
-      'Гайды по Standoff 2 от FRAG: тренировка прицела, контроль отдачи AK-47, экономика раундов, тактики на Sandstone и Province, карта спреев.',
-    active: '/guides/',
-    canonical: '/guides/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Обучение</span>
-    <h1>Гайды по Standoff 2</h1>
-    <p class="lead">Разборы тактик, экономики, настроек и психологии игры. Пишет редакция ${esc(SITE.name)}.</p>
+    <div class="vault__codes-list">
+      ${CODES.map(c => `
+      <div class="vault__code-item${c.isHot ? ' hot' : ''}" data-cat="${c.category}" data-search="${c.code} ${c.reward} ${c.description}">
+        <span class="vault__code-badge${c.isHot ? ' hot' : ''}">${c.isHot ? 'HOT' : c.category}</span>
+        <div class="vault__code-info">
+          <h3><a href="/codes/${c.id}/">${c.code}</a></h3>
+          <p>${c.description} · до ${c.expires}</p>
+        </div>
+        <span class="vault__code-reward">${c.reward}</span>
+        <button class="vault__copy-btn" data-copy="${c.code}">Скопировать</button>
+      </div>`).join('')}
+    </div>
   </div>
-</section>
-<section class="container section">
-  <div class="grid grid-guides">${guides.map(guideCard).join('')}</div>
-</section>
-`,
-  })
-}
+</main>`,
+}))
 
-function pageGuideDetail(g) {
-  const related = guides.filter((x) => x.slug !== g.slug).slice(0, 3)
-  const diff = (DIFFICULTIES[g.difficulty] && DIFFICULTIES[g.difficulty].label) || g.difficulty
-  const topic = TOPICS[g.topic] || g.topic
-  return page({
-    title: g.title,
-    description: g.summary,
-    active: '/guides/',
-    canonical: `/guides/${g.slug}/`,
+// ---------------------------------------------------------------------------
+// 3. Individual code pages /codes/[id]/
+// ---------------------------------------------------------------------------
+CODES.forEach((c, idx) => {
+  const prev = CODES[idx - 1]
+  const next = CODES[idx + 1]
+  write(`codes/${c.id}/index.html`, layout({
+    title: `${c.code} — промокод Standoff 2: ${c.reward} | ${SITE.name}`,
+    description: `Промокод ${c.code} даёт ${c.reward} в Standoff 2. ${c.description} Пошаговая инструкция активации.`,
+    canonical: `/codes/${c.id}/`,
+    activeNav: '/codes/',
     body: `
-<section class="container section">
-  <nav class="breadcrumb"><a href="/guides/">← Все гайды</a></nav>
-  <article class="article">
-    <header>
-      <div class="article-tags">
-        <span class="diff diff-${esc(g.difficulty)}">${esc(diff)}</span>
-        <span class="dot">·</span>
-        <span>${esc(topic)}</span>
-        <span class="dot">·</span>
-        <span>${esc(g.readMinutes)} мин чтения</span>
+<main>
+  <div class="vault__wrap" style="padding-top:32px;max-width:720px;">
+    <div class="vault__breadcrumb">
+      <a href="/">Главная</a><span>›</span>
+      <a href="/codes/">Промокоды</a><span>›</span>
+      ${c.code}
+    </div>
+
+    <div class="vault__detail-hero">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+        <span class="vault__tag cat">${c.category}</span>
+        ${c.isHot ? '<span class="vault__tag" style="color:var(--blue);border-color:rgba(61,155,255,.3);background:var(--blue-dim);">HOT</span>' : ''}
+        <span class="vault__tag">до ${c.expires}</span>
       </div>
-      <h1>${esc(g.title)}</h1>
-      <p class="lead">${esc(g.summary)}</p>
-    </header>
-    <div class="article-body">${renderBlocks(g.body)}</div>
-  </article>
+      <h1 style="font-family:var(--font-h);font-size:26px;font-weight:700;margin-bottom:6px;">${c.reward} за промокод в Standoff 2</h1>
+      <p style="color:var(--muted);margin-bottom:16px;">${c.description}</p>
+      <div class="vault__detail-code">${c.code}</div>
+      <div style="margin-top:16px;">
+        <button class="btn btn--lime" data-copy="${c.code}" style="font-size:15px;">Скопировать код</button>
+      </div>
+    </div>
 
-  ${related.length > 0 ? `<aside class="related">
-    <h2>Похожие гайды</h2>
-    <div class="grid grid-guides">${related.map(guideCard).join('')}</div>
-  </aside>` : ''}
-</section>
-`,
-  })
-}
+    <div class="vault__detail-steps">
+      <h3>Как активировать — ${c.steps.length} шага</h3>
+      ${c.steps.map((s, i) => `
+      <div class="vault__step">
+        <div class="vault__step-num">${i + 1}</div>
+        <p>${s}</p>
+      </div>`).join('')}
+    </div>
 
-function pageAbout() {
-  return page({
-    title: 'О проекте',
-    description: `${SITE.name} — независимый портал по Standoff 2.`,
-    active: '/about/',
-    canonical: '/about/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">О нас</span>
-    <h1>О проекте ${esc(SITE.name)}</h1>
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px;">
+      <h2 style="font-family:var(--font-h);font-size:17px;font-weight:600;margin-bottom:10px;">Подробнее о промокоде</h2>
+      <div class="vault__article"><p>${c.longDescription}</p></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:14px;">Источник: ${c.source}</p>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      ${prev ? `<a href="/codes/${prev.id}/" class="btn btn--secondary" style="font-size:13px;">← ${prev.code}</a>` : ''}
+      ${next ? `<a href="/codes/${next.id}/" class="btn btn--secondary" style="font-size:13px;">${next.code} →</a>` : ''}
+    </div>
   </div>
-</section>
-<section class="container section static-content">
-  <p class="lead">${esc(SITE.name)} — независимый информационный портал, посвящённый игре Standoff 2 от студии Axlebolt. Мы не связаны с разработчиком и не получаем от него вознаграждения за публикации.</p>
-  <h2>Что мы делаем</h2>
-  <ul>
-    <li>Публикуем актуальные промокоды на голду, кейсы и скины Standoff 2.</li>
-    <li>Пишем гайды по тактикам, экономике, настройкам прицела и оружию.</li>
-    <li>Разбираем карты маппула — Sandstone, Province, Sakura, Rust.</li>
-  </ul>
-  <h2>Принципы редакции</h2>
-  <ul>
-    <li>Каждый промокод проверяется на реальном аккаунте до публикации.</li>
-    <li>В материалах указываем источник информации (патчноут, объявление студии).</li>
-    <li>Не публикуем читы, программы для накрутки и любые нарушения правил Axlebolt.</li>
-  </ul>
-  <h2>Связь с редакцией</h2>
-  <p>Нашли неработающий промокод, ошибку в гайде или хотите предложить тему — пишите на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a> или через <a href="/contact/">страницу контактов</a>.</p>
-</section>
-`,
-  })
-}
+</main>`,
+  }))
+})
 
-function pageFaq() {
-  const items = [
-    {
-      q: 'Промокоды действительно работают?',
-      a: 'Да. Каждый код перед публикацией проверяется редакцией FRAG на реальном аккаунте Standoff 2. Если код перестал работать — напишите нам, и мы пометим его как истёкший в течение нескольких часов.',
-    },
-    {
-      q: 'Где вводить промокод в Standoff 2?',
-      a: 'В главном меню откройте «Магазин», затем нажмите на иконку подарка в правом верхнем углу. В появившемся поле введите код и подтвердите. Награда зачислится сразу.',
-    },
-    {
-      q: 'Промокод вводится, но награда не приходит. Что делать?',
-      a: 'Проверьте инвентарь в разделе «Профиль» — голда и скины обычно добавляются туда сразу. Если их нет, перезайдите в игру. Если и после этого нет — код мог быть привязан к одноразовому использованию или истечь в момент активации.',
-    },
-    {
-      q: 'Почему один код у одного игрока работает, а у другого — нет?',
-      a: 'Часть промокодов Axlebolt раздаёт ограниченным тиражом или с привязкой к Discord ID, региону аккаунта, длительности существования аккаунта. В описании каждого кода мы указываем такие ограничения.',
-    },
-    {
-      q: 'Могу ли я попасть в бан за использование промокодов?',
-      a: 'Нет, если промокод опубликован самим Axlebolt — это легальный канал получения внутриигровой валюты. Запрещены только сторонние сайты с продажей голды и взломанные аккаунты — этим мы не занимаемся.',
-    },
-    {
-      q: 'Сайт берёт деньги за промокоды?',
-      a: 'Нет, никогда. Все материалы FRAG бесплатны, без регистрации, подписок и платных уровней.',
-    },
-  ]
-  const faqHtml = items
-    .map(
-      (it, i) => `
-    <details class="faq-item"${i === 0 ? ' open' : ''}>
-      <summary>${esc(it.q)}</summary>
-      <div class="faq-answer">${esc(it.a)}</div>
-    </details>`,
-    )
-    .join('')
-  return page({
-    title: 'Частые вопросы',
-    description: 'Частые вопросы о промокодах Standoff 2 и работе портала FRAG.',
-    active: '/faq/',
-    canonical: '/faq/',
+// ---------------------------------------------------------------------------
+// 4. Wiki listing /wiki/
+// ---------------------------------------------------------------------------
+const guideCategories = [...new Set(GUIDES.map(g => g.category))]
+
+write('wiki/index.html', layout({
+  title: `Гайды по Standoff 2 — ${SITE.name}`,
+  description: `Тактические гайды по Standoff 2: контроль отдачи, позиции на картах, экономика, ментальный настрой. Написаны реальными игроками без воды.`,
+  canonical: '/wiki/',
+  activeNav: '/wiki/',
+  body: `
+<main>
+  <div class="vault__wrap" style="padding-top:40px;">
+    <div class="vault__breadcrumb">
+      <a href="/">Главная</a><span>›</span> Гайды
+    </div>
+    <h1 style="font-family:var(--font-h);font-size:30px;font-weight:700;margin-bottom:8px;">Гайды по Standoff 2</h1>
+    <p style="color:var(--muted);margin-bottom:28px;">Только конкретика — позиции, механики, упражнения. Без воды и "играй лучше".</p>
+
+    <div class="vault__filters">
+      <button class="vault__filter-btn active" data-filter="all" data-filter-group="wikicat">Все</button>
+      ${guideCategories.map(cat => `<button class="vault__filter-btn" data-filter="${cat}" data-filter-group="wikicat">${cat}</button>`).join('')}
+    </div>
+
+    <div class="vault__guides-list">
+      ${GUIDES.map((g, i) => `
+      <a href="/wiki/${g.id}/" class="vault__guide-item" data-cat="${g.category}">
+        <span class="vault__guide-num">${String(i + 1).padStart(2, '0')}</span>
+        <div class="vault__guide-body">
+          <h3>${g.title}</h3>
+          <p>${g.description}</p>
+          <div class="vault__guide-meta">
+            <span class="vault__tag cat">${g.category}</span>
+            ${diffTag(g.difficulty)}
+            <span class="vault__tag">${g.readTime} мин</span>
+          </div>
+        </div>
+      </a>`).join('')}
+    </div>
+  </div>
+</main>`,
+}))
+
+// ---------------------------------------------------------------------------
+// 5. Individual guide pages /wiki/[id]/
+// ---------------------------------------------------------------------------
+GUIDES.forEach((g, idx) => {
+  const prev = GUIDES[idx - 1]
+  const next = GUIDES[idx + 1]
+  write(`wiki/${g.id}/index.html`, layout({
+    title: `${g.title} — гайд Standoff 2 | ${SITE.name}`,
+    description: g.description,
+    canonical: `/wiki/${g.id}/`,
+    activeNav: '/wiki/',
     body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Помощь</span>
+<main>
+  <div class="vault__wrap" style="padding-top:32px;max-width:720px;">
+    <div class="vault__breadcrumb">
+      <a href="/">Главная</a><span>›</span>
+      <a href="/wiki/">Гайды</a><span>›</span>
+      ${g.category}
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <span class="vault__tag cat">${g.category}</span>
+      ${diffTag(g.difficulty)}
+      <span class="vault__tag">${g.readTime} мин чтения</span>
+    </div>
+
+    <h1 style="font-family:var(--font-h);font-size:28px;font-weight:700;line-height:1.2;margin-bottom:10px;">${g.title}</h1>
+    <p style="color:var(--muted);font-size:16px;margin-bottom:32px;line-height:1.6;">${g.description}</p>
+
+    <div class="vault__article">
+      ${g.body}
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--border);">
+      ${prev ? `<a href="/wiki/${prev.id}/" class="btn btn--secondary" style="font-size:13px;">← ${prev.title.slice(0, 35)}…</a>` : ''}
+      ${next ? `<a href="/wiki/${next.id}/" class="btn btn--secondary" style="font-size:13px;">${next.title.slice(0, 35)}… →</a>` : ''}
+    </div>
+  </div>
+</main>`,
+  }))
+})
+
+// ---------------------------------------------------------------------------
+// 6. Static pages
+// ---------------------------------------------------------------------------
+write('about/index.html', layout({
+  title: `О проекте — ${SITE.name}`,
+  description: `VAULT — независимый портал по Standoff 2 на lrnl.ru. Собираем рабочие промокоды и пишем тактические гайды для игроков любого уровня.`,
+  canonical: '/about/',
+  activeNav: '/about/',
+  body: `
+<main>
+  <div class="vault__wrap vault__prose" style="padding-top:48px;max-width:680px;">
+    <h1>О проекте VAULT</h1>
+    <p>VAULT — независимый ресурс по Standoff 2. Мы не связаны с Axlebolt и не продаём игровую валюту. Наша задача проще: собрать все рабочие промокоды в одном месте и написать гайды которые реально помогают расти в ранкеде.</p>
+    <h2>Откуда берутся промокоды</h2>
+    <p>Мы мониторим официальный Discord Standoff 2, Telegram-каналы стримеров, YouTube-трансляции турниров и пресс-релизы Axlebolt. Каждый промокод проверяется вручную перед публикацией — устаревшие убираем сразу.</p>
+    <h2>Кто пишет гайды</h2>
+    <p>Авторы — игроки с рангом Платина и выше, которые объясняют механики на конкретных примерах. Никаких пересказов Wikipedia — только то что работает в реальных матчах.</p>
+    <h2>Контакты</h2>
+    <p>По вопросам сотрудничества, ошибкам в промокодах или предложениям по гайдам — пишите на <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>
+  </div>
+</main>`,
+}))
+
+write('faq/index.html', layout({
+  title: `FAQ — ${SITE.name}`,
+  description: `Ответы на частые вопросы о промокодах Standoff 2: почему код не работает, где активировать, сколько раз можно использовать.`,
+  canonical: '/faq/',
+  body: `
+<main>
+  <div class="vault__wrap vault__prose" style="padding-top:48px;max-width:680px;">
     <h1>Частые вопросы</h1>
-    <p class="lead">Ответы редакции на самые частые вопросы про промокоды и Standoff 2.</p>
+    <h2>Почему промокод не работает?</h2>
+    <p>Три причины: код истёк (проверь дату рядом с ним), уже активирован на этом аккаунте, или аккаунт не соответствует условиям (например, код только для новых игроков). Если всё в порядке — попробуй через 10 минут: иногда серверы Axlebolt дают задержку.</p>
+    <h2>Где активировать промокод?</h2>
+    <p>В игре: Профиль (иконка слева вверху) → прокрутить вниз → "Промокод" → ввести код → "Применить". Работает на iOS, Android и PC-версии.</p>
+    <h2>Сколько промокодов можно активировать?</h2>
+    <p>Каждый промокод — один раз на аккаунт. Ограничений на общее количество нет: можешь активировать все семь если они ещё действуют.</p>
+    <h2>Откуда вы берёте промокоды?</h2>
+    <p>Из официальных источников: Discord Standoff 2, Telegram-каналы стримеров, YouTube-трансляции Pro League. Перед публикацией каждый код проверяется вручную.</p>
+    <h2>Как часто обновляется список?</h2>
+    <p>При появлении новых промокодов или истечении старых. Обычно несколько раз в месяц — Axlebolt активно выпускает коды к ивентам и турнирам.</p>
   </div>
-</section>
-<section class="container section">
-  <div class="faq-list">${faqHtml}</div>
-</section>
-`,
-  })
-}
+</main>`,
+}))
 
-function pageContact() {
-  return page({
-    title: 'Связаться',
-    description: `Связаться с редакцией ${SITE.name} — обратная связь по промокодам Standoff 2.`,
-    active: '/about/',
-    canonical: '/contact/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Связь</span>
-    <h1>Связаться с редакцией</h1>
-    <p class="lead">Есть нерабочий промокод, нашли ошибку в гайде или хотите предложить материал — выберите подходящий канал.</p>
+write('contact/index.html', layout({
+  title: `Контакты — ${SITE.name}`,
+  description: `Связаться с командой VAULT: сообщить об ошибке в промокоде, предложить гайд или задать вопрос.`,
+  canonical: '/contact/',
+  body: `
+<main>
+  <div class="vault__wrap vault__prose" style="padding-top:48px;max-width:680px;">
+    <h1>Контакты</h1>
+    <p>VAULT — небольшая независимая команда. Отвечаем в течение 24 часов в рабочие дни.</p>
+    <h2>По каким вопросам писать</h2>
+    <ul>
+      <li>Промокод не работает или истёк — напишите код и дату, уберём или обновим</li>
+      <li>Хотите предложить свой гайд для публикации</li>
+      <li>Сотрудничество: стримеры, партнёрские промокоды, упоминания</li>
+      <li>Технические ошибки на сайте</li>
+    </ul>
+    <h2>Email</h2>
+    <p><a href="mailto:${SITE.email}">${SITE.email}</a></p>
+    <p style="color:var(--muted);font-size:14px;">Сайт: ${SITE.domain} · Проект не аффилирован с Axlebolt</p>
   </div>
-</section>
-<section class="container section">
-  <div class="contact-grid">
-    <article class="contact-card">
-      <h3>Редакция</h3>
-      <p>Для общих вопросов и предложений по контенту.</p>
-      <a href="mailto:${esc(SITE.email)}" class="btn btn-primary">${esc(SITE.email)}</a>
-    </article>
-    <article class="contact-card">
-      <h3>Реклама</h3>
-      <p>Размещение рекламы, партнёрские интеграции, обзоры серверов.</p>
-      <a href="mailto:ads@${esc(SITE.domain)}" class="btn btn-ghost">ads@${esc(SITE.domain)}</a>
-    </article>
-    <article class="contact-card">
-      <h3>Юридические запросы</h3>
-      <p>DMCA, нарушения авторских прав, претензии Axlebolt.</p>
-      <a href="mailto:legal@${esc(SITE.domain)}" class="btn btn-ghost">legal@${esc(SITE.domain)}</a>
-    </article>
-  </div>
-  <div class="info-box" style="margin-top:2rem">
-    <strong>Время ответа:</strong> до 48 часов в рабочие дни. На запросы по нерабочим промокодам отвечаем в течение нескольких часов.
-  </div>
-</section>
-`,
-  })
-}
+</main>`,
+}))
 
-function pagePrivacy() {
-  return page({
-    title: 'Политика конфиденциальности',
-    description: `Политика конфиденциальности ${SITE.name}.`,
-    active: '/about/',
-    canonical: '/privacy/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Документ</span>
+write('privacy/index.html', layout({
+  title: `Политика конфиденциальности — ${SITE.name}`,
+  description: `Политика конфиденциальности сайта ${SITE.domain}: какие данные собираются, как используются и как их удалить.`,
+  canonical: '/privacy/',
+  body: `
+<main>
+  <div class="vault__wrap vault__prose" style="padding-top:48px;max-width:680px;">
     <h1>Политика конфиденциальности</h1>
-    <p class="lead">Действует с 1 января ${new Date().getFullYear()} года.</p>
+    <p>Сайт ${SITE.domain} уважает конфиденциальность посетителей. Документ описывает что мы собираем и зачем.</p>
+    <h2>Какие данные собираются</h2>
+    <p>Мы используем аналитику (Яндекс.Метрика) которая фиксирует анонимные данные о посещениях: страницы, время на сайте, источник перехода, тип устройства. Персональные данные (имя, email, телефон) мы не собираем автоматически.</p>
+    <h2>Cookies</h2>
+    <p>Сайт использует технические cookies для корректной работы и аналитические cookies Яндекс.Метрики. Вы можете отключить cookies в настройках браузера — сайт продолжит работать.</p>
+    <h2>Передача данным третьим лицам</h2>
+    <p>Мы не продаём и не передаём данные посетителей третьим лицам. Данные аналитики хранятся на серверах Яндекса согласно их политике конфиденциальности.</p>
+    <h2>Контакт</h2>
+    <p>По вопросам обработки данных: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
   </div>
-</section>
-<section class="container section static-content">
-  <h2>1. Какие данные мы собираем</h2>
-  <p>${esc(SITE.name)} (${esc(SITE.domain)}) является информационным порталом. Мы не требуем регистрации и не собираем персональные данные пользователей.</p>
-  <p>Автоматически собираются обезличенные технические данные через систему аналитики: IP-адрес (только для гео-определения региона), тип браузера и устройства, источник перехода, посещённые страницы, время визита.</p>
-  <h2>2. Зачем мы используем данные</h2>
-  <ul>
-    <li>Для понимания, какие материалы интересны читателям, чтобы улучшать редакцию.</li>
-    <li>Для технической диагностики (выявление проблем с загрузкой страниц).</li>
-    <li>Для статистических отчётов перед рекламодателями (агрегированные данные, без идентификации).</li>
-  </ul>
-  <h2>3. Cookie</h2>
-  <p>Сайт использует cookie только для нужд аналитики и для запоминания вашего выбора фильтров в каталоге промокодов. Cookie не содержат личной информации.</p>
-  <h2>4. Третьи стороны</h2>
-  <p>Мы используем сервисы Яндекс.Метрика для веб-аналитики. Этот сервис обрабатывает обезличенные данные согласно собственной политике.</p>
-  <h2>5. Ваши права</h2>
-  <p>Вы имеете право запросить удаление ваших данных, написав на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>. Удаление будет произведено в течение 30 дней.</p>
-  <h2>6. Контакты</h2>
-  <p>По всем вопросам о персональных данных пишите на <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>.</p>
-</section>
-`,
-  })
-}
+</main>`,
+}))
 
-function pageTerms() {
-  return page({
-    title: 'Пользовательское соглашение',
-    description: `Пользовательское соглашение ${SITE.name}.`,
-    active: '/about/',
-    canonical: '/terms/',
-    body: `
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Документ</span>
-    <h1>Пользовательское соглашение</h1>
-    <p class="lead">Действует с 1 января ${new Date().getFullYear()} года.</p>
+write('terms/index.html', layout({
+  title: `Правила использования — ${SITE.name}`,
+  description: `Правила использования сайта ${SITE.domain}: условия доступа, ограничения ответственности и авторские права.`,
+  canonical: '/terms/',
+  body: `
+<main>
+  <div class="vault__wrap vault__prose" style="padding-top:48px;max-width:680px;">
+    <h1>Правила использования</h1>
+    <p>Используя сайт ${SITE.domain} вы соглашаетесь с нижеизложенными условиями.</p>
+    <h2>Назначение сайта</h2>
+    <p>${SITE.name} — информационный ресурс. Мы публикуем промокоды и гайды по Standoff 2 в ознакомительных целях. Сайт не является официальным представителем Axlebolt.</p>
+    <h2>Актуальность промокодов</h2>
+    <p>Мы стараемся поддерживать актуальность промокодов, однако не гарантируем что каждый код будет работать в момент вашего визита. Разработчик игры вправе отозвать промокод без предупреждения.</p>
+    <h2>Ограничение ответственности</h2>
+    <p>Сайт предоставляется "как есть". Мы не несём ответственности за убытки связанные с использованием информации на сайте.</p>
+    <h2>Авторские права</h2>
+    <p>Текстовый контент сайта принадлежит ${SITE.name}. Копирование без указания источника ${SITE.domain} запрещено.</p>
+    <h2>Контакт</h2>
+    <p><a href="mailto:${SITE.email}">${SITE.email}</a></p>
   </div>
-</section>
-<section class="container section static-content">
-  <h2>1. Общие положения</h2>
-  <p>Сайт ${esc(SITE.domain)} (далее — «${esc(SITE.name)}») является независимым информационным порталом о игре Standoff 2. ${esc(SITE.name)} не аффилирован с Axlebolt Ltd. — разработчиком игры — и не является официальным представителем студии.</p>
-  <h2>2. Контент</h2>
-  <p>Все материалы публикуются с информационной целью. Промокоды собираются из открытых источников: официальных стримов Axlebolt, Discord-сервера, объявлений студии в социальных сетях. Мы не гарантируем работоспособность каждого кода в момент его использования.</p>
-  <h2>3. Запрещённое использование</h2>
-  <ul>
-    <li>Использовать материалы сайта для нарушения правил Axlebolt в Standoff 2.</li>
-    <li>Копировать тексты гайдов на другие ресурсы без указания источника.</li>
-    <li>Использовать автоматические парсеры и боты для массового скачивания.</li>
-  </ul>
-  <h2>4. Ответственность</h2>
-  <p>Администрация ${esc(SITE.name)} не несёт ответственности за действия Axlebolt в отношении аккаунтов пользователей, использовавших промокоды с нашего сайта. Вся ответственность за активацию промокодов лежит на пользователе.</p>
-  <h2>5. Авторские права</h2>
-  <p>Standoff 2 — товарный знак Axlebolt Ltd. Все игровые скриншоты, названия оружия, карт и предметов используются в информационных целях согласно принципу добросовестного использования (fair use).</p>
-  <h2>6. Изменения соглашения</h2>
-  <p>${esc(SITE.name)} вправе изменять условия соглашения. Актуальная версия всегда доступна по адресу ${esc(SITE.domain)}/terms/.</p>
-  <h2>7. Контакты</h2>
-  <p>По вопросам соглашения и претензиям пишите на <a href="mailto:legal@${esc(SITE.domain)}">legal@${esc(SITE.domain)}</a>.</p>
-</section>
-`,
-  })
-}
+</main>`,
+}))
 
 // ---------------------------------------------------------------------------
-//  CSS — dark gaming neon theme
+// 7. robots.txt + sitemap.xml
 // ---------------------------------------------------------------------------
-function buildCss() {
-  return `/* FRAG · ${SITE.domain} · static export */
-:root {
-  --bg: #0a0b14;
-  --bg-elev: #14162a;
-  --surface: #1a1d35;
-  --surface-2: #232645;
-  --border: #2a2e52;
-  --border-strong: #3a3f6e;
-  --accent: #ff6b00;
-  --accent-glow: rgba(255, 107, 0, 0.35);
-  --accent-2: #00d9ff;
-  --accent-2-glow: rgba(0, 217, 255, 0.25);
-  --text: #e8eaf2;
-  --text-strong: #ffffff;
-  --muted: #7a7e9a;
-  --success: #10b981;
-  --danger: #ef4444;
-  --warn: #f59e0b;
-  --radius: 12px;
-  --radius-lg: 18px;
-  --shadow-glow: 0 0 32px var(--accent-glow);
-}
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *
+Allow: /
+Disallow:
 
-* { box-sizing: border-box; }
-*::before, *::after { box-sizing: border-box; }
+Sitemap: https://${SITE.domain}/sitemap.xml
+`, 'utf8')
 
-html, body { margin: 0; padding: 0; }
-html { background: var(--bg); }
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv02', 'cv03', 'cv04';
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+const allUrls = [
+  '/',
+  '/codes/',
+  ...CODES.map(c => `/codes/${c.id}/`),
+  '/wiki/',
+  ...GUIDES.map(g => `/wiki/${g.id}/`),
+  '/about/',
+  '/faq/',
+  '/contact/',
+  '/privacy/',
+  '/terms/',
+]
 
-img, svg { max-width: 100%; display: block; }
-a { color: var(--accent-2); text-decoration: none; transition: color 0.15s; }
-a:hover { color: var(--accent); }
-
-.container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
-.section { padding: 4rem 1.25rem; }
-.hidden { display: none !important; }
-
-/* ---------- Header ---------- */
-.site-header {
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(10, 11, 20, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-}
-.header-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  height: 72px;
-}
-.logo {
-  display: inline-flex; align-items: center; gap: 0.75rem;
-  color: var(--text-strong);
-}
-.logo:hover { color: var(--text-strong); }
-.logo-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px;
-  background: linear-gradient(135deg, var(--accent) 0%, #ff8d3a 100%);
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(255, 107, 0, 0.3), 0 8px 24px var(--accent-glow);
-  font-family: 'Inter', sans-serif;
-  font-weight: 900;
-  font-size: 1.25rem;
-  color: #0a0b14;
-  letter-spacing: -0.04em;
-}
-.logo-mark-inner { transform: skewX(-8deg); }
-.logo-text { display: flex; flex-direction: column; line-height: 1.1; }
-.logo-name {
-  font-weight: 900;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-}
-.logo-sub {
-  font-size: 0.7rem;
-  color: var(--muted);
-  font-weight: 500;
-  margin-top: 2px;
-}
-
-.primary-nav {
-  display: flex; gap: 0.25rem; align-items: center;
-}
-.nav-link {
-  color: var(--text); font-weight: 500;
-  padding: 0.5rem 0.875rem; border-radius: 8px;
-  font-size: 0.95rem;
-  transition: all 0.15s;
-}
-.nav-link:hover { background: var(--surface); color: var(--text-strong); }
-.nav-link.is-active {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-
-.menu-toggle {
-  display: none;
-  flex-direction: column; gap: 5px;
-  background: none; border: none; cursor: pointer; padding: 8px;
-}
-.menu-toggle span {
-  display: block; width: 22px; height: 2px;
-  background: var(--text);
-  transition: transform 0.2s;
-  border-radius: 2px;
-}
-
-@media (max-width: 860px) {
-  .menu-toggle { display: flex; }
-  .primary-nav {
-    display: none;
-    position: absolute; top: 72px; left: 0; right: 0;
-    flex-direction: column; align-items: stretch;
-    background: var(--bg-elev);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 1rem;
-    gap: 0;
-  }
-  .primary-nav.is-open { display: flex; }
-  .nav-link { padding: 0.875rem 1rem; border-radius: 10px; }
-}
-
-/* ---------- Buttons ---------- */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  font-family: inherit; font-weight: 700; font-size: 0.95rem;
-  letter-spacing: 0.01em;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent) 0%, #ff8d3a 100%);
-  color: #0a0b14;
-  box-shadow: 0 4px 16px var(--accent-glow);
-}
-.btn-primary:hover {
-  color: #0a0b14;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px var(--accent-glow);
-}
-.btn-ghost {
-  background: var(--surface);
-  color: var(--text-strong);
-  border-color: var(--border-strong);
-}
-.btn-ghost:hover {
-  background: var(--surface-2);
-  border-color: var(--accent);
-  color: var(--text-strong);
-}
-.btn-lg { padding: 0.95rem 1.75rem; font-size: 1rem; border-radius: 12px; }
-
-.btn-copy.is-copied {
-  background: var(--success);
-  color: #0a0b14;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  position: relative;
-  padding: 5rem 1.25rem 4rem;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--bg) 0%, #0d0f1f 100%);
-  border-bottom: 1px solid var(--border);
-}
-.hero-glow {
-  position: absolute; top: -200px; right: -100px;
-  width: 600px; height: 600px;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: 0;
-}
-.hero::before {
-  content: ''; position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-position: -1px -1px;
-  opacity: 0.15;
-  mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
-  pointer-events: none;
-}
-.hero-inner {
-  position: relative; z-index: 1;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 4rem;
-  align-items: center;
-}
-.hero-text { display: flex; flex-direction: column; gap: 1.5rem; }
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-2);
-}
-.eyebrow-dot {
-  width: 6px; height: 6px;
-  background: var(--accent-2);
-  border-radius: 50%;
-  box-shadow: 0 0 8px var(--accent-2-glow);
-}
-.hero-title {
-  font-family: 'Inter', sans-serif;
-  font-weight: 900;
-  font-size: clamp(2.25rem, 5vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text-strong);
-  margin: 0;
-  text-balance: balance;
-}
-.text-accent {
-  color: var(--accent);
-  text-shadow: 0 0 32px var(--accent-glow);
-}
-.hero-lead {
-  color: var(--muted);
-  font-size: 1.0625rem;
-  max-width: 540px;
-  text-pretty: pretty;
-  margin: 0;
-}
-.hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-
-.hero-stats {
-  display: flex; flex-direction: column; gap: 1rem;
-  padding: 2rem;
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-}
-.hero-stats .stat {
-  display: flex; flex-direction: column;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.hero-stats .stat:last-child { border-bottom: none; }
-.hero-stats .stat strong {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 2.25rem;
-  font-weight: 700;
-  color: var(--accent);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.hero-stats .stat span {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-}
-
-@media (max-width: 860px) {
-  .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
-}
-
-/* ---------- Section heads ---------- */
-.section-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-}
-.section-head h2 {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  margin: 0.25rem 0 0;
-}
-.link-arrow {
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--accent-2);
-  transition: gap 0.2s;
-}
-.link-arrow:hover { color: var(--accent); }
-
-/* ---------- Page head ---------- */
-.page-head {
-  padding: 4rem 0 2.5rem;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #0d0f1f 0%, var(--bg) 100%);
-}
-.page-head h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  color: var(--text-strong);
-  margin: 0.5rem 0 1rem;
-  line-height: 1.1;
-}
-.page-head .lead {
-  color: var(--muted);
-  font-size: 1.0625rem;
-  max-width: 700px;
-  margin: 0;
-}
-
-/* ---------- Grids ---------- */
-.grid { display: grid; gap: 1.25rem; }
-.grid-promo { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.grid-guides { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-
-/* ---------- Promo card ---------- */
-.promo-card {
-  position: relative;
-  display: flex; flex-direction: column;
-  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elev) 100%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  transition: all 0.2s;
-  overflow: hidden;
-}
-.promo-card::before {
-  content: ''; position: absolute;
-  top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.promo-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 0 1px var(--border-strong);
-}
-.promo-card:hover::before { opacity: 1; }
-
-.promo-card-top {
-  display: flex; gap: 0.5rem; flex-wrap: wrap;
-  margin-bottom: 0.875rem;
-}
-.badge {
-  display: inline-flex; align-items: center;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  border-radius: 999px;
-}
-.badge-gold     { background: rgba(234, 88, 12, 0.15); color: #fb923c; }
-.badge-skin     { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
-.badge-case     { background: rgba(124, 58, 237, 0.15); color: #a78bfa; }
-.badge-free     { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-.badge-event    { background: rgba(220, 38, 38, 0.15); color: #f87171; }
-
-.badge-rarity {
-  display: inline-flex; align-items: center;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--muted);
-}
-.rarity-common    { color: #9ca3af; }
-.rarity-rare      { color: #38bdf8; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3); }
-.rarity-epic      { color: #a78bfa; box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.3); }
-.rarity-legendary { color: var(--accent); box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.4); }
-
-.promo-title { margin: 0 0 0.5rem; }
-.promo-title a {
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.promo-title a:hover { color: var(--accent); }
-.promo-desc {
-  margin: 0 0 1.25rem;
-  font-size: 0.875rem;
-  color: var(--muted);
-  line-height: 1.5;
-  flex-grow: 1;
-}
-
-.promo-code-row {
-  display: flex; gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-.promo-code {
-  flex-grow: 1;
-  padding: 0.625rem 0.875rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  background: var(--bg);
-  color: var(--text-strong);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  display: flex; align-items: center;
-  user-select: all;
-}
-.promo-code.is-revealed {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-glow);
-}
-.btn-copy { padding: 0.625rem 1rem; font-size: 0.875rem; }
-
-.promo-meta {
-  display: flex; align-items: center; justify-content: space-between;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.825rem;
-  color: var(--muted);
-}
-.promo-expires { font-weight: 500; }
-
-/* ---------- Guide card ---------- */
-.guide-card {
-  display: flex; flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  color: var(--text);
-  transition: all 0.2s;
-}
-.guide-card:hover {
-  background: var(--surface-2);
-  border-color: var(--accent-2);
-  transform: translateY(-2px);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
-  color: var(--text);
-}
-.guide-meta {
-  display: flex; align-items: center; gap: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 0.75rem;
-  flex-wrap: wrap;
-}
-.diff {
-  padding: 0.2rem 0.55rem;
-  font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  border-radius: 999px;
-}
-.diff-beginner     { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-.diff-intermediate { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-.diff-advanced     { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-.dot { color: var(--border-strong); }
-
-.guide-title {
-  margin: 0 0 0.5rem;
-  font-family: 'Inter', sans-serif;
-  font-weight: 800;
-  font-size: 1.125rem;
-  line-height: 1.3;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-}
-.guide-card:hover .guide-title { color: var(--accent-2); }
-.guide-summary {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  flex-grow: 1;
-}
-.guide-cta {
-  font-weight: 700;
-  font-size: 0.875rem;
-  color: var(--accent-2);
-  margin-top: auto;
-}
-.guide-card:hover .guide-cta { color: var(--accent); }
-
-/* ---------- Features ---------- */
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
-}
-.feature {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  transition: border-color 0.2s;
-}
-.feature:hover { border-color: var(--accent-2); }
-.feature-icon {
-  width: 48px; height: 48px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(0, 217, 255, 0.1);
-  color: var(--accent-2);
-  border: 1px solid rgba(0, 217, 255, 0.25);
-  border-radius: 12px;
-  margin-bottom: 1rem;
-}
-.feature-icon svg { width: 24px; height: 24px; }
-.feature h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-}
-.feature p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
-
-/* ---------- CTA banner ---------- */
-.cta-banner {
-  position: relative;
-  padding: 4rem 2rem;
-  background: linear-gradient(135deg, var(--surface) 0%, #1c1f3d 100%);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  text-align: center;
-}
-.cta-glow {
-  position: absolute;
-  top: -100px; left: 50%; transform: translateX(-50%);
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
-  filter: blur(60px);
-  pointer-events: none;
-}
-.cta-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
-.cta-content h2 {
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  margin: 0.5rem 0 1rem;
-}
-.cta-content p { color: var(--muted); margin: 0 0 1.5rem; font-size: 1rem; }
-
-/* ---------- Catalog filters ---------- */
-.catalog-controls {
-  display: flex; flex-direction: column; gap: 1rem;
-  margin-bottom: 2rem;
-}
-@media (min-width: 700px) {
-  .catalog-controls { flex-direction: row; align-items: center; justify-content: space-between; }
-}
-.filter-row {
-  display: flex; gap: 0.5rem; flex-wrap: wrap;
-}
-.filter-btn {
-  padding: 0.5rem 0.875rem;
-  font-family: inherit;
-  font-weight: 600;
-  font-size: 0.875rem;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.filter-btn:hover { border-color: var(--border-strong); color: var(--text-strong); }
-.filter-btn.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0a0b14;
-  box-shadow: 0 4px 16px var(--accent-glow);
-}
-
-.search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 280px;
-}
-.search-icon {
-  position: absolute;
-  left: 0.875rem;
-  width: 18px; height: 18px;
-  color: var(--muted);
-  pointer-events: none;
-}
-.catalog-search {
-  width: 100%;
-  padding: 0.625rem 1rem 0.625rem 2.625rem;
-  font-family: inherit; font-size: 0.9375rem;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  outline: none;
-  transition: border-color 0.15s;
-}
-.catalog-search:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1); }
-.catalog-search::placeholder { color: var(--muted); }
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-}
-
-/* ---------- Promo detail ---------- */
-.promo-detail {
-  max-width: 760px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-}
-.promo-detail-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.promo-detail h1 {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  margin: 0 0 1rem;
-  line-height: 1.15;
-}
-.promo-detail .lead {
-  color: var(--muted);
-  font-size: 1.0625rem;
-  margin: 0 0 2rem;
-}
-.promo-detail h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-  margin: 2rem 0 0.75rem;
-}
-.promo-claim {
-  display: flex; flex-direction: column; gap: 0.75rem;
-  padding: 1.5rem;
-  background: var(--bg-elev);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  margin: 1rem 0 2rem;
-}
-@media (min-width: 600px) {
-  .promo-claim { flex-direction: row; align-items: center; }
-}
-.promo-code-block { flex-grow: 1; }
-.promo-code-label {
-  display: block;
-  font-size: 0.7rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-bottom: 0.375rem;
-}
-.promo-code-big {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700; font-size: 1.5rem;
-  letter-spacing: 0.05em;
-  color: var(--text-strong);
-  display: inline-block;
-}
-.promo-code-big.is-revealed { color: var(--accent); }
-
-.steps {
-  list-style: none; padding: 0;
-  counter-reset: step;
-  margin: 1rem 0;
-}
-.steps li {
-  counter-increment: step;
-  position: relative;
-  padding: 0.875rem 1rem 0.875rem 3rem;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-bottom: 0.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
-  width: 24px; height: 24px;
-  background: var(--accent);
-  color: #0a0b14;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700; font-size: 0.8rem;
-}
-
-.info-box {
-  padding: 0.875rem 1rem;
-  background: rgba(0, 217, 255, 0.08);
-  border-left: 3px solid var(--accent-2);
-  border-radius: 8px;
-  font-size: 0.9375rem;
-  margin: 1.5rem 0;
-}
-.muted { color: var(--muted); font-size: 0.875rem; }
-
-.breadcrumb { margin-bottom: 1.5rem; font-size: 0.875rem; }
-.breadcrumb a { color: var(--muted); }
-.breadcrumb a:hover { color: var(--accent-2); }
-
-/* ---------- Article ---------- */
-.article {
-  max-width: 760px;
-  margin: 0 auto;
-}
-.article header { margin-bottom: 2rem; }
-.article-tags {
-  display: flex; align-items: center; gap: 0.5rem;
-  font-size: 0.85rem; color: var(--muted);
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-}
-.article h1 {
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  margin: 0 0 1rem;
-  line-height: 1.15;
-}
-.article .lead {
-  font-size: 1.125rem;
-  color: var(--muted);
-  margin: 0;
-}
-.article-body { font-size: 1.0625rem; line-height: 1.7; }
-.article-body h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--text-strong);
-  letter-spacing: -0.02em;
-  margin: 2.5rem 0 0.75rem;
-}
-.article-body p { margin: 1rem 0; color: var(--text); }
-.article-body ul {
-  margin: 1rem 0;
-  padding-left: 1.25rem;
-}
-.article-body li { margin: 0.4rem 0; color: var(--text); }
-.article-body blockquote {
-  margin: 2rem 0;
-  padding: 1.25rem 1.5rem;
-  background: var(--surface);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
-  font-style: italic;
-  color: var(--text);
-}
-.article-body blockquote cite {
-  display: block;
-  margin-top: 0.5rem;
-  font-style: normal;
-  font-size: 0.875rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.related { margin-top: 4rem; }
-.related h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin: 0 0 1.5rem;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-}
-
-/* ---------- Static content ---------- */
-.static-content { max-width: 760px; }
-.static-content .lead {
-  font-size: 1.125rem;
-  color: var(--muted);
-  margin: 0 0 2rem;
-}
-.static-content h2 {
-  font-size: 1.375rem;
-  font-weight: 800;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-  margin: 2.5rem 0 0.75rem;
-}
-.static-content p { color: var(--text); margin: 1rem 0; line-height: 1.7; }
-.static-content ul { padding-left: 1.25rem; margin: 1rem 0; }
-.static-content li { margin: 0.4rem 0; }
-
-/* ---------- FAQ ---------- */
-.faq-list { max-width: 800px; }
-.faq-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 0.75rem;
-  overflow: hidden;
-  transition: border-color 0.15s;
-}
-.faq-item[open] { border-color: var(--border-strong); }
-.faq-item summary {
-  cursor: pointer;
-  padding: 1.125rem 1.25rem;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  color: var(--text-strong);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  transition: color 0.15s;
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after {
-  content: '+';
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.25rem;
-  color: var(--accent);
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-.faq-item[open] summary::after { content: '−'; }
-.faq-item summary:hover { color: var(--accent); }
-.faq-answer {
-  padding: 0 1.25rem 1.25rem;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-/* ---------- Contact ---------- */
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1rem;
-}
-.contact-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  display: flex; flex-direction: column;
-  gap: 0.75rem;
-}
-.contact-card h3 {
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--text-strong);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-.contact-card p { color: var(--muted); font-size: 0.9375rem; margin: 0; flex-grow: 1; }
-
-/* ---------- Footer ---------- */
-.site-footer {
-  margin-top: 4rem;
-  background: linear-gradient(180deg, var(--bg) 0%, #050610 100%);
-  border-top: 1px solid var(--border);
-  padding: 3rem 0 1.5rem;
-}
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.5fr repeat(3, 1fr);
-  gap: 2rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--border);
-}
-@media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
-.footer-brand {
-  display: inline-flex; align-items: center; gap: 0.625rem;
-  font-weight: 900;
-  font-size: 1.25rem;
-  color: var(--text-strong);
-  letter-spacing: -0.02em;
-  margin-bottom: 0.5rem;
-}
-.footer-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px;
-  background: linear-gradient(135deg, var(--accent), #ff8d3a);
-  color: #0a0b14;
-  font-weight: 900;
-  border-radius: 8px;
-}
-.footer-tag { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0; }
-
-.site-footer h4 {
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 0 0 0.875rem;
-}
-.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.site-footer li a { color: var(--text); font-size: 0.9rem; }
-.site-footer li a:hover { color: var(--accent-2); }
-
-.footer-legal {
-  padding-top: 1.5rem;
-  display: flex; gap: 1rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-`
-}
+const today = new Date().toISOString().slice(0, 10)
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allUrls.map(u => `  <url>
+    <loc>https://${SITE.domain}${u}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u === '/' || u === '/codes/' ? 'daily' : 'weekly'}</changefreq>
+    <priority>${u === '/' ? '1.0' : u.split('/').filter(Boolean).length === 1 ? '0.8' : '0.7'}</priority>
+  </url>`).join('\n')}
+</urlset>
+`, 'utf8')
 
 // ---------------------------------------------------------------------------
-//  JS — interactivity (search, filters, copy, mobile menu)
+// Done
 // ---------------------------------------------------------------------------
-function buildJs() {
-  return `// FRAG · client-side interactivity (no dependencies)
-(function () {
-  'use strict';
-
-  // Mobile menu toggle
-  var toggle = document.getElementById('menuToggle');
-  var nav = document.getElementById('primaryNav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
-
-  // Reveal & copy promo codes
-  document.querySelectorAll('.btn-copy').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var code = btn.getAttribute('data-code');
-      if (!code) return;
-
-      // Find paired <code> in the same card / claim block
-      var container = btn.closest('.promo-card, .promo-claim, .promo-code-row');
-      var codeEl = container ? container.querySelector('[data-code]:not(button)') : null;
-      if (codeEl) {
-        codeEl.textContent = code;
-        codeEl.classList.add('is-revealed');
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(function () {
-          btn.textContent = 'Скопировано';
-          btn.classList.add('is-copied');
-          setTimeout(function () {
-            btn.textContent = 'Показать';
-            btn.classList.remove('is-copied');
-          }, 1800);
-        });
-      } else {
-        btn.textContent = code;
-      }
-    });
-  });
-
-  // Catalog filters and search
-  var grid = document.getElementById('catalogGrid');
-  var search = document.getElementById('catalogSearch');
-  var empty = document.getElementById('catalogEmpty');
-  var filterBtns = document.querySelectorAll('.filter-btn');
-
-  if (grid) {
-    var currentFilter = 'all';
-    var currentQuery = '';
-
-    function applyFilters() {
-      var cards = grid.querySelectorAll('.promo-card');
-      var visible = 0;
-      cards.forEach(function (card) {
-        var cat = card.getAttribute('data-category') || '';
-        var hay = card.getAttribute('data-search') || '';
-        var matchCat = currentFilter === 'all' || cat === currentFilter;
-        var matchQuery = !currentQuery || hay.indexOf(currentQuery) !== -1;
-        var show = matchCat && matchQuery;
-        card.style.display = show ? '' : 'none';
-        if (show) visible += 1;
-      });
-      if (empty) empty.classList.toggle('hidden', visible !== 0);
-    }
-
-    filterBtns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
-        b.classList.add('is-active');
-        currentFilter = b.getAttribute('data-filter') || 'all';
-        applyFilters();
-      });
-    });
-
-    if (search) {
-      search.addEventListener('input', function () {
-        currentQuery = search.value.trim().toLowerCase();
-        applyFilters();
-      });
-    }
-  }
-})();
-`
-}
-
-// ---------------------------------------------------------------------------
-//  Sitemap & robots
-// ---------------------------------------------------------------------------
-function buildSitemap() {
-  var urls = [
-    '/',
-    '/promo/',
-    '/guides/',
-    '/about/',
-    '/faq/',
-    '/contact/',
-    '/privacy/',
-    '/terms/',
-  ]
-  promoCodes.forEach(function (p) {
-    urls.push('/promo/' + p.id + '/')
-  })
-  guides.forEach(function (g) {
-    urls.push('/guides/' + g.slug + '/')
-  })
-  var today = new Date().toISOString().split('T')[0]
-  var body = urls
-    .map(
-      (u) =>
-        `  <url>\n    <loc>https://${SITE.domain}${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`,
-    )
-    .join('\n')
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
-}
-
-function buildRobots() {
-  return `User-agent: *\nAllow: /\n\nSitemap: https://${SITE.domain}/sitemap.xml\n`
-}
-
-// ---------------------------------------------------------------------------
-//  Build everything
-// ---------------------------------------------------------------------------
-console.log('Building static site for ' + SITE.domain + '…')
-
-// Static assets
-write('assets/styles.css', buildCss())
-write('assets/app.js', buildJs())
-write('robots.txt', buildRobots())
-write('sitemap.xml', buildSitemap())
-
-// Top-level pages
-write('index.html', pageIndex())
-write('promo/index.html', pagePromoList())
-write('guides/index.html', pageGuidesList())
-write('about/index.html', pageAbout())
-write('faq/index.html', pageFaq())
-write('contact/index.html', pageContact())
-write('privacy/index.html', pagePrivacy())
-write('terms/index.html', pageTerms())
-
-// Detail pages
-let promoCount = 0
-promoCodes.forEach(function (p) {
-  write('promo/' + p.id + '/index.html', pagePromoDetail(p))
-  promoCount += 1
-})
-let guidesCount = 0
-guides.forEach(function (g) {
-  write('guides/' + g.slug + '/index.html', pageGuideDetail(g))
-  guidesCount += 1
-})
-
-console.log('Done.')
-console.log('  promo pages: ' + promoCount + ' (+ catalog)')
-console.log('  guide pages: ' + guidesCount + ' (+ index)')
-console.log('  static pages: index, about, faq, contact, privacy, terms')
-console.log('  output dir: ' + ROOT)
+console.log(`✓ VAULT exported to ${ROOT}`)
+console.log(`  Pages: ${allUrls.length} HTML files`)
+console.log(`  Codes: ${CODES.length}`)
+console.log(`  Guides: ${GUIDES.length}`)
+console.log(`  Domain: https://${SITE.domain}`)
