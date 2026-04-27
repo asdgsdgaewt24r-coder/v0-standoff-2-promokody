@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   id                        BIGINT PRIMARY KEY DEFAULT 1,
   redirect_url              TEXT NOT NULL DEFAULT 'https://t.me/standoff2codes',
   active_landing            TEXT NOT NULL DEFAULT 'hrc'
-                            CHECK (active_landing IN ('knife', 'knife2', 'hrc')),
+                            CHECK (active_landing IN ('knife', 'knife2', 'hrc', 'vault')),
   push_prompt_on_cta        BOOLEAN NOT NULL DEFAULT FALSE,
   protection_master_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   reg_redirect_url          TEXT NOT NULL DEFAULT '',
@@ -479,7 +479,7 @@ FROM (VALUES
   ('subscriptions', 'МТС Premium',   'Развлечения и сервисы МТС',               'MTS30',       '30 дней бесплатно',      'https://premium.mts.ru',    40),
   ('subscriptions', 'Okko',          'Фильмы, сериалы, спорт',                  'OKKO14',      '14 дней подписки',       'https://okko.tv',           50),
   ('fashion',       'Lamoda',        'Модная одежда и обувь',                   'LAMODA20',    '20% на первый заказ',    'https://lamoda.ru',         10),
-  ('fashion',       'Золотое Яблоко','Парфюмерия и косметика',                  'ZYA15',       '15% на декоративную косметику','https://goldapple.ru', 20),
+  ('fashion',       'Золотое Яблоко','Парфюмерия и косм��тика',                  'ZYA15',       '15% на декоративную косметику','https://goldapple.ru', 20),
   ('fashion',       'Лэтуаль',       'Косметика и парфюмерия',                  'LETU10',      '10% на первый заказ',    'https://letu.ru',           30),
   ('fashion',       'SPORTMASTER',   'Спортивные товары',                       'SPORT500',    '−500 ₽ от 3000 ₽',       'https://sportmaster.ru',    40)
 ) AS v(slug, service_name, service_description, code, discount, partner_url, sort_order)
