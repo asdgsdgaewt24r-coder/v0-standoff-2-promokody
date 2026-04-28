@@ -3,876 +3,1104 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Furic — гид по промокодам Standoff 2</title>
-<meta name="description" content="Furic — независимый информационный гид: разбираем как работают промокоды в Standoff 2, где их искать у официальных источников и как не попасться на мошеннические схемы." />
+<title>Strixe — журнал о промокодах и мобильных шутерах</title>
+<meta name="description" content="Strixe — независимый онлайн-журнал. Разбираем механику бонус-кодов в Standoff 2, публикуем коды из открытых источников и помогаем игрокам не попасться на мошеннические схемы." />
 <meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#0E1422" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Furic — гид по промокодам Standoff 2" />
+<meta property="og:title" content="Strixe — журнал о промокодах и мобильных шутерах" />
 <meta property="og:description" content="Информационный материал о механике промокодов в Standoff 2, безопасной активации и проверке источников." />
-<meta property="og:site_name" content="Furic" />
+<meta property="og:site_name" content="Strixe" />
+<meta property="og:url" content="https://yarmouthtowing.com/" />
 <meta name="twitter:card" content="summary" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --fc-bg: #FAF6EE;
-    --fc-surface: #FFFFFF;
-    --fc-ink: #161310;
-    --fc-ink-soft: #6B645A;
-    --fc-line: #E6DECF;
-    --fc-accent: #E04E1F;
-    --fc-accent-soft: #FFE7D9;
+    --sx-bg: #F5F1E8;
+    --sx-bg-deep: #0E1422;
+    --sx-paper: #FFFFFF;
+    --sx-ink: #0E1422;
+    --sx-ink-soft: #5C6175;
+    --sx-line: #D9D2C2;
+    --sx-line-deep: rgba(245,241,232,0.12);
+    --sx-lime: #C8FF3A;
+    --sx-lime-soft: rgba(200,255,58,0.18);
+    --sx-coral: #FF5A3C;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
 
   body {
-    background: var(--fc-bg);
-    color: var(--fc-ink);
-    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--sx-bg);
+    color: var(--sx-ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  ::selection { background: var(--fc-ink); color: var(--fc-bg); }
+  ::selection { background: var(--sx-lime); color: var(--sx-ink); }
 
   a { color: inherit; text-decoration: none; }
 
-  .fc-display { font-family: 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.02em; }
-  .fc-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .sx-display { font-family: 'Syne', system-ui, sans-serif; letter-spacing: -0.02em; font-weight: 700; }
+  .sx-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
-  /* HEADER */
-  .fc-header {
+  /* TOP BAR */
+  .sx-topbar {
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: var(--fc-bg);
-    border-bottom: 1px solid var(--fc-line);
+    z-index: 60;
+    background: rgba(245,241,232,0.85);
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid var(--sx-line);
   }
 
-  .fc-header-inner {
-    max-width: 1240px;
+  .sx-topbar-inner {
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 18px 32px;
+    padding: 16px 28px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-  }
-
-  .fc-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 20px;
-    letter-spacing: -0.02em;
-  }
-
-  .fc-logo-mark {
-    width: 32px;
-    height: 32px;
-    background: var(--fc-ink);
-    color: var(--fc-bg);
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-    font-weight: 700;
-    border-radius: 6px;
-  }
-
-  .fc-nav {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    font-size: 14px;
-    color: var(--fc-ink-soft);
-  }
-
-  .fc-nav a:hover { color: var(--fc-ink); }
-
-  @media (max-width: 720px) { .fc-nav { display: none; } }
-
-  .fc-nav-cta {
-    padding: 10px 16px;
-    background: var(--fc-ink);
-    color: var(--fc-bg);
-    border-radius: 999px;
-    font-weight: 500;
-    font-size: 13px;
-  }
-  .fc-nav-cta:hover { background: var(--fc-accent); color: #fff; }
-
-  /* HERO */
-  .fc-hero {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 96px 32px 80px;
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 80px;
-    align-items: center;
-  }
-  @media (max-width: 960px) { .fc-hero { grid-template-columns: 1fr; gap: 56px; padding: 64px 24px 48px; } }
-
-  .fc-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fc-ink-soft);
-    margin-bottom: 28px;
-  }
-
-  .fc-eyebrow::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: var(--fc-accent);
-    border-radius: 50%;
-  }
-
-  .fc-h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(40px, 6vw, 76px);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    margin-bottom: 28px;
-  }
-
-  .fc-h1 em {
-    font-style: italic;
-    font-weight: 500;
-    color: var(--fc-accent);
-  }
-
-  .fc-lead {
-    font-size: 19px;
-    color: var(--fc-ink-soft);
-    line-height: 1.55;
-    max-width: 540px;
-    margin-bottom: 36px;
-  }
-
-  .fc-hero-actions {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-
-  .fc-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 22px;
-    border-radius: 999px;
-    font-size: 15px;
-    font-weight: 500;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: transform .15s ease, background .2s ease, color .2s ease;
-  }
-  .fc-btn-primary { background: var(--fc-ink); color: var(--fc-bg); }
-  .fc-btn-primary:hover { background: var(--fc-accent); transform: translateY(-1px); }
-  .fc-btn-ghost { background: transparent; color: var(--fc-ink); border-color: var(--fc-line); }
-  .fc-btn-ghost:hover { border-color: var(--fc-ink); }
-
-  .fc-hero-card {
-    background: var(--fc-surface);
-    border: 1px solid var(--fc-line);
-    border-radius: 24px;
-    padding: 28px;
-    box-shadow: 0 20px 60px -30px rgba(20,20,20,.18);
-    position: relative;
-  }
-
-  .fc-hero-card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px dashed var(--fc-line);
-  }
-
-  .fc-hero-card-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .fc-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--fc-accent-soft);
-    color: var(--fc-accent);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-
-  .fc-hero-list { display: flex; flex-direction: column; gap: 12px; }
-
-  .fc-hero-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 14px;
-    background: var(--fc-bg);
-    border-radius: 10px;
-    font-size: 13px;
-  }
-
-  .fc-hero-row code {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 600;
-    color: var(--fc-ink);
-    letter-spacing: 0.04em;
-  }
-  .fc-hero-row span { color: var(--fc-ink-soft); }
-
-  /* SECTION SHELL */
-  .fc-section {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 80px 32px;
-  }
-  @media (max-width: 720px) { .fc-section { padding: 56px 24px; } }
-
-  .fc-section-head {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 64px;
-    align-items: end;
-    margin-bottom: 48px;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--fc-line);
-  }
-  @media (max-width: 760px) { .fc-section-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; } }
-
-  .fc-section-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--fc-ink-soft);
-    letter-spacing: 0.08em;
-  }
-
-  .fc-h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(30px, 4vw, 46px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-  }
-
-  /* HOW (3 STEPS) */
-  .fc-steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
     gap: 24px;
   }
-  @media (max-width: 800px) { .fc-steps { grid-template-columns: 1fr; } }
 
-  .fc-step {
-    background: var(--fc-surface);
-    border: 1px solid var(--fc-line);
-    border-radius: 20px;
-    padding: 32px;
-    transition: transform .2s ease, border-color .2s ease;
-  }
-  .fc-step:hover { border-color: var(--fc-ink); transform: translateY(-2px); }
-
-  .fc-step-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 56px;
-    font-weight: 600;
-    color: var(--fc-accent);
-    line-height: 1;
-    margin-bottom: 24px;
+  .sx-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
     letter-spacing: -0.03em;
   }
 
-  .fc-step h3 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 10px;
-    letter-spacing: -0.015em;
-  }
-
-  .fc-step p {
-    color: var(--fc-ink-soft);
-    font-size: 15px;
-    line-height: 1.55;
-  }
-
-  /* CODES */
-  .fc-codes-grid {
+  .sx-brand-glyph {
+    width: 30px;
+    height: 30px;
+    background: var(--sx-ink);
+    color: var(--sx-lime);
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
-  @media (max-width: 760px) { .fc-codes-grid { grid-template-columns: 1fr; } }
-
-  .fc-code {
-    background: var(--fc-surface);
-    border: 1px solid var(--fc-line);
-    border-radius: 18px;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 20px;
-    align-items: start;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .fc-code::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 4px;
-    background: var(--fc-accent);
-  }
-  .fc-code[data-status="expired"]::before { background: var(--fc-ink-soft); opacity: 0.4; }
-
-  .fc-code-meta {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    align-items: center;
-  }
-
-  .fc-code-status {
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: var(--fc-accent-soft);
-    color: var(--fc-accent);
+    place-items: center;
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
     font-weight: 600;
   }
-  .fc-code[data-status="expired"] .fc-code-status {
-    background: transparent;
-    color: var(--fc-ink-soft);
-    border: 1px solid var(--fc-line);
-  }
 
-  .fc-code-date { color: var(--fc-ink-soft); }
-
-  .fc-code-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    margin-bottom: 8px;
-    word-break: break-all;
-  }
-
-  .fc-code-desc {
-    color: var(--fc-ink-soft);
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .fc-copy {
-    align-self: stretch;
+  .sx-topnav {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 6px;
-    min-width: 76px;
-    padding: 16px 12px;
-    border: 1px solid var(--fc-line);
-    background: var(--fc-bg);
-    border-radius: 12px;
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--fc-ink);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    transition: all .15s ease;
+    margin-left: auto;
+    flex-wrap: wrap;
   }
-  .fc-copy:hover { background: var(--fc-ink); color: var(--fc-bg); border-color: var(--fc-ink); }
-  .fc-copy:disabled { opacity: 0.6; cursor: default; }
-  .fc-copy svg { width: 18px; height: 18px; stroke-width: 2; }
 
-  .fc-codes-note {
-    margin-top: 28px;
-    padding: 18px 22px;
-    border-left: 3px solid var(--fc-accent);
-    background: var(--fc-accent-soft);
-    color: var(--fc-ink);
+  .sx-topnav a {
+    padding: 8px 14px;
+    border-radius: 999px;
     font-size: 14px;
-    line-height: 1.55;
-    border-radius: 0 8px 8px 0;
+    color: var(--sx-ink-soft);
+    transition: background .2s, color .2s;
+  }
+  .sx-topnav a:hover { background: var(--sx-ink); color: var(--sx-bg); }
+
+  @media (max-width: 760px) {
+    .sx-topnav a:not(.sx-topnav-issue) { display: none; }
   }
 
-  /* ARTICLE */
-  .fc-article-wrap {
-    display: grid;
-    grid-template-columns: 1fr 720px 1fr;
-    gap: 32px;
-    padding: 80px 32px;
-  }
-  @media (max-width: 1100px) { .fc-article-wrap { grid-template-columns: 1fr; padding: 56px 24px; } }
-
-  .fc-article {
-    grid-column: 2;
-    font-family: 'Inter', sans-serif;
-    font-size: 17px;
-    line-height: 1.75;
-    color: var(--fc-ink);
-  }
-  @media (max-width: 1100px) { .fc-article { grid-column: 1; max-width: 720px; margin: 0 auto; } }
-
-  .fc-article h3 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 26px;
-    font-weight: 600;
-    margin: 48px 0 16px;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .fc-article h3:first-of-type { margin-top: 0; }
-
-  .fc-article p { margin-bottom: 18px; color: var(--fc-ink); }
-  .fc-article strong { font-weight: 600; }
-  .fc-article ul { margin: 12px 0 22px 22px; }
-  .fc-article ul li { margin-bottom: 8px; }
-
-  .fc-article-quote {
-    margin: 32px 0;
-    padding: 24px 28px;
-    border-left: 4px solid var(--fc-accent);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 22px;
-    font-style: italic;
-    line-height: 1.4;
-    color: var(--fc-ink);
-    background: var(--fc-surface);
-    border-radius: 0 12px 12px 0;
-  }
-
-  /* FAQ */
-  .fc-faq-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-  }
-  @media (max-width: 760px) { .fc-faq-grid { grid-template-columns: 1fr; gap: 24px; } }
-
-  .fc-faq-item {
-    padding: 24px 0;
-    border-top: 1px solid var(--fc-line);
-  }
-
-  .fc-faq-q {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    letter-spacing: -0.01em;
-  }
-
-  .fc-faq-a { color: var(--fc-ink-soft); font-size: 15px; line-height: 1.6; }
-
-  /* ABOUT BAND */
-  .fc-band {
-    background: var(--fc-ink);
-    color: var(--fc-bg);
-    padding: 96px 32px;
-    margin-top: 40px;
-  }
-
-  .fc-band-inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 64px;
-    align-items: center;
-  }
-  @media (max-width: 800px) { .fc-band-inner { grid-template-columns: 1fr; gap: 32px; } }
-
-  .fc-band h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(28px, 4vw, 44px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-  }
-
-  .fc-band h2 em {
-    font-style: italic;
-    color: var(--fc-accent);
-    font-weight: 500;
-  }
-
-  .fc-band p {
-    color: rgba(250, 246, 238, 0.7);
-    font-size: 17px;
-    line-height: 1.6;
-  }
-
-  .fc-stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 28px;
-  }
-
-  .fc-stat-num {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 40px;
-    font-weight: 600;
-    color: var(--fc-accent);
-    letter-spacing: -0.02em;
-  }
-
-  .fc-stat-label {
-    font-family: 'JetBrains Mono', monospace;
+  .sx-topnav-issue {
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--sx-ink) !important;
+    border: 1px solid var(--sx-line);
+    background: var(--sx-paper);
+  }
+  .sx-topnav-issue:hover { background: var(--sx-lime) !important; border-color: var(--sx-ink); }
+
+  /* HERO */
+  .sx-hero {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 120px 28px 80px;
+    text-align: center;
+  }
+  @media (max-width: 760px) { .sx-hero { padding: 80px 24px 56px; } }
+
+  .sx-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    border: 1px solid var(--sx-line);
+    border-radius: 999px;
+    background: var(--sx-paper);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sx-ink-soft);
+    margin-bottom: 36px;
+  }
+  .sx-kicker::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--sx-coral);
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(255,90,60,0.6);
+    animation: sx-pulse 2s infinite;
+  }
+  @keyframes sx-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,90,60,0.6); }
+    70% { box-shadow: 0 0 0 10px rgba(255,90,60,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,90,60,0); }
+  }
+
+  .sx-hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(44px, 7.5vw, 100px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0 auto 32px;
+    max-width: 14ch;
+  }
+
+  .sx-hero-title mark {
+    background: var(--sx-lime);
+    color: var(--sx-ink);
+    padding: 0 0.15em;
+    border-radius: 6px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .sx-hero-lead {
+    font-size: clamp(17px, 1.6vw, 21px);
+    color: var(--sx-ink-soft);
+    line-height: 1.55;
+    max-width: 640px;
+    margin: 0 auto 44px;
+  }
+
+  .sx-hero-cta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .sx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 26px;
+    border-radius: 999px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .15s, background .2s, color .2s, border-color .2s;
+  }
+  .sx-btn-solid { background: var(--sx-ink); color: var(--sx-bg); }
+  .sx-btn-solid:hover { background: var(--sx-lime); color: var(--sx-ink); transform: translateY(-1px); }
+  .sx-btn-line { background: transparent; color: var(--sx-ink); border-color: var(--sx-ink); }
+  .sx-btn-line:hover { background: var(--sx-ink); color: var(--sx-bg); }
+
+  /* HERO METRICS */
+  .sx-metrics {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 28px 100px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--sx-line);
+    border-bottom: 1px solid var(--sx-line);
+  }
+  @media (max-width: 760px) { .sx-metrics { grid-template-columns: repeat(2, 1fr); padding-bottom: 56px; } }
+
+  .sx-metrics > div {
+    padding: 28px 24px;
+    border-right: 1px solid var(--sx-line);
+  }
+  .sx-metrics > div:last-child { border-right: 0; }
+  @media (max-width: 760px) {
+    .sx-metrics > div:nth-child(2) { border-right: 0; }
+    .sx-metrics > div:nth-child(1), .sx-metrics > div:nth-child(2) { border-bottom: 1px solid var(--sx-line); }
+  }
+
+  .sx-metric-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 3.5vw, 44px);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .sx-metric-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: rgba(250, 246, 238, 0.5);
-    margin-top: 4px;
+    color: var(--sx-ink-soft);
   }
 
-  /* FOOTER */
-  .fc-footer {
-    background: var(--fc-bg);
-    border-top: 1px solid var(--fc-line);
-    padding: 56px 32px 32px;
+  /* GENERIC SECTION */
+  .sx-sec {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 100px 28px;
   }
-  .fc-footer-inner { max-width: 1240px; margin: 0 auto; }
+  @media (max-width: 760px) { .sx-sec { padding: 64px 24px; } }
 
-  .fc-footer-grid {
+  .sx-sec-head {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 48px;
-    padding-bottom: 40px;
-    border-bottom: 1px solid var(--fc-line);
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    margin-bottom: 64px;
+    align-items: end;
   }
-  @media (max-width: 800px) { .fc-footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+  @media (max-width: 760px) { .sx-sec-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 40px; } }
 
-  .fc-footer-col h4 {
-    font-family: 'JetBrains Mono', monospace;
+  .sx-sec-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--sx-ink-soft);
+    padding-top: 8px;
+    border-top: 2px solid var(--sx-ink);
+  }
+
+  .sx-h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 16ch;
+  }
+
+  /* TIMELINE STEPS */
+  .sx-timeline {
+    position: relative;
+    padding-left: 80px;
+  }
+  @media (max-width: 760px) { .sx-timeline { padding-left: 56px; } }
+
+  .sx-timeline::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--sx-line);
+  }
+  @media (max-width: 760px) { .sx-timeline::before { left: 22px; } }
+
+  .sx-step {
+    position: relative;
+    padding: 28px 0 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .sx-step { grid-template-columns: 1fr; gap: 16px; padding-bottom: 40px; } }
+
+  .sx-step:last-child { padding-bottom: 0; }
+
+  .sx-step::before {
+    content: '';
+    position: absolute;
+    left: -65px;
+    top: 32px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sx-bg);
+    border: 2px solid var(--sx-ink);
+  }
+  @media (max-width: 760px) { .sx-step::before { left: -41px; } }
+
+  .sx-step:nth-child(1)::before { background: var(--sx-lime); border-color: var(--sx-ink); }
+
+  .sx-step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--sx-ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .sx-step h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--sx-ink);
+  }
+
+  .sx-step-body {
+    font-size: 16px;
+    color: var(--sx-ink-soft);
+    line-height: 1.65;
+  }
+  .sx-step-body strong { color: var(--sx-ink); font-weight: 600; }
+
+  /* CODES — TERMINAL STYLE */
+  .sx-codes-wrap {
+    background: var(--sx-bg-deep);
+    color: var(--sx-bg);
+    border-radius: 28px;
+    padding: 48px 36px;
+    box-shadow: 0 30px 60px -30px rgba(14,20,34,0.4);
+  }
+  @media (max-width: 760px) { .sx-codes-wrap { padding: 32px 20px; border-radius: 18px; } }
+
+  .sx-codes-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--sx-line-deep);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: rgba(245,241,232,0.55);
+    letter-spacing: 0.08em;
+  }
+  .sx-codes-bar-dots { display: inline-flex; gap: 6px; }
+  .sx-codes-bar-dots span {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(245,241,232,0.18);
+  }
+  .sx-codes-bar-dots span:first-child { background: var(--sx-coral); }
+  .sx-codes-bar-dots span:nth-child(2) { background: var(--sx-lime); }
+
+  .sx-codes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 1000px) { .sx-codes-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .sx-codes-grid { grid-template-columns: 1fr; } }
+
+  .sx-code {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--sx-line-deep);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+    transition: background .2s, border-color .2s, transform .15s;
+    position: relative;
+  }
+  .sx-code:hover { background: rgba(200,255,58,0.06); border-color: var(--sx-lime-soft); transform: translateY(-2px); }
+
+  .sx-code[data-status="expired"] { opacity: 0.55; }
+
+  .sx-code-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,241,232,0.55);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .sx-code-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sx-lime);
+    font-weight: 500;
+  }
+  .sx-code-badge::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--sx-lime);
+  }
+  .sx-code[data-status="expired"] .sx-code-badge { color: rgba(245,241,232,0.5); }
+  .sx-code[data-status="expired"] .sx-code-badge::before { background: rgba(245,241,232,0.4); }
+
+  .sx-code-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--sx-bg);
+    word-break: break-all;
+    margin-bottom: 6px;
+  }
+
+  .sx-code-desc {
+    font-size: 13px;
+    color: rgba(245,241,232,0.6);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .sx-code-copy {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--sx-line-deep);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--sx-bg);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .sx-code-copy:hover { background: var(--sx-lime); color: var(--sx-ink); border-color: var(--sx-lime); }
+  .sx-code-copy:disabled { background: var(--sx-lime-soft); color: var(--sx-lime); border-color: var(--sx-lime-soft); cursor: default; }
+  .sx-code-copy svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  .sx-codes-foot {
+    margin-top: 24px;
+    padding: 18px 22px;
+    background: rgba(200,255,58,0.06);
+    border: 1px solid var(--sx-lime-soft);
+    border-radius: 12px;
+    font-size: 13px;
+    color: rgba(245,241,232,0.85);
+    line-height: 1.55;
+  }
+  .sx-codes-foot strong { color: var(--sx-lime); font-weight: 600; }
+
+  /* ARTICLE — TWO COLUMN WITH STICKY TOC */
+  .sx-article-wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 100px 28px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) { .sx-article-wrap { grid-template-columns: 1fr; gap: 32px; padding: 64px 24px; } }
+
+  .sx-toc {
+    position: sticky;
+    top: 100px;
+    padding-top: 8px;
+  }
+  @media (max-width: 1000px) { .sx-toc { position: static; } }
+
+  .sx-toc-label {
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--fc-ink-soft);
+    color: var(--sx-ink-soft);
     margin-bottom: 16px;
+    padding-top: 8px;
+    border-top: 2px solid var(--sx-ink);
+  }
+
+  .sx-toc ol {
+    list-style: none;
+    counter-reset: toc;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sx-toc li {
+    counter-increment: toc;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .sx-toc a {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: var(--sx-ink);
+    transition: background .15s, color .15s;
+  }
+  .sx-toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--sx-ink-soft);
+    margin-top: 2px;
+  }
+  .sx-toc a:hover { background: var(--sx-paper); color: var(--sx-ink); }
+
+  .sx-article {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    max-width: 720px;
+  }
+
+  .sx-article-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-bottom: 36px;
+  }
+
+  .sx-article h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 56px 0 14px;
+    scroll-margin-top: 100px;
+  }
+  .sx-article h3:first-of-type { margin-top: 0; }
+
+  .sx-article p { margin-bottom: 18px; }
+  .sx-article strong { font-weight: 600; }
+  .sx-article ul { margin: 12px 0 22px 22px; }
+  .sx-article ul li { margin-bottom: 8px; }
+
+  .sx-pull {
+    margin: 40px 0;
+    padding: 28px 32px;
+    background: var(--sx-ink);
+    color: var(--sx-bg);
+    border-radius: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    position: relative;
+  }
+  .sx-pull::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 24px;
+    font-size: 80px;
+    color: var(--sx-lime);
+    line-height: 1;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .sx-callout {
+    margin: 32px 0;
+    padding: 22px 24px;
+    background: var(--sx-lime-soft);
+    border-left: 4px solid var(--sx-ink);
+    border-radius: 0 12px 12px 0;
+  }
+  .sx-callout strong { display: block; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; margin-bottom: 8px; text-transform: uppercase; }
+
+  /* ABOUT — SPLIT */
+  .sx-about {
+    background: var(--sx-bg-deep);
+    color: var(--sx-bg);
+    padding: 110px 28px;
+  }
+
+  .sx-about-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 5fr 4fr;
+    gap: 80px;
+    align-items: center;
+  }
+  @media (max-width: 900px) { .sx-about-inner { grid-template-columns: 1fr; gap: 40px; } }
+
+  .sx-about-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(245,241,232,0.55);
+    margin-bottom: 24px;
+    padding-top: 8px;
+    border-top: 2px solid var(--sx-lime);
+    display: inline-block;
+  }
+
+  .sx-about h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4.5vw, 56px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .sx-about p {
+    font-size: 17px;
+    color: rgba(245,241,232,0.7);
+    line-height: 1.65;
+    max-width: 540px;
+  }
+
+  .sx-about-side {
+    background: rgba(245,241,232,0.04);
+    border: 1px solid var(--sx-line-deep);
+    border-radius: 22px;
+    padding: 36px;
+  }
+
+  .sx-about-side h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 22px;
+    letter-spacing: -0.015em;
+  }
+
+  .sx-side-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sx-side-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--sx-line-deep);
+    font-size: 14px;
+  }
+  .sx-side-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .sx-side-row span { color: rgba(245,241,232,0.6); }
+  .sx-side-row strong { font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: var(--sx-lime); letter-spacing: 0.02em; }
+
+  /* FAQ — NATIVE DETAILS */
+  .sx-faq-list {
+    max-width: 880px;
+  }
+
+  .sx-faq-list details {
+    border-top: 1px solid var(--sx-line);
+    padding: 0;
+  }
+  .sx-faq-list details:last-child { border-bottom: 1px solid var(--sx-line); }
+
+  .sx-faq-list summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(18px, 1.8vw, 21px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .sx-faq-list summary::-webkit-details-marker { display: none; }
+
+  .sx-faq-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--sx-ink);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition: transform .25s, background .2s, color .2s;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .sx-faq-list details[open] .sx-faq-icon {
+    background: var(--sx-ink);
+    color: var(--sx-lime);
+    transform: rotate(45deg);
+  }
+
+  .sx-faq-list details > div {
+    padding: 0 60px 24px 0;
+    color: var(--sx-ink-soft);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* FOOTER */
+  .sx-footer {
+    background: var(--sx-bg);
+    border-top: 1px solid var(--sx-line);
+    padding: 80px 28px 32px;
+  }
+  .sx-footer-inner { max-width: 1320px; margin: 0 auto; }
+
+  .sx-footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 56px;
+    padding-bottom: 64px;
+    border-bottom: 1px solid var(--sx-line);
+  }
+  @media (max-width: 800px) { .sx-footer-top { grid-template-columns: 1fr 1fr; gap: 36px; } }
+
+  .sx-footer-tag { color: var(--sx-ink-soft); max-width: 360px; line-height: 1.6; font-size: 14px; margin-top: 18px; }
+
+  .sx-footer-col h5 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--sx-ink-soft);
+    margin-bottom: 18px;
     font-weight: 500;
   }
 
-  .fc-footer-col a, .fc-footer-col p {
+  .sx-footer-col a {
     display: block;
-    color: var(--fc-ink);
+    color: var(--sx-ink);
     font-size: 14px;
-    margin-bottom: 8px;
-    line-height: 1.6;
+    margin-bottom: 10px;
+    line-height: 1.5;
   }
-  .fc-footer-col a:hover { color: var(--fc-accent); }
+  .sx-footer-col a:hover { color: var(--sx-coral); }
 
-  .fc-footer-bottom {
+  .sx-footer-bot {
+    padding-top: 28px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
-    padding-top: 28px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
-    color: var(--fc-ink-soft);
+    color: var(--sx-ink-soft);
     letter-spacing: 0.04em;
   }
 
-  /* COOKIE BANNER */
-  .fc-cookie {
+  /* COOKIES */
+  .sx-cookie {
     position: fixed;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
-    max-width: 480px;
+    bottom: 18px;
+    left: 18px;
+    right: 18px;
+    max-width: 460px;
     margin: 0 auto;
-    background: var(--fc-ink);
-    color: var(--fc-bg);
+    background: var(--sx-bg-deep);
+    color: var(--sx-bg);
     padding: 18px 22px;
     border-radius: 16px;
-    box-shadow: 0 20px 60px -20px rgba(0,0,0,.4);
+    box-shadow: 0 20px 60px -20px rgba(14,20,34,0.5);
     z-index: 100;
     display: flex;
     gap: 16px;
     align-items: center;
     font-size: 13px;
     line-height: 1.5;
-    transform: translateY(0);
-    transition: transform .3s ease, opacity .3s ease;
+    transition: transform .3s, opacity .3s;
   }
-  .fc-cookie.hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
-  .fc-cookie a { color: var(--fc-accent); text-decoration: underline; }
-  .fc-cookie button {
+  .sx-cookie.hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
+  .sx-cookie a { color: var(--sx-lime); text-decoration: underline; }
+  .sx-cookie button {
     flex-shrink: 0;
-    background: var(--fc-accent);
-    color: #fff;
-    border: none;
-    padding: 10px 16px;
+    background: var(--sx-lime);
+    color: var(--sx-ink);
+    border: 0;
+    padding: 10px 18px;
     border-radius: 999px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'IBM Plex Sans', sans-serif;
     font-weight: 500;
     font-size: 13px;
     cursor: pointer;
   }
-  .fc-cookie button:hover { background: #fff; color: var(--fc-ink); }
+  .sx-cookie button:hover { background: var(--sx-bg); color: var(--sx-bg-deep); }
 </style>
 </head>
-<body>
+<body id="top">
 
-<!-- HEADER -->
-<header class="fc-header">
-  <div class="fc-header-inner">
-    <a href="#top" class="fc-logo">
-      <span class="fc-logo-mark">F</span>
-      <span>Furic</span>
+<!-- TOP BAR -->
+<header class="sx-topbar">
+  <div class="sx-topbar-inner">
+    <a href="#top" class="sx-brand">
+      <span class="sx-brand-glyph">/S</span>
+      <span>Strixe</span>
     </a>
-    <nav class="fc-nav">
-      <a href="#how">Как это работает</a>
-      <a href="#codes">Коды</a>
-      <a href="#article">Разбор</a>
-      <a href="#faq">Вопросы</a>
+    <nav class="sx-topnav">
+      <a href="#flow">Активация</a>
+      <a href="#archive">Архив кодов</a>
+      <a href="#read">Разбор</a>
+      <a href="#faq">FAQ</a>
+      <a href="#editorial" class="sx-topnav-issue">№ 04 / 2026</a>
     </nav>
-    <a href="#about" class="fc-nav-cta">О проекте</a>
   </div>
 </header>
 
 <!-- HERO -->
-<section class="fc-hero" id="top">
-  <div>
-    <div class="fc-eyebrow">Информационный гид · Издание 04 · 2026</div>
-    <h1 class="fc-display fc-h1">
-      Промокоды Standoff 2 — <em>как они работают</em> на самом деле
-    </h1>
-    <p class="fc-lead">
-      Furic — независимый редакционный гид. Объясняем механику бонус-кодов в Standoff 2, показываем актуальные коды из открытых источников и помогаем отличить официальные программы от мошеннических.
-    </p>
-    <div class="fc-hero-actions">
-      <a href="#codes" class="fc-btn fc-btn-primary">
-        Смотреть коды
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-      <a href="#article" class="fc-btn fc-btn-ghost">Прочитать разбор</a>
-    </div>
-  </div>
-
-  <div class="fc-hero-card">
-    <div class="fc-hero-card-head">
-      <span class="fc-hero-card-title">Последние записи журнала</span>
-      <span class="fc-pill">LIVE</span>
-    </div>
-    <div class="fc-hero-list">
-      <div class="fc-hero-row"><code>SKY2024</code><span>обновлено · апр</span></div>
-      <div class="fc-hero-row"><code>BLAZE</code><span>обновлено · апр</span></div>
-      <div class="fc-hero-row"><code>WATERFALL</code><span>обновлено · мар</span></div>
-      <div class="fc-hero-row"><code>LEGEND</code><span>обновлено · мар</span></div>
-    </div>
+<section class="sx-hero">
+  <div class="sx-kicker">Независимый редакционный журнал</div>
+  <h1 class="sx-hero-title">
+    Промокоды <mark>Standoff 2</mark> без мифов и обмана
+  </h1>
+  <p class="sx-hero-lead">
+    Strixe собирает бонус-коды из открытых источников, объясняет как они работают на стороне сервера и помогает игрокам не попадаться на схемы со сбором учётных записей.
+  </p>
+  <div class="sx-hero-cta">
+    <a href="#archive" class="sx-btn sx-btn-solid">
+      Перейти к архиву
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#read" class="sx-btn sx-btn-line">Прочитать разбор</a>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="fc-section" id="how">
-  <div class="fc-section-head">
-    <div class="fc-section-num">// 01 — Как это работает</div>
-    <h2 class="fc-display fc-h2">Три шага активации кода в игре</h2>
+<!-- HERO METRICS -->
+<div class="sx-metrics">
+  <div>
+    <div class="sx-metric-num">07</div>
+    <div class="sx-metric-label">Кодов в выпуске</div>
+  </div>
+  <div>
+    <div class="sx-metric-num">2.5K</div>
+    <div class="sx-metric-label">Слов разбора</div>
+  </div>
+  <div>
+    <div class="sx-metric-num">04</div>
+    <div class="sx-metric-label">Год работы редакции</div>
+  </div>
+  <div>
+    <div class="sx-metric-num">0 ₽</div>
+    <div class="sx-metric-label">Стоимость для читателя</div>
+  </div>
+</div>
+
+<!-- FLOW (TIMELINE) -->
+<section class="sx-sec" id="flow">
+  <div class="sx-sec-head">
+    <div class="sx-sec-tag">/ Раздел 01 — Активация</div>
+    <h2 class="sx-h2">Что происходит, когда игрок вводит код</h2>
   </div>
 
-  <div class="fc-steps">
-    <div class="fc-step">
-      <div class="fc-step-num">01</div>
-      <h3>Открыть профиль</h3>
-      <p>Запустите Standoff 2 на телефоне, авторизуйтесь и перейдите в раздел «Профиль» — кнопка слева внизу главного экрана.</p>
+  <div class="sx-timeline">
+    <div class="sx-step">
+      <div>
+        <div class="sx-step-num">SHAG · 01</div>
+        <h3>Открытие профиля внутри игры</h3>
+      </div>
+      <div class="sx-step-body">
+        Игрок запускает Standoff 2 и переходит в раздел «Профиль» — иконка слева внизу главного экрана. Активация работает только для аутентифицированной учётной записи: гостевые сессии не подходят.
+      </div>
     </div>
-    <div class="fc-step">
-      <div class="fc-step-num">02</div>
-      <h3>Найти поле ввода</h3>
-      <p>В профиле выберите пункт «Активация кода». Поле находится в нижней части настроек учётной записи.</p>
+
+    <div class="sx-step">
+      <div>
+        <div class="sx-step-num">SHAG · 02</div>
+        <h3>Поле ввода в настройках</h3>
+      </div>
+      <div class="sx-step-body">
+        В настройках профиля есть пункт «Активация кода». Поле принимает <strong>буквенно-цифровую строку</strong> длиной до 16 символов, регистр обычно не важен. Никаких сторонних сайтов и логинов на этом этапе быть не должно.
+      </div>
     </div>
-    <div class="fc-step">
-      <div class="fc-step-num">03</div>
-      <h3>Ввести и подтвердить</h3>
-      <p>Скопируйте код из таблицы ниже, вставьте в поле и нажмите «Применить». Если код актуален — награда зачислится моментально.</p>
+
+    <div class="sx-step">
+      <div>
+        <div class="sx-step-num">SHAG · 03</div>
+        <h3>Серверная проверка</h3>
+      </div>
+      <div class="sx-step-body">
+        Серверы Axlebolt сверяют введённую строку со своей базой. Если запись найдена и лимит активаций не исчерпан — на учётную запись начисляется бонус. Если код устарел или уже использован — приходит уведомление об ошибке.
+      </div>
+    </div>
+
+    <div class="sx-step">
+      <div>
+        <div class="sx-step-num">SHAG · 04</div>
+        <h3>Зачисление награды</h3>
+      </div>
+      <div class="sx-step-body">
+        Большинство бонусов отображаются мгновенно — внутриигровая валюта в кошельке, декоративные предметы в инвентаре. В редких случаях для отдельных типов наград нужен перезаход в игру.
+      </div>
     </div>
   </div>
 </section>
 
 <!-- CODES -->
-<section class="fc-section" id="codes">
-  <div class="fc-section-head">
-    <div class="fc-section-num">// 02 — Каталог</div>
-    <h2 class="fc-display fc-h2">Известные коды из открытых источников</h2>
+<section class="sx-sec" id="archive">
+  <div class="sx-sec-head">
+    <div class="sx-sec-tag">/ Раздел 02 — Архив</div>
+    <h2 class="sx-h2">Известные коды из открытых источников</h2>
   </div>
 
-  <div class="fc-codes-grid">
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 18 апр</span>
-        </div>
-        <div class="fc-code-value">SKY2024</div>
-        <div class="fc-code-desc">Стартовый бонус: внутриигровая валюта при первой активации.</div>
-      </div>
-      <button class="fc-copy" data-code="SKY2024">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
+  <div class="sx-codes-wrap">
+    <div class="sx-codes-bar">
+      <span class="sx-codes-bar-dots"><span></span><span></span><span></span></span>
+      <span>~/strixe/archive/2026-04 · 7 entries</span>
     </div>
 
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 16 апр</span>
+    <div class="sx-codes-grid">
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>18 апр</span>
         </div>
-        <div class="fc-code-value">BLAZE</div>
-        <div class="fc-code-desc">Декоративный набор для оружия начального ранга.</div>
+        <div class="sx-code-value">SKY2024</div>
+        <div class="sx-code-desc">Стартовый бонус: внутриигровая валюта при первой активации.</div>
+        <button class="sx-code-copy" data-code="SKY2024">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
       </div>
-      <button class="fc-copy" data-code="BLAZE">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
+
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>16 апр</span>
+        </div>
+        <div class="sx-code-value">BLAZE</div>
+        <div class="sx-code-desc">Декоративный набор для оружия начального ранга.</div>
+        <button class="sx-code-copy" data-code="BLAZE">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>12 апр</span>
+        </div>
+        <div class="sx-code-value">WATERFALL</div>
+        <div class="sx-code-desc">Косметический бонус из партнёрской медиа-программы.</div>
+        <button class="sx-code-copy" data-code="WATERFALL">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>09 апр</span>
+        </div>
+        <div class="sx-code-value">LEGEND</div>
+        <div class="sx-code-desc">Архивный код события — может быть отключён без анонса.</div>
+        <button class="sx-code-copy" data-code="LEGEND">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>04 апр</span>
+        </div>
+        <div class="sx-code-value">AIM4HEAD</div>
+        <div class="sx-code-desc">Бонус, упомянутый в профильном сообществе разработчика.</div>
+        <button class="sx-code-copy" data-code="AIM4HEAD">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <div class="sx-code" data-status="active">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Действует</span>
+          <span>28 мар</span>
+        </div>
+        <div class="sx-code-value">PROMOSTAFF</div>
+        <div class="sx-code-desc">Информационный код для тестового зачисления — без существенного содержания.</div>
+        <button class="sx-code-copy" data-code="PROMOSTAFF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
+
+      <div class="sx-code" data-status="expired">
+        <div class="sx-code-row">
+          <span class="sx-code-badge">Архив</span>
+          <span>фев</span>
+        </div>
+        <div class="sx-code-value">WINTER2025</div>
+        <div class="sx-code-desc">Сезонный код зимнего события. Оставлен для истории.</div>
+        <button class="sx-code-copy" data-code="WINTER2025">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Копировать</span>
+        </button>
+      </div>
     </div>
 
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 12 апр</span>
-        </div>
-        <div class="fc-code-value">WATERFALL</div>
-        <div class="fc-code-desc">Косметический бонус от партнёрской медиа-программы.</div>
-      </div>
-      <button class="fc-copy" data-code="WATERFALL">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
-    </div>
-
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 09 апр</span>
-        </div>
-        <div class="fc-code-value">LEGEND</div>
-        <div class="fc-code-desc">Архивный код события — может быть отключён без уведомления.</div>
-      </div>
-      <button class="fc-copy" data-code="LEGEND">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
-    </div>
-
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 04 апр</span>
-        </div>
-        <div class="fc-code-value">AIM4HEAD</div>
-        <div class="fc-code-desc">Бонус, упомянутый в профильном сообществе разработчика.</div>
-      </div>
-      <button class="fc-copy" data-code="AIM4HEAD">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
-    </div>
-
-    <div class="fc-code" data-status="active">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Активен</span>
-          <span class="fc-code-date">Обновлён 28 мар</span>
-        </div>
-        <div class="fc-code-value">PROMOSTAFF</div>
-        <div class="fc-code-desc">Информационный код для тестового зачисления — без существенного содержания.</div>
-      </div>
-      <button class="fc-copy" data-code="PROMOSTAFF">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
-    </div>
-
-    <div class="fc-code" data-status="expired">
-      <div>
-        <div class="fc-code-meta">
-          <span class="fc-code-status">Истёк</span>
-          <span class="fc-code-date">Архив · фев</span>
-        </div>
-        <div class="fc-code-value">WINTER2025</div>
-        <div class="fc-code-desc">Сезонный код зимнего события. Оставлен в каталоге для истории.</div>
-      </div>
-      <button class="fc-copy" data-code="WINTER2025">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span>Копир.</span>
-      </button>
-    </div>
+    <p class="sx-codes-foot">
+      <strong>Дисклеймер.</strong> Strixe не является разработчиком игры и не выпускает коды. Мы публикуем строки, упомянутые в открытых источниках — социальных сетях разработчика, материалах партнёров и общедоступных сообществах. Работоспособность каждого конкретного кода не гарантируется: акции могут заканчиваться без предупреждения.
+    </p>
   </div>
-
-  <p class="fc-codes-note">
-    <strong>Важно:</strong> мы публикуем коды, упомянутые в открытых источниках — социальных сетях разработчика, материалах партнёров и игровом сообществе. Furic не выпускает коды и не гарантирует их работоспособность: акции могут заканчиваться без предупреждения. Если код не сработал — значит, лимит активаций исчерпан или акция завершена.
-  </p>
 </section>
 
 <!-- ARTICLE -->
-<section class="fc-article-wrap" id="article">
-  <article class="fc-article">
-    <div class="fc-section-num" style="margin-bottom: 16px;">// 03 — Разбор темы</div>
-    <h2 class="fc-display" style="font-size: clamp(28px, 4vw, 42px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 32px;">Что такое промокоды в Standoff 2 и зачем они нужны</h2>
+<section class="sx-article-wrap" id="read">
+  <aside class="sx-toc">
+    <div class="sx-toc-label">Содержание</div>
+    <ol>
+      <li><a href="#a-game">Что такое Standoff 2</a></li>
+      <li><a href="#a-code">Что такое промокод</a></li>
+      <li><a href="#a-why">Зачем разработчик их выпускает</a></li>
+      <li><a href="#a-where">Где искать настоящие коды</a></li>
+      <li><a href="#a-myths">Распространённые мифы</a></li>
+      <li><a href="#a-safe">Безопасность аккаунта</a></li>
+      <li><a href="#a-end">Итог</a></li>
+    </ol>
+  </aside>
 
-    <h3>Что такое Standoff 2</h3>
-    <p>Standoff 2 — это мобильный командный шутер от первого лица, разработанный студией Axlebolt. Игра вышла в 2017 году и собрала аудиторию более 200 миллионов скачиваний на платформах iOS и Android. По формату партии напоминает классические компьютерные тактические шутеры: две команды по пять человек играют за «защитников» и «атакующих», цель — заложить или предотвратить установку взрывного устройства.</p>
-    <p>В отличие от настольных компьютерных аналогов, Standoff 2 ориентирован на короткие сессии: партия длится около десяти минут, что удобно для мобильной аудитории. Внутри игры есть рейтинговая система, набор карт, кастомизация оружия и косметические предметы — скины, наклейки, ножи и перчатки.</p>
+  <article class="sx-article">
+    <h2 class="sx-article-title">Промокоды Standoff 2 — длинный разбор для тех, кто хочет разобраться</h2>
 
-    <h3>Что такое промокод</h3>
+    <h3 id="a-game">Что такое Standoff 2</h3>
+    <p>Standoff 2 — мобильный командный шутер от первого лица, разработанный студией Axlebolt. Игра вышла в 2017 году и собрала аудиторию более 200 миллионов скачиваний на платформах iOS и Android. По формату партии напоминает классические компьютерные тактические шутеры: две команды по пять человек играют за «защитников» и «атакующих», цель — заложить или предотвратить установку взрывного устройства.</p>
+    <p>В отличие от компьютерных аналогов, Standoff 2 ориентирован на короткие сессии: партия длится около десяти минут, что удобно для мобильной аудитории. Внутри игры есть рейтинговая система, набор карт, кастомизация оружия и косметические предметы — скины, наклейки, ножи и перчатки.</p>
+
+    <h3 id="a-code">Что такое промокод</h3>
     <p>Промокод (или бонус-код) — это короткая буквенно-цифровая строка, которую разработчики или их партнёры распространяют в маркетинговых целях. Игрок вводит её в специальное поле в настройках профиля и получает заранее определённое вознаграждение: внутриигровую валюту, временный декоративный предмет или доступ к ивентовому контенту.</p>
 
-    <div class="fc-article-quote">«Промокод — это инструмент маркетинга, а не источник постоянной экономики. Он создаёт интерес и удерживает игроков, но никогда не заменяет основные пути получения предметов».</div>
+    <div class="sx-pull">Промокод — это инструмент маркетинга, а не источник постоянной экономики. Он создаёт интерес и удерживает игроков, но никогда не заменяет основные пути получения предметов.</div>
 
-    <h3>Зачем разработчик их выпускает</h3>
+    <h3 id="a-why">Зачем разработчик их выпускает</h3>
     <p>У промокодов в мобильных играх есть три главные задачи:</p>
     <ul>
       <li><strong>Привлечение новых игроков.</strong> Стартовый код в материалах для новичков снижает порог входа.</li>
       <li><strong>Удержание существующих.</strong> Сезонные коды напоминают игрокам вернуться в проект.</li>
-      <li><strong>Поддержка партнёрских интеграций.</strong> Коды распространяются через стримеров, медиа и кросс-промо с другими брендами.</li>
+      <li><strong>Поддержка партнёрских интеграций.</strong> Коды распространяются через стримеров, медиа и кросс-промо.</li>
     </ul>
 
-    <h3>Где искать официальные коды</h3>
+    <h3 id="a-where">Где искать настоящие коды</h3>
     <p>Единственный надёжный способ получить рабочий промокод — следить за официальными каналами Axlebolt и проверенными партнёрами. К ним относятся: страница студии в социальной сети «ВКонтакте», официальный сервер сообщества, ютуб-канал разработчика, а также трансляции крупных турниров. На этих площадках коды публикуются открыто и могут активироваться любым игроком, пока не исчерпан лимит.</p>
     <p>Если вы видите промокод на стороннем ресурсе, агрегаторе или в Telegram-канале — его можно попробовать ввести, но никто не гарантирует, что он рабочий. Часть таких кодов — реальные, скопированные из официальных источников. Часть — выдуманные или давно отключённые.</p>
 
-    <h3>Распространённые мифы</h3>
+    <h3 id="a-myths">Распространённые мифы</h3>
     <p><strong>Миф первый: «генератор промокодов».</strong> Никаких рабочих генераторов не существует. Коды — это конкретные строки, заранее загруженные в базу данных серверов Axlebolt. Невозможно «сгенерировать» строку, которой нет в базе. Сайты, обещающие генерацию, чаще всего собирают данные пользователей или рекламируют сторонние офферы.</p>
     <p><strong>Миф второй: «промокод за привязку аккаунта».</strong> Любая страница, которая просит ввести логин и пароль от вашей учётной записи Standoff 2 в обмен на код — попытка кражи аккаунта. Официальная активация выполняется только внутри игры, в окне настроек.</p>
     <p><strong>Миф третий: «приватный код только для вас».</strong> Промокоды массовые. Они распространяются для широкой аудитории и могут быть введены любым желающим. Если кто-то предлагает «личный код» — это либо шутка, либо обман.</p>
 
-    <h3>Безопасность учётной записи</h3>
+    <h3 id="a-safe">Безопасность аккаунта</h3>
+    <div class="sx-callout">
+      <strong>Главное правило</strong>
+      Активация бонус-кода всегда происходит внутри игры. Любая страница, которая просит логин и пароль ради «бонуса», — это попытка увести учётную запись.
+    </div>
     <p>Учётная запись Standoff 2 со временем накапливает ценность: в ней появляются купленные скины, рейтинг, статистика. Поэтому правила безопасности здесь те же, что и для любого онлайн-сервиса:</p>
     <ul>
       <li>Никому не передавайте логин и пароль.</li>
@@ -881,120 +1109,112 @@
       <li>Не вводите данные на сторонних сайтах, обещающих «бонусы».</li>
     </ul>
 
-    <h3>Итог</h3>
+    <h3 id="a-end">Итог</h3>
     <p>Промокоды в Standoff 2 — приятный, но не основной инструмент получения внутриигровых наград. Они работают как маркетинговый канал и публикуются ограниченное время. Чтобы пользоваться ими безопасно, достаточно простого правила: ввод кода — только внутри игры, ввод данных учётной записи — только на официальных страницах.</p>
   </article>
 </section>
 
-<!-- ABOUT BAND -->
-<section class="fc-band" id="about">
-  <div class="fc-band-inner">
+<!-- ABOUT -->
+<section class="sx-about" id="editorial">
+  <div class="sx-about-inner">
     <div>
-      <div class="fc-eyebrow" style="color: rgba(250,246,238,0.5);">// 04 — О проекте</div>
-      <h2 class="fc-display">Furic — <em>независимое</em> издание о мобильных играх</h2>
+      <div class="sx-about-tag">/ Раздел 04 — О редакции</div>
+      <h2>Strixe — медиа о мобильных играх без рекламных интеграций</h2>
+      <p>Мы пишем разборы и редакционные статьи о мобильных играх: разбираем механики, сравниваем игровые жанры и помогаем читателям ориентироваться в актуальных событиях. Все материалы готовятся редакцией и не оплачиваются разработчиками игр.</p>
     </div>
-    <div>
-      <p>Мы пишем редакционные материалы о мобильном гейминге: разбираем механики, сравниваем игровые жанры и помогаем читателям ориентироваться в актуальных событиях. Все материалы готовятся командой энтузиастов и не оплачиваются разработчиками игр.</p>
-      <div class="fc-stats">
-        <div>
-          <div class="fc-stat-num">200+</div>
-          <div class="fc-stat-label">Опубликованных материалов</div>
-        </div>
-        <div>
-          <div class="fc-stat-num">04</div>
-          <div class="fc-stat-label">Год работы редакции</div>
-        </div>
+    <div class="sx-about-side">
+      <h4>Издание № 04 / 2026</h4>
+      <div class="sx-side-list">
+        <div class="sx-side-row"><span>Архив выпусков</span><strong>48</strong></div>
+        <div class="sx-side-row"><span>Опубликовано материалов</span><strong>200+</strong></div>
+        <div class="sx-side-row"><span>Команда редакторов</span><strong>04</strong></div>
+        <div class="sx-side-row"><span>Платных интеграций</span><strong>0</strong></div>
+        <div class="sx-side-row"><span>Период работы</span><strong>2022 — 2026</strong></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section class="fc-section" id="faq">
-  <div class="fc-section-head">
-    <div class="fc-section-num">// 05 — Вопросы и ответы</div>
-    <h2 class="fc-display fc-h2">Что чаще всего спрашивают читатели</h2>
+<section class="sx-sec" id="faq">
+  <div class="sx-sec-head">
+    <div class="sx-sec-tag">/ Раздел 05 — Вопросы</div>
+    <h2 class="sx-h2">Что чаще всего спрашивают читатели</h2>
   </div>
 
-  <div class="fc-faq-grid">
-    <div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Где Furic берёт коды?</div>
-        <div class="fc-faq-a">Из открытых источников: официальных страниц разработчика, материалов партнёров и общедоступных сообществ. Мы не выпускаем коды самостоятельно.</div>
-      </div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Почему код не сработал?</div>
-        <div class="fc-faq-a">У большинства кодов есть лимит активаций или срок действия. Если код в каталоге помечен как активный, но в игре выдаёт ошибку — значит, лимит исчерпан или акция завершилась раньше срока.</div>
-      </div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Можно ли купить промокод?</div>
-        <div class="fc-faq-a">Нет. Промокоды распространяются разработчиком как маркетинговый инструмент. Любые сайты, продающие коды, скорее всего перепродают то, что и так находится в открытом доступе, либо обманывают.</div>
-      </div>
-    </div>
-    <div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Это официальный сайт Standoff 2?</div>
-        <div class="fc-faq-a">Нет. Furic — независимое информационное издание. Мы не аффилированы с компанией Axlebolt и не имеем партнёрских отношений с разработчиком.</div>
-      </div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Как часто обновляется каталог?</div>
-        <div class="fc-faq-a">Мы стараемся проверять упомянутые коды раз в несколько дней и помечать те, что перестали работать. Точность не гарантируется — игровые акции часто меняются без публичных анонсов.</div>
-      </div>
-      <div class="fc-faq-item">
-        <div class="fc-faq-q">Куда писать, если есть вопрос?</div>
-        <div class="fc-faq-a">На указанный в подвале сайта e-mail редакции. Мы отвечаем в течение нескольких рабочих дней.</div>
-      </div>
-    </div>
+  <div class="sx-faq-list">
+    <details>
+      <summary>Откуда Strixe берёт коды?<span class="sx-faq-icon">+</span></summary>
+      <div>Из открытых источников: официальных страниц разработчика, материалов партнёров и общедоступных сообществ. Мы не выпускаем коды самостоятельно и не получаем их от Axlebolt напрямую.</div>
+    </details>
+    <details>
+      <summary>Что делать, если код не сработал?<span class="sx-faq-icon">+</span></summary>
+      <div>У большинства кодов есть лимит активаций или срок действия. Если код в архиве помечен как действующий, но в игре выдаёт ошибку — лимит исчерпан или акция завершилась раньше срока. Это нормальная ситуация для маркетинговых кодов.</div>
+    </details>
+    <details>
+      <summary>Можно ли где-то купить промокод?<span class="sx-faq-icon">+</span></summary>
+      <div>Нет. Промокоды распространяются разработчиком как маркетинговый инструмент и не продаются. Любые сайты, продающие коды, скорее всего перепродают то, что и так находится в открытом доступе, либо обманывают пользователей.</div>
+    </details>
+    <details>
+      <summary>Strixe — официальный сайт Standoff 2?<span class="sx-faq-icon">+</span></summary>
+      <div>Нет. Strixe — независимый информационный журнал. Мы не аффилированы со студией Axlebolt и не имеем партнёрских отношений с разработчиком. Все товарные знаки принадлежат правообладателям.</div>
+    </details>
+    <details>
+      <summary>Как часто обновляется архив?<span class="sx-faq-icon">+</span></summary>
+      <div>Мы стараемся проверять упомянутые коды раз в несколько дней и помечать те, что перестали работать. Точность не гарантируется — игровые акции часто меняются без публичных анонсов.</div>
+    </details>
+    <details>
+      <summary>Куда писать, если есть вопрос?<span class="sx-faq-icon">+</span></summary>
+      <div>На указанный в подвале сайта e-mail редакции. Мы отвечаем в течение нескольких рабочих дней.</div>
+    </details>
   </div>
 </section>
 
 <!-- FOOTER -->
-<footer class="fc-footer">
-  <div class="fc-footer-inner">
-    <div class="fc-footer-grid">
-      <div class="fc-footer-col">
-        <div class="fc-logo" style="margin-bottom: 16px;">
-          <span class="fc-logo-mark">F</span>
-          <span>Furic</span>
+<footer class="sx-footer">
+  <div class="sx-footer-inner">
+    <div class="sx-footer-top">
+      <div>
+        <div class="sx-brand">
+          <span class="sx-brand-glyph">/S</span>
+          <span>Strixe</span>
         </div>
-        <p style="color: var(--fc-ink-soft); max-width: 360px; line-height: 1.6;">
-          Независимое информационное издание о мобильных играх. Не аффилировано с компанией Axlebolt и проектом Standoff 2. Все товарные знаки принадлежат правообладателям.
-        </p>
+        <p class="sx-footer-tag">Независимый онлайн-журнал о мобильных играх. Не аффилирован со студией Axlebolt и проектом Standoff 2. Все товарные знаки принадлежат правообладателям.</p>
       </div>
-      <div class="fc-footer-col">
-        <h4>Разделы</h4>
-        <a href="#how">Как работает</a>
-        <a href="#codes">Коды</a>
-        <a href="#article">Разбор</a>
-        <a href="#faq">Вопросы</a>
+      <div class="sx-footer-col">
+        <h5>Разделы</h5>
+        <a href="#flow">Активация</a>
+        <a href="#archive">Архив кодов</a>
+        <a href="#read">Разбор</a>
+        <a href="#faq">FAQ</a>
       </div>
-      <div class="fc-footer-col">
-        <h4>Документы</h4>
+      <div class="sx-footer-col">
+        <h5>Документы</h5>
         <a href="/privacy.html">Политика данных</a>
         <a href="/terms.html">Соглашение</a>
         <a href="/contacts.html">Контакты</a>
       </div>
-      <div class="fc-footer-col">
-        <h4>Связь</h4>
-        <a href="mailto:editor@furicf.life">editor@furicf.life</a>
-        <p style="color: var(--fc-ink-soft);">Редакция отвечает в рабочие дни</p>
+      <div class="sx-footer-col">
+        <h5>Связь</h5>
+        <a href="mailto:editor@yarmouthtowing.com">editor@yarmouthtowing.com</a>
+        <p style="color: var(--sx-ink-soft); font-size: 13px; margin-top: 4px;">Ответ в рабочие дни</p>
       </div>
     </div>
-    <div class="fc-footer-bottom">
-      <span>© 2026 Furic — информационный гид</span>
-      <span>furicf.life</span>
+    <div class="sx-footer-bot">
+      <span>© 2026 Strixe — независимое издание</span>
+      <span>yarmouthtowing.com</span>
     </div>
   </div>
 </footer>
 
-<!-- COOKIE -->
-<div class="fc-cookie" id="cookieBanner">
+<!-- COOKIES -->
+<div class="sx-cookie" id="cookieBanner">
   <span>Сайт использует cookies для базовой аналитики посещений. Подробнее в <a href="/privacy.html">политике</a>.</span>
-  <button onclick="document.getElementById('cookieBanner').classList.add('hidden'); try{localStorage.setItem('fc_ck','1')}catch(e){}">ОК</button>
+  <button onclick="document.getElementById('cookieBanner').classList.add('hidden'); try{localStorage.setItem('sx_ck','1')}catch(e){}">Понятно</button>
 </div>
 
 <script>
-  document.querySelectorAll('.fc-copy').forEach(btn => {
+  document.querySelectorAll('.sx-code-copy').forEach(btn => {
     btn.addEventListener('click', async () => {
       const code = btn.dataset.code;
       const label = btn.querySelector('span');
@@ -1010,18 +1230,18 @@
           document.execCommand('copy');
           document.body.removeChild(ta);
         }
-        label.textContent = 'Готово';
+        label.textContent = 'Скопировано';
         btn.disabled = true;
-        setTimeout(() => { label.textContent = original; btn.disabled = false; }, 1600);
+        setTimeout(() => { label.textContent = original; btn.disabled = false; }, 1700);
       } catch (e) {
         label.textContent = 'Ошибка';
-        setTimeout(() => { label.textContent = original; }, 1600);
+        setTimeout(() => { label.textContent = original; }, 1700);
       }
     });
   });
 
   try {
-    if (localStorage.getItem('fc_ck')) {
+    if (localStorage.getItem('sx_ck')) {
       document.getElementById('cookieBanner').classList.add('hidden');
     }
   } catch (e) {}

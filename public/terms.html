@@ -3,109 +3,119 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Пользовательское соглашение — Furic</title>
-<meta name="description" content="Пользовательское соглашение информационного сайта Furic." />
+<title>Пользовательское соглашение — Strixe</title>
+<meta name="description" content="Пользовательское соглашение информационного сайта Strixe." />
 <meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#0E1422" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --fc-bg: #FAF6EE;
-    --fc-surface: #FFFFFF;
-    --fc-ink: #161310;
-    --fc-ink-soft: #6B645A;
-    --fc-line: #E6DECF;
-    --fc-accent: #E04E1F;
+    --sx-bg: #F5F1E8;
+    --sx-paper: #FFFFFF;
+    --sx-ink: #0E1422;
+    --sx-ink-soft: #5C6175;
+    --sx-line: #D9D2C2;
+    --sx-lime: #C8FF3A;
+    --sx-coral: #FF5A3C;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: var(--fc-bg);
-    color: var(--fc-ink);
-    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--sx-bg);
+    color: var(--sx-ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--fc-ink); }
-  a:hover { color: var(--fc-accent); }
-  .fc-header { border-bottom: 1px solid var(--fc-line); background: var(--fc-bg); }
-  .fc-header-inner {
-    max-width: 920px; margin: 0 auto; padding: 18px 32px;
+  ::selection { background: var(--sx-lime); color: var(--sx-ink); }
+  a { color: var(--sx-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sx-line); }
+  a:hover { text-decoration-color: var(--sx-coral); color: var(--sx-coral); }
+  .sx-topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,241,232,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--sx-line);
+  }
+  .sx-topbar-inner {
+    max-width: 920px; margin: 0 auto; padding: 16px 28px;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .fc-logo {
-    display: flex; align-items: center; gap: 10px;
-    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px;
-    letter-spacing: -0.02em; text-decoration: none;
+  .sx-brand {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
+    letter-spacing: -0.03em; text-decoration: none; color: var(--sx-ink);
   }
-  .fc-logo-mark {
-    width: 32px; height: 32px; background: var(--fc-ink); color: var(--fc-bg);
-    display: grid; place-items: center; font-size: 16px; font-weight: 700;
-    border-radius: 6px;
+  .sx-brand:hover { color: var(--sx-ink); }
+  .sx-brand-glyph {
+    width: 30px; height: 30px; background: var(--sx-ink); color: var(--sx-lime);
+    display: grid; place-items: center; border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600;
   }
-  .fc-back {
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--fc-ink-soft);
+  .sx-back {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--sx-ink-soft);
     text-decoration: none;
   }
-  .fc-back:hover { color: var(--fc-ink); }
-  main { max-width: 760px; margin: 0 auto; padding: 80px 32px 120px; }
-  .fc-eyebrow {
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--fc-accent);
-    margin-bottom: 24px;
+  .sx-back:hover { color: var(--sx-ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 80px 28px 120px; }
+  .sx-tag {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--sx-ink-soft);
+    padding-top: 10px; border-top: 2px solid var(--sx-ink); display: inline-block;
+    margin-bottom: 28px;
   }
   h1 {
-    font-family: 'Space Grotesk', sans-serif; font-size: clamp(34px, 5vw, 52px);
-    font-weight: 700; line-height: 1.1; letter-spacing: -0.025em;
-    margin-bottom: 16px;
+    font-family: 'Syne', sans-serif; font-size: clamp(36px, 5.5vw, 60px);
+    font-weight: 700; line-height: 1.05; letter-spacing: -0.03em;
+    margin-bottom: 18px;
   }
-  .fc-meta {
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
-    color: var(--fc-ink-soft); letter-spacing: 0.04em;
-    padding-bottom: 32px; margin-bottom: 40px; border-bottom: 1px solid var(--fc-line);
+  .sx-meta {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    color: var(--sx-ink-soft); letter-spacing: 0.04em;
+    padding-bottom: 36px; margin-bottom: 44px; border-bottom: 1px solid var(--sx-line);
   }
   h2 {
-    font-family: 'Space Grotesk', sans-serif; font-size: 24px;
-    font-weight: 600; letter-spacing: -0.015em;
-    margin: 40px 0 14px;
+    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700;
+    letter-spacing: -0.02em; margin: 44px 0 14px;
   }
-  p { margin-bottom: 16px; color: var(--fc-ink); }
-  ul { margin: 8px 0 18px 22px; }
-  ul li { margin-bottom: 6px; color: var(--fc-ink); }
+  p { margin-bottom: 16px; }
+  ul { margin: 8px 0 20px 22px; }
+  ul li { margin-bottom: 6px; }
   strong { font-weight: 600; }
-  @media (max-width: 600px) { main { padding: 48px 24px 80px; } }
+  @media (max-width: 600px) { main { padding: 56px 24px 80px; } }
 </style>
 </head>
 <body>
 
-<header class="fc-header">
-  <div class="fc-header-inner">
-    <a href="/" class="fc-logo">
-      <span class="fc-logo-mark">F</span>
-      <span>Furic</span>
+<header class="sx-topbar">
+  <div class="sx-topbar-inner">
+    <a href="/" class="sx-brand">
+      <span class="sx-brand-glyph">/S</span>
+      <span>Strixe</span>
     </a>
-    <a href="/" class="fc-back">← На главную</a>
+    <a href="/" class="sx-back">← На главную</a>
   </div>
 </header>
 
 <main>
-  <div class="fc-eyebrow">Юридические документы</div>
+  <div class="sx-tag">/ Юридические документы</div>
   <h1>Пользовательское соглашение</h1>
-  <div class="fc-meta">Действует с 1 января 2026 года · последнее обновление 27 апреля 2026</div>
+  <div class="sx-meta">Действует с 1 января 2026 года · последнее обновление 27 апреля 2026</div>
 
-  <p>Настоящее соглашение регулирует условия использования информационного сайта <strong>Furic</strong> (далее — «Сайт»), расположенного по адресу <a href="https://furicf.life">furicf.life</a>.</p>
+  <p>Настоящее соглашение регулирует условия использования информационного сайта <strong>Strixe</strong> (далее — «Сайт»), расположенного по адресу <a href="https://yarmouthtowing.com">yarmouthtowing.com</a>.</p>
 
   <h2>1. Общие положения</h2>
   <p>Сайт является независимым информационным изданием. Все материалы, опубликованные на Сайте, носят справочный и образовательный характер и не являются рекламой, публичной офертой или коммерческим предложением.</p>
   <p>Использование Сайта означает безоговорочное принятие условий настоящего соглашения. Если вы не согласны с условиями — пожалуйста, прекратите использование Сайта.</p>
 
   <h2>2. Содержание материалов</h2>
-  <p>Furic публикует редакционные материалы о мобильных играх, в том числе разборы игровых механик, обзоры событий и подборки общедоступной информации (включая упоминания промокодов, опубликованных разработчиками или их партнёрами в открытых источниках).</p>
+  <p>Strixe публикует редакционные материалы о мобильных играх, в том числе разборы игровых механик, обзоры событий и подборки общедоступной информации (включая упоминания промокодов, опубликованных разработчиками или их партнёрами в открытых источниках).</p>
   <p>Сайт <strong>не выпускает промокоды самостоятельно</strong>, не торгует ими и не получает выгоды от их активации пользователями.</p>
 
   <h2>3. Отказ от гарантий</h2>
-  <p>Информация на Сайте предоставляется «как есть». Furic прилагает разумные усилия для поддержания точности материалов, однако:</p>
+  <p>Информация на Сайте предоставляется «как есть». Strixe прилагает разумные усилия для поддержания точности материалов, однако:</p>
   <ul>
     <li>не гарантирует работоспособность упомянутых промокодов на момент чтения;</li>
     <li>не гарантирует актуальность сведений об игровых акциях, ивентах и обновлениях;</li>
@@ -113,11 +123,11 @@
   </ul>
 
   <h2>4. Права на интеллектуальную собственность</h2>
-  <p>Standoff 2 является зарегистрированным товарным знаком, права на который принадлежат компании-разработчику Axlebolt. Furic <strong>не аффилирован</strong> с Axlebolt и не имеет коммерческих или партнёрских отношений с разработчиком игры. Все упомянутые товарные знаки, логотипы и иные средства индивидуализации принадлежат их законным правообладателям.</p>
-  <p>Тексты, оформление и графические элементы, созданные редакцией Furic, защищены авторским правом. Перепечатка материалов разрешена только с активной ссылкой на источник.</p>
+  <p>Standoff 2 является зарегистрированным товарным знаком, права на который принадлежат компании-разработчику Axlebolt. Strixe <strong>не аффилирован</strong> с Axlebolt и не имеет коммерческих или партнёрских отношений с разработчиком игры. Все упомянутые товарные знаки, логотипы и иные средства индивидуализации принадлежат их законным правообладателям.</p>
+  <p>Тексты, оформление и графические элементы, созданные редакцией Strixe, защищены авторским правом. Перепечатка материалов разрешена только с активной ссылкой на источник.</p>
 
   <h2>5. Ограничение ответственности</h2>
-  <p>Furic не несёт ответственности за:</p>
+  <p>Strixe не несёт ответственности за:</p>
   <ul>
     <li>потери или ущерб, возникшие в результате использования или невозможности использования Сайта;</li>
     <li>действия третьих лиц, в том числе содержание сайтов, на которые ведут внешние ссылки;</li>
@@ -129,10 +139,10 @@
   <p>Пользователь обязуется не использовать Сайт для распространения вредоносного контента, автоматизированного сбора данных в обход технических средств защиты, а также для иных действий, нарушающих законодательство Российской Федерации.</p>
 
   <h2>7. Изменения</h2>
-  <p>Furic вправе в любой момент обновлять условия настоящего соглашения. Изменения вступают в силу с момента публикации новой версии на Сайте. Регулярно проверяйте актуальную версию по адресу <a href="/terms.html">furicf.life/terms.html</a>.</p>
+  <p>Strixe вправе в любой момент обновлять условия настоящего соглашения. Изменения вступают в силу с момента публикации новой версии на Сайте. Регулярно проверяйте актуальную версию по адресу <a href="/terms.html">yarmouthtowing.com/terms.html</a>.</p>
 
   <h2>8. Контакты</h2>
-  <p>По любым вопросам, связанным с настоящим соглашением, вы можете обратиться по адресу <a href="mailto:editor@furicf.life">editor@furicf.life</a> или через <a href="/contacts.html">страницу «Контакты»</a>.</p>
+  <p>По любым вопросам, связанным с настоящим соглашением, вы можете обратиться по адресу <a href="mailto:editor@yarmouthtowing.com">editor@yarmouthtowing.com</a> или через <a href="/contacts.html">страницу «Контакты»</a>.</p>
 </main>
 
 </body>
