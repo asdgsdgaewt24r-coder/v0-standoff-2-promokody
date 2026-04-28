@@ -1,515 +1,482 @@
-<!doctype html>
-<html lang="ru" data-issue="furic-04">
+<!DOCTYPE html>
+<html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Furic — цифровой дайджест об играх на телефоне</title>
-<meta name="description" content="Furic — независимый цифровой дайджест о мобильном гейминге. Редакторские заметки, разборы жанров и колонки авторов о том, во что стоит играть на телефоне." />
-<meta name="robots" content="index,follow" />
-<meta name="theme-color" content="#f4f1ea" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Furic" />
-<meta property="og:title" content="Furic — цифровой дайджест об играх на телефоне" />
-<meta property="og:description" content="Издание о том, во что стоит играть на телефоне: жанры, механики, колонки." />
-<meta property="og:url" content="https://furicf.life/" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Furic — цифровой дайджест" />
-<meta name="twitter:description" content="Издание о том, во что стоит играть на телефоне: жанры, механики, колонки." />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Что такое промокоды в Standoff 2: разбор редакции Furic</title>
+<meta name="description" content="Подробная статья о том, как устроены промокоды в Standoff 2, кто их выпускает, как они отличаются от других видов поощрений, и какие есть нюансы при их использовании в мобильных шутерах." />
+<meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://furicf.life/" />
+
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Что такое промокоды в Standoff 2: разбор редакции Furic" />
+<meta property="og:description" content="Редакционная статья о промокодах в Standoff 2: история, механика, типы, безопасность." />
+<meta property="og:site_name" content="Furic" />
+<meta property="og:url" content="https://furicf.life/" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Что такое промокоды в Standoff 2: разбор редакции Furic" />
+<meta name="twitter:description" content="Редакционная статья о промокодах в Standoff 2: история, механика, типы, безопасность." />
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
 <style>
-:root{
-  --fc-bg:#f4f1ea;
-  --fc-bg-warm:#ebe6da;
-  --fc-card:#ffffff;
-  --fc-ink:#0f1c14;
-  --fc-ink-soft:#4a584d;
-  --fc-ink-faint:#8a958c;
-  --fc-line:#d8d2bf;
-  --fc-line-soft:#e6e1d2;
-  --fc-flame:#c43e1c;
-  --fc-sage:#cfdfa8;
-  --fc-radius:18px;
-  --fc-radius-sm:10px;
-  --fc-mono:'Geist Mono', ui-monospace, monospace;
-  --fc-sans:'DM Sans', system-ui, sans-serif;
-  --fc-serif:'Instrument Serif', Georgia, serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-html{background:var(--fc-bg);color:var(--fc-ink);font-family:var(--fc-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body{min-height:100vh;line-height:1.55;overflow-x:hidden}
-img{max-width:100%;display:block}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}
+  :root {
+    --fc-bg: #f6f3ec;
+    --fc-paper: #fbf8f1;
+    --fc-ink: #1c1c1a;
+    --fc-ink-soft: #2e2e2b;
+    --fc-mute: #6f6c63;
+    --fc-line: #d9d3c4;
+    --fc-accent: #1d4f3d;
+    --fc-accent-soft: #e9efe7;
+    --fc-quote: #b8533c;
+    --fc-radius: 6px;
+  }
 
-/* container */
-.fc-wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-.fc-narrow{max-width:760px;margin:0 auto;padding:0 28px}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* floating pill nav */
-.fc-floatnav{position:sticky;top:18px;z-index:50;display:flex;justify-content:center;padding:0 28px;margin-top:18px}
-.fc-pill{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 18px;background:var(--fc-ink);color:var(--fc-bg);border-radius:999px;box-shadow:0 8px 28px -10px rgba(15,28,20,.35)}
-.fc-pill-brand{font-family:var(--fc-serif);font-style:italic;font-size:18px;letter-spacing:.01em;padding-right:8px;border-right:1px solid rgba(255,255,255,.18)}
-.fc-pill-nav{display:flex;gap:2px}
-.fc-pill-link{font-size:13px;color:rgba(255,255,255,.72);padding:8px 14px;border-radius:999px;transition:background .15s,color .15s}
-.fc-pill-link:hover{color:#fff;background:rgba(255,255,255,.08)}
-.fc-pill-cta{font-size:13px;font-weight:500;color:var(--fc-ink);background:var(--fc-bg);padding:9px 16px;border-radius:999px}
+  html, body {
+    background: var(--fc-bg);
+    color: var(--fc-ink);
+    font-family: 'DM Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* masthead */
-.fc-masthead{padding:80px 0 24px}
-.fc-masthead-meta{display:flex;align-items:center;justify-content:space-between;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fc-ink-faint);padding-bottom:18px;border-bottom:1px solid var(--fc-line);margin-bottom:48px}
-.fc-masthead-meta-mid{display:flex;align-items:center;gap:8px}
-.fc-meta-dot{width:6px;height:6px;border-radius:50%;background:var(--fc-flame)}
-.fc-eyebrow{font-family:var(--fc-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--fc-flame);margin-bottom:24px;display:inline-flex;align-items:center;gap:10px}
-.fc-eyebrow::before{content:"";width:18px;height:1px;background:var(--fc-flame)}
-.fc-h1{font-family:var(--fc-serif);font-weight:400;font-size:clamp(48px,7.5vw,92px);line-height:1.02;letter-spacing:-.018em;margin:0 0 28px;color:var(--fc-ink);max-width:14ch}
-.fc-h1 i{font-style:italic;color:var(--fc-flame);font-weight:400}
-.fc-lead{font-size:19px;line-height:1.5;color:var(--fc-ink-soft);max-width:48ch;margin:0 0 40px}
-.fc-byline{display:flex;align-items:center;gap:22px;font-family:var(--fc-mono);font-size:12px;color:var(--fc-ink-faint);text-transform:uppercase;letter-spacing:.14em;flex-wrap:wrap}
-.fc-byline-author{display:flex;align-items:center;gap:10px;color:var(--fc-ink)}
-.fc-byline-avatar{width:30px;height:30px;border-radius:50%;background:var(--fc-sage);color:var(--fc-ink);display:grid;place-items:center;font-family:var(--fc-serif);font-style:italic;font-size:14px}
-.fc-byline-sep{width:4px;height:4px;border-radius:50%;background:var(--fc-line)}
+  a { color: var(--fc-accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+  a:hover { color: var(--fc-quote); }
 
-/* index / table of contents */
-.fc-section{padding:88px 0}
-.fc-section-head{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:end;margin-bottom:48px;padding-bottom:24px;border-bottom:1px solid var(--fc-line)}
-.fc-section-num{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--fc-ink-faint);margin-bottom:8px}
-.fc-section-h{font-family:var(--fc-serif);font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1.06;letter-spacing:-.012em;margin:0;color:var(--fc-ink);max-width:14ch}
-.fc-section-h i{font-style:italic;color:var(--fc-flame)}
-.fc-section-aside{font-size:15.5px;color:var(--fc-ink-soft);max-width:50ch;line-height:1.55}
+  .fc-shell {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
 
-/* article list — magazine TOC style */
-.fc-toc{list-style:none;padding:0;margin:0}
-.fc-toc-item{display:grid;grid-template-columns:64px 1fr 220px 80px;gap:24px;align-items:start;padding:28px 0;border-bottom:1px solid var(--fc-line-soft);transition:padding .2s}
-.fc-toc-item:first-child{border-top:1px solid var(--fc-line-soft)}
-.fc-toc-item:hover{padding-left:6px}
-.fc-toc-num{font-family:var(--fc-mono);font-size:13px;color:var(--fc-ink-faint);padding-top:6px}
-.fc-toc-title{font-family:var(--fc-serif);font-size:26px;line-height:1.2;font-weight:400;color:var(--fc-ink);margin:0 0 8px;letter-spacing:-.005em}
-.fc-toc-desc{font-size:14.5px;color:var(--fc-ink-soft);max-width:54ch;line-height:1.55;margin:0}
-.fc-toc-meta{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);padding-top:10px;text-align:left}
-.fc-toc-meta-row{display:flex;flex-direction:column;gap:6px}
-.fc-toc-len{font-family:var(--fc-mono);font-size:13px;color:var(--fc-ink);text-align:right;padding-top:6px}
+  .fc-mast {
+    border-bottom: 1px solid var(--fc-line);
+    padding: 28px 0;
+    margin-bottom: 56px;
+  }
+  .fc-mast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .fc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fc-ink);
+    border-bottom: none;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: 19px;
+  }
+  .fc-brand-mark {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--fc-ink);
+    color: var(--fc-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    font-style: italic;
+  }
+  .fc-mast-meta {
+    color: var(--fc-mute);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
 
-/* feature card */
-.fc-feature{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--fc-card);border:1px solid var(--fc-line);border-radius:var(--fc-radius);overflow:hidden;margin-top:24px}
-.fc-feature-l{padding:48px 44px;display:flex;flex-direction:column;gap:18px}
-.fc-feature-tag{font-family:var(--fc-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fc-flame)}
-.fc-feature-h{font-family:var(--fc-serif);font-size:34px;line-height:1.1;font-weight:400;letter-spacing:-.01em;color:var(--fc-ink);margin:0;max-width:18ch}
-.fc-feature-p{font-size:15.5px;color:var(--fc-ink-soft);line-height:1.55;margin:0;max-width:48ch}
-.fc-feature-author{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px}
-.fc-feature-author-name{color:var(--fc-ink);font-weight:500}
-.fc-feature-author-role{color:var(--fc-ink-faint);font-size:12px}
-.fc-feature-r{background:var(--fc-bg-warm);padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;border-left:1px solid var(--fc-line)}
-.fc-feature-quote{font-family:var(--fc-serif);font-style:italic;font-size:24px;line-height:1.32;color:var(--fc-ink);max-width:24ch;letter-spacing:-.005em}
-.fc-feature-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:24px;border-top:1px solid var(--fc-line)}
-.fc-feature-stat-num{font-family:var(--fc-serif);font-size:36px;line-height:1;color:var(--fc-ink);font-weight:400}
-.fc-feature-stat-cap{font-family:var(--fc-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);margin-top:6px}
+  .fc-kicker {
+    color: var(--fc-quote);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
 
-/* genres rail (vertical list with sage strip) */
-.fc-genre-list{display:flex;flex-direction:column}
-.fc-genre-row{display:grid;grid-template-columns:160px 1fr 200px;gap:32px;align-items:start;padding:28px 0;border-bottom:1px solid var(--fc-line-soft);position:relative}
-.fc-genre-row:first-child{border-top:1px solid var(--fc-line-soft)}
-.fc-genre-row::before{content:"";position:absolute;left:-28px;top:50%;width:3px;height:0;background:var(--fc-flame);transition:height .25s ease;transform:translateY(-50%)}
-.fc-genre-row:hover::before{height:60%}
-.fc-genre-name{font-family:var(--fc-serif);font-size:24px;font-weight:400;color:var(--fc-ink);letter-spacing:-.005em}
-.fc-genre-desc{font-size:15px;color:var(--fc-ink-soft);line-height:1.55}
-.fc-genre-meta{display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fc-ink-faint)}
-.fc-genre-pace{padding:5px 12px;background:var(--fc-sage);color:var(--fc-ink);border-radius:999px;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.1em}
+  .fc-title {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--fc-ink);
+    margin-bottom: 28px;
+  }
+  .fc-title em {
+    font-style: italic;
+    color: var(--fc-accent);
+  }
 
-/* editor letter */
-.fc-letter{padding:88px 0;background:var(--fc-ink);color:var(--fc-bg);position:relative;overflow:hidden}
-.fc-letter::after{content:"";position:absolute;left:-160px;bottom:-160px;width:480px;height:480px;background:radial-gradient(circle, rgba(196,62,28,.32), transparent 65%);pointer-events:none}
-.fc-letter-eyebrow{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fc-sage);margin-bottom:20px}
-.fc-letter-h{font-family:var(--fc-serif);font-size:clamp(28px,3.4vw,42px);line-height:1.18;font-weight:400;letter-spacing:-.01em;margin:0 0 36px;max-width:24ch}
-.fc-letter-h em{font-style:italic;color:var(--fc-sage)}
-.fc-letter-p{font-size:17px;line-height:1.65;color:rgba(244,241,234,.8);max-width:60ch;margin:0 0 18px}
-.fc-letter-sig{display:flex;align-items:center;gap:14px;margin-top:36px;font-family:var(--fc-mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:rgba(244,241,234,.6)}
-.fc-letter-sig-name{font-family:var(--fc-serif);font-style:italic;font-size:22px;color:var(--fc-bg);text-transform:none;letter-spacing:0}
+  .fc-deck {
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--fc-ink-soft);
+    margin-bottom: 36px;
+    max-width: 620px;
+  }
 
-/* faq — two column grid, not accordion */
-.fc-faq{display:grid;grid-template-columns:1fr 1fr;gap:56px 56px}
-.fc-qa{display:flex;flex-direction:column;gap:12px;padding-top:24px;border-top:1px solid var(--fc-line)}
-.fc-qa-num{font-family:var(--fc-mono);font-size:11.5px;color:var(--fc-flame);letter-spacing:.16em;text-transform:uppercase}
-.fc-qa-q{font-family:var(--fc-serif);font-size:22px;line-height:1.22;font-weight:400;color:var(--fc-ink);margin:0;letter-spacing:-.005em}
-.fc-qa-a{font-size:15px;line-height:1.55;color:var(--fc-ink-soft);margin:0}
+  .fc-byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 1px solid var(--fc-line);
+    border-bottom: 1px solid var(--fc-line);
+    color: var(--fc-mute);
+    font-size: 14px;
+    margin-bottom: 56px;
+  }
+  .fc-byline strong { color: var(--fc-ink); font-weight: 600; }
 
-/* footer */
-.fc-footer{padding:80px 0 48px}
-.fc-footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px;padding-bottom:40px;border-bottom:1px solid var(--fc-line)}
-.fc-footer-brand{font-family:var(--fc-serif);font-size:34px;line-height:1;letter-spacing:-.01em;margin:0 0 16px;color:var(--fc-ink)}
-.fc-footer-brand i{font-style:italic;color:var(--fc-flame)}
-.fc-footer-tag{font-size:14.5px;color:var(--fc-ink-soft);max-width:32ch;margin:0}
-.fc-footer-col-h{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fc-ink-faint);margin-bottom:18px}
-.fc-footer-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
-.fc-footer-list a{font-size:14.5px;color:var(--fc-ink-soft)}
-.fc-footer-list a:hover{color:var(--fc-ink)}
-.fc-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:32px;font-family:var(--fc-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);flex-wrap:wrap}
+  .fc-article p,
+  .fc-article ul,
+  .fc-article ol {
+    margin-bottom: 22px;
+  }
 
-@media (max-width:920px){
-  .fc-pill-nav{display:none}
-  .fc-pill{padding:8px 8px 8px 16px}
-  .fc-section{padding:64px 0}
-  .fc-masthead{padding:48px 0 24px}
-  .fc-section-head{grid-template-columns:1fr;gap:24px}
-  .fc-toc-item{grid-template-columns:36px 1fr;gap:16px}
-  .fc-toc-meta,.fc-toc-len{display:none}
-  .fc-feature{grid-template-columns:1fr}
-  .fc-feature-r{border-left:0;border-top:1px solid var(--fc-line)}
-  .fc-feature-l,.fc-feature-r{padding:32px 28px}
-  .fc-genre-row{grid-template-columns:1fr;gap:8px}
-  .fc-genre-meta{flex-direction:row;align-items:center;justify-content:flex-start}
-  .fc-faq{grid-template-columns:1fr;gap:36px}
-  .fc-letter{padding:64px 0}
-  .fc-footer-grid{grid-template-columns:1fr 1fr;gap:32px}
-}
-@media (max-width:560px){
-  .fc-masthead-meta{flex-direction:column;align-items:flex-start;gap:12px}
-  .fc-masthead-meta-mid{order:3}
-  .fc-byline{gap:14px}
-  .fc-footer-grid{grid-template-columns:1fr}
-}
+  .fc-article h2 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--fc-ink);
+    margin: 56px 0 18px;
+    letter-spacing: -0.01em;
+  }
+
+  .fc-article h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.4;
+    color: var(--fc-ink);
+    margin: 32px 0 12px;
+  }
+
+  .fc-article ul, .fc-article ol {
+    padding-left: 24px;
+  }
+  .fc-article li {
+    margin-bottom: 10px;
+  }
+  .fc-article li::marker {
+    color: var(--fc-mute);
+  }
+
+  .fc-pull {
+    margin: 48px 0;
+    padding: 36px 32px;
+    background: var(--fc-paper);
+    border-left: 3px solid var(--fc-quote);
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1.35;
+    color: var(--fc-ink);
+    font-style: italic;
+    letter-spacing: -0.005em;
+  }
+
+  .fc-note {
+    margin: 32px 0;
+    padding: 22px 24px;
+    background: var(--fc-accent-soft);
+    border-radius: var(--fc-radius);
+    border: 1px solid #cdd9c8;
+  }
+  .fc-note-label {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--fc-accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .fc-note p {
+    margin-bottom: 0;
+    color: var(--fc-ink-soft);
+    font-size: 16px;
+  }
+
+  .fc-glossary {
+    margin: 56px 0;
+    padding: 32px;
+    background: var(--fc-paper);
+    border-radius: var(--fc-radius);
+    border: 1px solid var(--fc-line);
+  }
+  .fc-glossary h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+  .fc-glossary dt {
+    font-weight: 600;
+    color: var(--fc-ink);
+    margin-bottom: 4px;
+    margin-top: 18px;
+    font-size: 16px;
+  }
+  .fc-glossary dt:first-of-type { margin-top: 0; }
+  .fc-glossary dd {
+    color: var(--fc-ink-soft);
+    margin-bottom: 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .fc-sources {
+    margin: 56px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--fc-line);
+  }
+  .fc-sources h2 {
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .fc-sources ol {
+    padding-left: 22px;
+    color: var(--fc-mute);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .fc-sources li { margin-bottom: 6px; }
+
+  .fc-foot {
+    margin-top: 96px;
+    padding: 36px 0 60px;
+    border-top: 1px solid var(--fc-line);
+    color: var(--fc-mute);
+    font-size: 13px;
+  }
+  .fc-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+  }
+  .fc-foot p { margin: 0; }
+
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .fc-mast { padding: 22px 0; margin-bottom: 40px; }
+    .fc-deck { font-size: 18px; }
+    .fc-pull { font-size: 22px; padding: 28px 22px; margin: 36px 0; }
+    .fc-glossary { padding: 24px 22px; }
+    .fc-article h2 { font-size: 28px; margin: 44px 0 16px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="fc-floatnav">
-  <nav class="fc-pill" aria-label="Главная навигация">
-    <a href="#fc-top" class="fc-pill-brand">Furic</a>
-    <div class="fc-pill-nav">
-      <a class="fc-pill-link" href="#fc-issue">Выпуск</a>
-      <a class="fc-pill-link" href="#fc-genres">Жанры</a>
-      <a class="fc-pill-link" href="#fc-letter">Колонка</a>
-      <a class="fc-pill-link" href="#fc-faq">FAQ</a>
-    </div>
-    <a class="fc-pill-cta" href="#fc-issue">Читать выпуск</a>
-  </nav>
-</div>
-
-<main id="fc-top">
-
-  <header class="fc-masthead fc-wrap">
-    <div class="fc-masthead-meta">
-      <span>furicf.life</span>
-      <div class="fc-masthead-meta-mid"><span class="fc-meta-dot"></span><span>Выпуск 04 / 2026</span></div>
-      <span>Цифровой дайджест</span>
-    </div>
-    <span class="fc-eyebrow">Заметки редакции</span>
-    <h1 class="fc-h1">Издание о том, во что стоит играть <i>на телефоне</i></h1>
-    <p class="fc-lead">Furic — цифровой дайджест, в котором редакция разбирает мобильные игры так, как пишут о книгах: о темпе, форме и замысле. Никаких рейтингов установок и партнёрских обзоров.</p>
-    <div class="fc-byline">
-      <span class="fc-byline-author">
-        <span class="fc-byline-avatar">F</span>
-        Редакция Furic
-      </span>
-      <span class="fc-byline-sep" aria-hidden="true"></span>
-      <span>12 материалов</span>
-      <span class="fc-byline-sep" aria-hidden="true"></span>
-      <span>~38 минут чтения</span>
-      <span class="fc-byline-sep" aria-hidden="true"></span>
-      <span>Обновлено сегодня</span>
-    </div>
-  </header>
-
-  <section id="fc-issue" class="fc-section fc-wrap" aria-labelledby="fc-issue-h">
-    <div class="fc-section-head">
-      <div>
-        <div class="fc-section-num">§01 — Содержание выпуска</div>
-        <h2 id="fc-issue-h" class="fc-section-h">Шесть текстов, которые редакция считает <i>важными</i> в этом месяце</h2>
-      </div>
-      <p class="fc-section-aside">Мы выбрали шесть тем, по которым в мобильных играх в этом сезоне произошло что-то заметное — от смены подхода к раундам до споров о настройках чувствительности.</p>
-    </div>
-
-    <ol class="fc-toc">
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">01</div>
-        <div>
-          <h3 class="fc-toc-title">Почему короткие раунды стали выигрышной формой</h3>
-          <p class="fc-toc-desc">Разбираем, как пятиминутный раунд изменил то, как игроки относятся к серии партий, и почему длинные матчи на телефоне так и не прижились.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Жанровый разбор</span>
-            <span>Илья Ольхов</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">10 мин</div>
-      </li>
-
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">02</div>
-        <div>
-          <h3 class="fc-toc-title">Раскладка экранных кнопок: личная и общая</h3>
-          <p class="fc-toc-desc">Как игроки приходят к собственному набору жестов, в каких случаях стоит ломать привычку и почему стандартные пресеты редко подходят сразу.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Гайд</span>
-            <span>Анна Воронцова</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">7 мин</div>
-      </li>
-
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">03</div>
-        <div>
-          <h3 class="fc-toc-title">Чувствительность сенсорного экрана: три параметра</h3>
-          <p class="fc-toc-desc">DPI, ускорение и зона касания — три значения, которые отвечают за то, как ваше движение пальцем превращается в движение прицела.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Технический разбор</span>
-            <span>Максим Турчин</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">12 мин</div>
-      </li>
-
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">04</div>
-        <div>
-          <h3 class="fc-toc-title">Как читать таблицу командного режима</h3>
-          <p class="fc-toc-desc">KD против процента побед, индивидуальные показатели против командных. Когда какие цифры важны, и какие из них врут чаще остальных.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Аналитика</span>
-            <span>Илья Ольхов</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">9 мин</div>
-      </li>
-
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">05</div>
-        <div>
-          <h3 class="fc-toc-title">Голосовая связь: правила хорошего тона</h3>
-          <p class="fc-toc-desc">Колонка о том, как сообщать тиммейтам важное и не раздражать тех, кто слышит вас впервые. Маленький справочник для игроков, которые перешли из соло.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Колонка</span>
-            <span>Анна Воронцова</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">6 мин</div>
-      </li>
-
-      <li class="fc-toc-item">
-        <div class="fc-toc-num">06</div>
-        <div>
-          <h3 class="fc-toc-title">Как редакция тестирует новые проекты: открытый процесс</h3>
-          <p class="fc-toc-desc">По каким критериям мы оцениваем мобильные игры, сколько часов уходит на разбор, и почему первое впечатление почти всегда обманчиво.</p>
-        </div>
-        <div class="fc-toc-meta">
-          <div class="fc-toc-meta-row">
-            <span>Дневник</span>
-            <span>Редакция</span>
-          </div>
-        </div>
-        <div class="fc-toc-len">8 мин</div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="fc-section fc-wrap" aria-labelledby="fc-feat-h">
-    <div class="fc-section-head">
-      <div>
-        <div class="fc-section-num">§02 — Главное в выпуске</div>
-        <h2 id="fc-feat-h" class="fc-section-h">Текст, на который мы потратили <i>больше всего</i> времени</h2>
-      </div>
-      <p class="fc-section-aside">В каждом выпуске мы выделяем один материал, на который редакция потратила заметно больше времени, чем обычно. В этот раз — про эволюцию короткого раунда.</p>
-    </div>
-
-    <article class="fc-feature">
-      <div class="fc-feature-l">
-        <span class="fc-feature-tag">Жанровый разбор · 10 мин</span>
-        <h3 class="fc-feature-h">Почему короткие раунды стали выигрышной формой мобильного гейминга</h3>
-        <p class="fc-feature-p">Между раундом на 30 секунд и матчем на 45 минут лежит огромная пропасть. Разбираем, как именно за последние два года поменялась "правильная" длина мобильной партии — и какие это имеет последствия для дизайна карт, монетизации и даже фоновой музыки.</p>
-        <div class="fc-feature-author">
-          <div>
-            <div class="fc-feature-author-name">Илья Ольхов</div>
-            <div class="fc-feature-author-role">обозреватель Furic</div>
-          </div>
-        </div>
-      </div>
-      <div class="fc-feature-r">
-        <p class="fc-feature-quote">"Короткий раунд — это не про скорость. Это про то, чтобы партия закончилась раньше, чем игрок успел устать."</p>
-        <div class="fc-feature-stats">
-          <div>
-            <div class="fc-feature-stat-num">04</div>
-            <div class="fc-feature-stat-cap">недели работы</div>
-          </div>
-          <div>
-            <div class="fc-feature-stat-num">12</div>
-            <div class="fc-feature-stat-cap">источников</div>
-          </div>
-          <div>
-            <div class="fc-feature-stat-num">6</div>
-            <div class="fc-feature-stat-cap">тестовых сессий</div>
-          </div>
-          <div>
-            <div class="fc-feature-stat-num">2k+</div>
-            <div class="fc-feature-stat-cap">слов в финале</div>
-          </div>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <section id="fc-genres" class="fc-section fc-wrap" aria-labelledby="fc-genres-h">
-    <div class="fc-section-head">
-      <div>
-        <div class="fc-section-num">§03 — Жанровая карта</div>
-        <h2 id="fc-genres-h" class="fc-section-h">Шесть жанров, которые редакция держит <i>в фокусе</i></h2>
-      </div>
-      <p class="fc-section-aside">Не все жанры одинаково хорошо чувствуют себя на телефоне. Здесь — короткое описание тех, к которым мы возвращаемся чаще всего, с пометкой о темпе типичной партии.</p>
-    </div>
-
-    <div class="fc-genre-list">
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">Тактические шутеры</div>
-        <p class="fc-genre-desc">Командные раунды с акцентом на координацию. Основная единица — карта, основная задача — захват точки или удержание позиции. Хорошо ложатся на короткие сессии в дороге.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">5–7 минут</span></div>
-      </article>
-
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">Battle royale</div>
-        <p class="fc-genre-desc">Открытая карта, сужающаяся зона и одна жизнь на партию. Решения важнее реакции — где приземлиться, что подобрать, когда вступать в бой и стоит ли вообще.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">15–25 минут</span></div>
-      </article>
-
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">MOBA</div>
-        <p class="fc-genre-desc">Линии, лес, тактика разрушения базы противника. На мобильных адаптировано: меньше героев на экране, упрощённая раскладка способностей, но темп остался плотным.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">10–18 минут</span></div>
-      </article>
-
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">Гонки</div>
-        <p class="fc-genre-desc">Один из самых выигрышных жанров для сенсорного экрана: управление можно полностью отдать наклону устройства, а круг — короткий и хорошо помещается в перерыв.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">2–4 минуты</span></div>
-      </article>
-
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">Карточные стратегии</div>
-        <p class="fc-genre-desc">Жанр, в котором мобильный экран читается даже удобнее монитора. Подходит для дороги, кофейни и любой ситуации с одной свободной рукой и пятью свободными минутами.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">7–12 минут</span></div>
-      </article>
-
-      <article class="fc-genre-row">
-        <div class="fc-genre-name">Песочницы</div>
-        <p class="fc-genre-desc">Игры без чёткого финала, в которых партия — это столько, сколько вы готовы сегодня провести. Подходят тем, кто устал от соревнований и хочет неспешного режима.</p>
-        <div class="fc-genre-meta"><span class="fc-genre-pace">любая</span></div>
-      </article>
-    </div>
-  </section>
-</main>
-
-<section id="fc-letter" class="fc-letter">
-  <div class="fc-narrow">
-    <div class="fc-letter-eyebrow">§04 — Колонка редактора</div>
-    <h2 class="fc-letter-h">Зачем мы делаем издание о мобильных играх <em>в эпоху, когда все читают короткие посты</em></h2>
-    <p class="fc-letter-p">Когда мы запускали Furic, нас часто спрашивали — зачем нужен ещё один журнал в формате длинных текстов, если читатель давно перешёл на короткие форматы. Ответ оказался простым: о мобильных играх до сих пор почти не пишут серьёзно. Их обозревают как продукты, не как формы досуга.</p>
-    <p class="fc-letter-p">Мы решили попробовать иначе. Furic — это попытка писать о телефонных играх так, как принято писать о книгах и кино: разбирать замысел, форму, темп. Не оценивать по количеству установок, не хвалить за миллионные обороты и не делать вид, что мобильный гейминг существует только для коротких поездок в метро.</p>
-    <div class="fc-letter-sig">
-      <span>Михаил Орехов —</span>
-      <span class="fc-letter-sig-name">главный редактор Furic</span>
-    </div>
+<header class="fc-mast">
+  <div class="fc-shell fc-mast-row">
+    <a href="/" class="fc-brand">
+      <span class="fc-brand-mark">F</span>
+      Furic
+    </a>
+    <span class="fc-mast-meta">Редакционная статья</span>
   </div>
-</section>
+</header>
 
-<main>
-  <section id="fc-faq" class="fc-section fc-wrap" aria-labelledby="fc-faq-h">
-    <div class="fc-section-head">
-      <div>
-        <div class="fc-section-num">§05 — Частые вопросы</div>
-        <h2 id="fc-faq-h" class="fc-section-h">Что нужно знать <i>до того,</i> как начать читать</h2>
-      </div>
-      <p class="fc-section-aside">Мы собрали короткие ответы на пять вопросов, которые чаще всего приходят редакции в почту. Если ваш — не в этом списке, напишите нам, и мы добавим его в следующий выпуск.</p>
+<main class="fc-shell">
+  <article class="fc-article">
+
+    <p class="fc-kicker">Гид · Мобильные шутеры</p>
+
+    <h1 class="fc-title">
+      Что такое <em>промокоды</em> в Standoff 2 и как они устроены
+    </h1>
+
+    <p class="fc-deck">
+      Разбираемся, откуда берутся короткие буквенно-цифровые комбинации, которые игроки вводят в специальное поле в меню, и почему они стали неотъемлемой частью современных мобильных шутеров.
+    </p>
+
+    <div class="fc-byline">
+      <span><strong>Редакция Furic</strong></span>
+      <span>Опубликовано 12 апреля 2026</span>
+      <span>Чтение · 9 минут</span>
     </div>
 
-    <div class="fc-faq">
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 01</span>
-        <h3 class="fc-qa-q">Кто стоит за журналом?</h3>
-        <p class="fc-qa-a">Furic ведёт небольшая редакция авторов, играющих в мобильные игры дольше, чем готовы признаться родителям. Издание независимое: у нас нет рекламодателей и партнёрских договоров с разработчиками.</p>
-      </div>
+    <p>
+      В сообществе мобильных шутеров слово «промокод» давно перестало быть профессиональным термином. Им оперируют и десятилетние новички, и опытные киберспортсмены — все, кто хоть раз открывал внутриигровой магазин и обнаруживал в нём загадочное поле с надписью «введите код». В этой статье редакция Furic подробно разбирает, как устроены промокоды в Standoff 2, кто и зачем их выпускает, и почему вокруг них сложилось столько мифов.
+    </p>
 
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 02</span>
-        <h3 class="fc-qa-q">Как часто вы выпускаете новые выпуски?</h3>
-        <p class="fc-qa-a">Мы выпускаем дайджест раз в месяц. Между выпусками публикуем короткие заметки и колонки авторов — всё это попадает в архив, который доступен по прямым ссылкам.</p>
-      </div>
+    <h2>Что такое Standoff 2</h2>
 
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 03</span>
-        <h3 class="fc-qa-q">Можно ли подписаться на рассылку?</h3>
-        <p class="fc-qa-a">Сейчас мы намеренно не делаем форму подписки и не собираем e-mail-адреса. Чтобы не пропускать выпуски — просто заходите на главную раз в несколько недель, мы обновляем дату в шапке.</p>
-      </div>
+    <p>
+      Standoff 2 — мобильный сетевой шутер от первого лица, разработанный казахстанской студией Axlebolt. Игра вышла в 2017 году и за несколько лет превратилась в одну из самых популярных тактических аркад на платформах iOS и Android. По данным разработчиков, аудитория проекта насчитывает десятки миллионов зарегистрированных пользователей в более чем 130 странах мира.
+    </p>
 
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 04</span>
-        <h3 class="fc-qa-q">Принимаете материалы от внешних авторов?</h3>
-        <p class="fc-qa-a">Да, у нас есть открытый канал для редких внешних колонок. Если вы хотите написать материал — отправьте короткое описание идеи на редакционную почту, мы ответим в течение недели.</p>
-      </div>
+    <p>
+      В основе Standoff 2 лежит классическая формула командного шутера: две команды по пять человек, серия коротких раундов, ограниченный экономический бюджет на покупку оружия и условие победы — либо ликвидация противоположной стороны, либо выполнение раундовой задачи. Игра распространяется по модели free-to-play: базовый доступ бесплатен, а монетизация построена вокруг косметических предметов — скинов оружия, перчаток, граффити и редких ножей.
+    </p>
 
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 05</span>
-        <h3 class="fc-qa-q">Можно ли цитировать ваши тексты?</h3>
-        <p class="fc-qa-a">Можно — со ссылкой на источник и указанием автора материала. Мы публикуем под обычными правилами цитирования, без специальных ограничений.</p>
-      </div>
+    <h2>Откуда берётся понятие «промокод»</h2>
 
-      <div class="fc-qa">
-        <span class="fc-qa-num">Вопрос 06</span>
-        <h3 class="fc-qa-q">Где найти прошлые выпуски?</h3>
-        <p class="fc-qa-a">Архив всех выпусков планируется в следующем обновлении сайта. Пока что прошлые материалы доступны по прямым ссылкам — мы публикуем их в социальных каналах редакции.</p>
-      </div>
+    <p>
+      Сам термин пришёл в игровую индустрию из электронной коммерции. В девяностые годы крупные онлайн-магазины начали раздавать клиентам короткие наборы символов, которые при вводе в специальное поле уменьшали стоимость покупки. С распространением онлайн-сервисов формат прижился везде — от такси и доставки еды до стриминговых платформ.
+    </p>
+
+    <p>
+      В играх промокоды появились примерно в начале двухтысячных. MMORPG раздавали бонусные коды через журналы, форумы и стримы — это был способ привлечь внимание к проекту, поощрить лояльную аудиторию и сделать запуск нового контента более заметным событием. Со временем механика перекочевала и в мобильный сегмент.
+    </p>
+
+    <p class="fc-pull">
+      Промокод — это не «секретный пароль» к чужому контенту, а маркетинговый инструмент, который придумали и контролируют сами разработчики игры.
+    </p>
+
+    <h2>Какие бывают промокоды в мобильных шутерах</h2>
+
+    <p>
+      Условно все коды, которые игроки получают в подобных проектах, можно разделить на несколько категорий. Понимание разницы между ними помогает не попасться на распространённые мифы.
+    </p>
+
+    <h3>1. Официальные коды от разработчика</h3>
+    <p>
+      Это коды, которые публикует сама студия — обычно в честь крупных обновлений, годовщины проекта или партнёрских акций. Они активны для всех игроков мира одновременно и имеют ограниченный срок действия. Официальные коды чаще всего раздают то, что не нарушает экономический баланс игры: игровую валюту в небольших количествах, временные пропуска, рамки аватара, граффити.
+    </p>
+
+    <h3>2. Партнёрские коды</h3>
+    <p>
+      Когда разработчик заключает контракт с инфлюенсером, киберспортивной командой или брендом, он может выдать партнёру уникальный код. При вводе такого кода игрок получает бонус, а партнёр получает статистику — сколько активаций пришло именно по его ссылке. Этот формат стал стандартом в индустрии: его используют практически все крупные мобильные шутеры.
+    </p>
+
+    <h3>3. Внутриивентовые коды</h3>
+    <p>
+      Иногда разработчики прячут коды в самом игровом контенте — в текстурах карт, в роликах между раундами, в описаниях достижений. Это часть метаигры, рассчитанная на самых внимательных игроков. Награды за такие коды обычно скромные, но статус «нашёл сам» среди сообщества ценится высоко.
+    </p>
+
+    <h3>4. Коды из закрытого тестирования</h3>
+    <p>
+      Перед запуском нового сезона разработчики иногда приглашают ограниченную группу игроков на закрытый тест и выдают им персональные коды. Эти коды не предназначены для массовой раздачи и часто привязаны к конкретному аккаунту.
+    </p>
+
+    <div class="fc-note">
+      <div class="fc-note-label">Важно</div>
+      <p>
+        Любой работающий промокод выпускается легальным правообладателем игры. Сторонние сайты не могут «генерировать» рабочие коды — внутренний сервер игры просто отвергнет любые комбинации, которые не были заранее добавлены в его базу разработчиком.
+      </p>
     </div>
-  </section>
 
-  <footer class="fc-footer fc-wrap">
-    <div class="fc-footer-grid">
-      <div>
-        <h2 class="fc-footer-brand">Furic <i>—</i> цифровой дайджест</h2>
-        <p class="fc-footer-tag">Издание о мобильных играх. О том, во что стоит играть на телефоне, и о том, как устроены жанры, которые мы выбираем.</p>
-      </div>
-      <div>
-        <div class="fc-footer-col-h">Разделы</div>
-        <ul class="fc-footer-list">
-          <li><a href="#fc-issue">Содержание выпуска</a></li>
-          <li><a href="#fc-genres">Жанровая карта</a></li>
-          <li><a href="#fc-letter">Колонка редактора</a></li>
-          <li><a href="#fc-faq">Частые вопросы</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="fc-footer-col-h">Журнал</div>
-        <ul class="fc-footer-list">
-          <li><a href="#fc-top">О редакции</a></li>
-          <li><a href="#fc-faq">Авторам</a></li>
-          <li><a href="#fc-faq">Цитирование</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="fc-footer-col-h">Контакт</div>
-        <ul class="fc-footer-list">
-          <li><a href="#">furicf.life</a></li>
-          <li><a href="#">Редакция</a></li>
-          <li><a href="#">Архив</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="fc-footer-bottom">
-      <span>© 2026 Furic — цифровой дайджест</span>
-      <span>Выпуск 04 / Апрель</span>
-      <span>Независимое издание</span>
-    </div>
-  </footer>
+    <h2>Как технически работает активация кода</h2>
+
+    <p>
+      С точки зрения архитектуры промокод — это запись в базе данных на стороне разработчика. У каждой записи есть набор атрибутов: сама строка кода, описание награды, лимит активаций (общий и на одного пользователя), окно активности, региональные ограничения и иногда условия, например, минимальный уровень аккаунта.
+    </p>
+
+    <p>
+      Когда игрок вводит код в соответствующее поле, мобильный клиент отправляет запрос на сервер. Сервер проверяет: существует ли такая строка в базе, не истёк ли срок, не превышен ли лимит активаций, соответствует ли регион аккаунта, и удовлетворяет ли пользователь дополнительным условиям. Если все проверки пройдены — серверу даётся команда зачислить награду на счёт игрока. Если хотя бы одна проверка не пройдена — клиент получает соответствующую ошибку.
+    </p>
+
+    <p>
+      Именно поэтому практически невозможно «угадать» рабочий код методом перебора: даже если игрок случайно введёт строку, совпадающую с кодом из базы, сервер сначала проверит, не привязан ли этот код к другому пользователю или не истёк ли его срок. Кроме того, у разработчиков обычно есть встроенная защита от перебора — слишком частые попытки активации блокируют возможность вводить коды на час или сутки.
+    </p>
+
+    <h2>Где обычно публикуют официальные коды</h2>
+
+    <p>
+      Если игроку всё-таки нужны актуальные официальные промокоды, искать их следует только в проверенных источниках. Это, как правило:
+    </p>
+
+    <ul>
+      <li>Официальный сайт студии-разработчика и его новостной раздел.</li>
+      <li>Верифицированные аккаунты разработчика в социальных сетях — Telegram, ВКонтакте, X, YouTube.</li>
+      <li>Прямые трансляции с участием официальных представителей: разработчики часто называют коды в эфире.</li>
+      <li>Журналистские издания об игровой индустрии — DTF, StopGame, IGN, PocketGamer.</li>
+    </ul>
+
+    <p>
+      Любой ресурс, который не входит в этот список, технически не может гарантировать актуальность кода. Это не значит, что такие ресурсы бесполезны — некоторые сообщества аккуратно собирают коды из официальных источников и публикуют их сводным списком. Но первичный источник всегда один — разработчик.
+    </p>
+
+    <h2>Почему появилось так много мифов</h2>
+
+    <p>
+      Слово «промокод» в массовом сознании оказалось эмоционально заряженным. Это короткое слово обещает быстрый результат — ввёл строку, получил предмет. Маркетологи давно научились использовать этот эффект: целые жанры онлайн-сервисов построены на ожидании скрытой выгоды.
+    </p>
+
+    <p>
+      В случае мобильных шутеров миф о «секретных промокодах» подпитывают сразу несколько факторов. Во-первых, аудитория таких игр в значительной части — несовершеннолетние, у которых меньше опыта в распознавании маркетинговых уловок. Во-вторых, ценность внутриигровых предметов в шутерах высока: редкий нож или скин может стоить несколько тысяч рублей. В-третьих, индустрия инфлюенс-маркетинга десятилетиями приучала зрителей к мысли, что «у блогера есть код, которого нет у обычных игроков».
+    </p>
+
+    <p class="fc-pull">
+      Чем громче обещание мгновенной награды — тем выше вероятность, что обещающий зарабатывает не на щедрости, а на чужом ожидании.
+    </p>
+
+    <h2>Безопасность: что важно помнить</h2>
+
+    <p>
+      Поскольку тема промокодов привлекает внимание, она же становится удобным предлогом для мошенников. Редакция собрала несколько правил, которые помогают не потерять аккаунт или личные данные.
+    </p>
+
+    <ul>
+      <li>Поле ввода промокода в Standoff 2 находится только внутри самой игры. Никаких сторонних страниц или приложений для активации не существует.</li>
+      <li>Разработчик никогда не запрашивает пароль от аккаунта, e-mail или номер телефона для активации кода. Если ресурс просит эти данные — это не активация, а сбор учётных записей.</li>
+      <li>Никаких «генераторов кодов» технически не существует: проверка идёт на стороне сервера, доступ к которому есть только у студии.</li>
+      <li>Если за «активацию кода» предлагают пройти регистрацию на стороннем сайте, выполнить «задание» или установить приложение — это перенаправление на партнёрскую программу третьей стороны, и к промокодам игры оно отношения не имеет.</li>
+    </ul>
+
+    <h2>Что в итоге</h2>
+
+    <p>
+      Промокоды в Standoff 2 — это рабочая часть маркетинговой экосистемы, которой пользуются разработчики, инфлюенсеры и игроки. У них есть ясная техническая основа, понятная история появления и предсказуемая логика распространения. Большинство мифов о «секретных кодах», «генераторах» и «эксклюзивных раздачах» появились вокруг темы потому, что она привлекает внимание молодой аудитории и при этом плохо описана в открытых источниках.
+    </p>
+
+    <p>
+      Понимание, как именно устроена эта механика, не делает игру скучнее — наоборот, оно помогает спокойнее относиться к громким обещаниям и сосредоточиться на том, ради чего проект существует: на самой игре, её картах, командной работе и долгом пути от новичка до уверенного игрока.
+    </p>
+
+    <section class="fc-glossary">
+      <h2>Краткий словарь</h2>
+      <dl>
+        <dt>Standoff 2</dt>
+        <dd>Мобильный сетевой шутер от первого лица студии Axlebolt, релиз — 2017 год.</dd>
+
+        <dt>Промокод</dt>
+        <dd>Короткая строка из символов, при вводе которой в специальном поле игровой клиент отправляет запрос на сервер и при положительной проверке зачисляет на аккаунт указанную награду.</dd>
+
+        <dt>Активация</dt>
+        <dd>Процесс ввода промокода в игре и последующего зачисления награды. Каждая активация фиксируется на стороне сервера.</dd>
+
+        <dt>Партнёрский код</dt>
+        <dd>Промокод, выпущенный совместно с инфлюенсером или брендом для измерения эффективности рекламной кампании.</dd>
+
+        <dt>Метаигра</dt>
+        <dd>Совокупность активностей вокруг основной игры — сообщество, киберспорт, кастомизация, поиск пасхалок и скрытых наград.</dd>
+      </dl>
+    </section>
+
+    <section class="fc-sources">
+      <h2>Источники и материалы</h2>
+      <ol>
+        <li>Официальный сайт Axlebolt и пресс-релизы студии.</li>
+        <li>Архивы публикаций об игровой индустрии — DTF, StopGame, PocketGamer.</li>
+        <li>Технические обзоры систем монетизации free-to-play проектов.</li>
+        <li>Открытые материалы по маркетингу инфлюенсеров и партнёрским кодам.</li>
+      </ol>
+    </section>
+
+  </article>
 </main>
+
+<footer class="fc-foot">
+  <div class="fc-shell fc-foot-row">
+    <p>© Furic, 2026. Редакционные материалы о мобильном гейминге.</p>
+    <p>Независимое издание. Не аффилировано с Axlebolt.</p>
+  </div>
+</footer>
 
 </body>
 </html>
