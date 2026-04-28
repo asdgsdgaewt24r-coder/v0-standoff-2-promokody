@@ -1,446 +1,515 @@
 <!doctype html>
-<html lang="ru" data-edition="tilemark-v1">
+<html lang="ru" data-issue="furic-04">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>Tilemark — журнал о мобильных играх</title>
-<meta name="description" content="Tilemark — редакционный журнал о мобильных играх. Разборы жанров, гайды по механикам, советы для новичков и продолжающих игроков." />
+<title>Furic — цифровой дайджест об играх на телефоне</title>
+<meta name="description" content="Furic — независимый цифровой дайджест о мобильном гейминге. Редакторские заметки, разборы жанров и колонки авторов о том, во что стоит играть на телефоне." />
 <meta name="robots" content="index,follow" />
-<meta name="theme-color" content="#fbf6ee" />
+<meta name="theme-color" content="#f4f1ea" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Tilemark" />
-<meta property="og:title" content="Tilemark — журнал о мобильных играх" />
-<meta property="og:description" content="Редакционный журнал о мобильных играх: жанры, механики, гайды." />
+<meta property="og:site_name" content="Furic" />
+<meta property="og:title" content="Furic — цифровой дайджест об играх на телефоне" />
+<meta property="og:description" content="Издание о том, во что стоит играть на телефоне: жанры, механики, колонки." />
+<meta property="og:url" content="https://furicf.life/" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Tilemark — журнал о мобильных играх" />
-<meta name="twitter:description" content="Редакционный журнал о мобильных играх: жанры, механики, гайды." />
+<meta name="twitter:title" content="Furic — цифровой дайджест" />
+<meta name="twitter:description" content="Издание о том, во что стоит играть на телефоне: жанры, механики, колонки." />
+<link rel="canonical" href="https://furicf.life/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --tm-paper:#fbf6ee;
-  --tm-paper-2:#f3ecde;
-  --tm-ink:#1c1813;
-  --tm-ink-soft:#564a39;
-  --tm-ink-faint:#9c8d75;
-  --tm-line:#e2d6bf;
-  --tm-accent:#b6541f;
-  --tm-accent-soft:#e9c8a8;
-  --tm-shadow:0 1px 0 rgba(28,24,19,.04), 0 12px 32px -16px rgba(28,24,19,.18);
-  --tm-radius:14px;
-  --tm-mono:'JetBrains Mono', ui-monospace, monospace;
-  --tm-sans:'Manrope', system-ui, sans-serif;
-  --tm-display:'Bricolage Grotesque', Georgia, serif;
+  --fc-bg:#f4f1ea;
+  --fc-bg-warm:#ebe6da;
+  --fc-card:#ffffff;
+  --fc-ink:#0f1c14;
+  --fc-ink-soft:#4a584d;
+  --fc-ink-faint:#8a958c;
+  --fc-line:#d8d2bf;
+  --fc-line-soft:#e6e1d2;
+  --fc-flame:#c43e1c;
+  --fc-sage:#cfdfa8;
+  --fc-radius:18px;
+  --fc-radius-sm:10px;
+  --fc-mono:'Geist Mono', ui-monospace, monospace;
+  --fc-sans:'DM Sans', system-ui, sans-serif;
+  --fc-serif:'Instrument Serif', Georgia, serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-html{background:var(--tm-paper);color:var(--tm-ink);font-family:var(--tm-sans);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;line-height:1.55}
+html{background:var(--fc-bg);color:var(--fc-ink);font-family:var(--fc-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{min-height:100vh;line-height:1.55;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit}
+button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;padding:0}
 
-/* layout */
-.tm-shell{max-width:1180px;margin:0 auto;padding:0 24px}
+/* container */
+.fc-wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.fc-narrow{max-width:760px;margin:0 auto;padding:0 28px}
 
-/* topbar */
-.tm-topbar{position:sticky;top:0;z-index:40;background:rgba(251,246,238,.86);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--tm-line)}
-.tm-topbar-row{display:flex;align-items:center;justify-content:space-between;height:64px;gap:24px}
-.tm-brand{display:flex;align-items:center;gap:10px;font-family:var(--tm-display);font-weight:700;font-size:20px;letter-spacing:-.01em}
-.tm-brand-mark{width:28px;height:28px;border-radius:8px;background:var(--tm-ink);color:var(--tm-paper);display:grid;place-items:center;font-family:var(--tm-mono);font-size:13px;font-weight:600}
-.tm-nav{display:flex;gap:28px;font-size:14px;color:var(--tm-ink-soft)}
-.tm-nav a:hover{color:var(--tm-ink)}
-.tm-tag{font-family:var(--tm-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tm-ink-faint)}
+/* floating pill nav */
+.fc-floatnav{position:sticky;top:18px;z-index:50;display:flex;justify-content:center;padding:0 28px;margin-top:18px}
+.fc-pill{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 18px;background:var(--fc-ink);color:var(--fc-bg);border-radius:999px;box-shadow:0 8px 28px -10px rgba(15,28,20,.35)}
+.fc-pill-brand{font-family:var(--fc-serif);font-style:italic;font-size:18px;letter-spacing:.01em;padding-right:8px;border-right:1px solid rgba(255,255,255,.18)}
+.fc-pill-nav{display:flex;gap:2px}
+.fc-pill-link{font-size:13px;color:rgba(255,255,255,.72);padding:8px 14px;border-radius:999px;transition:background .15s,color .15s}
+.fc-pill-link:hover{color:#fff;background:rgba(255,255,255,.08)}
+.fc-pill-cta{font-size:13px;font-weight:500;color:var(--fc-ink);background:var(--fc-bg);padding:9px 16px;border-radius:999px}
 
-/* hero */
-.tm-hero{padding:80px 0 64px}
-.tm-hero-head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
-.tm-hero-line{flex:1;height:1px;background:var(--tm-line)}
-.tm-hero-title{font-family:var(--tm-display);font-weight:600;font-size:clamp(40px,6.4vw,76px);line-height:1.04;letter-spacing:-.02em;margin:0 0 24px;color:var(--tm-ink)}
-.tm-hero-title em{font-style:italic;color:var(--tm-accent);font-weight:500}
-.tm-hero-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:end}
-.tm-hero-lead{font-size:18px;color:var(--tm-ink-soft);max-width:46ch}
-.tm-hero-side{padding:24px;background:var(--tm-paper-2);border-radius:var(--tm-radius);border:1px solid var(--tm-line)}
-.tm-hero-side-h{font-family:var(--tm-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tm-ink-faint);margin-bottom:14px}
-.tm-hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tm-stat{padding:14px;background:var(--tm-paper);border-radius:10px;border:1px solid var(--tm-line)}
-.tm-stat-num{font-family:var(--tm-display);font-size:28px;font-weight:600;line-height:1}
-.tm-stat-cap{font-size:12px;color:var(--tm-ink-faint);margin-top:6px}
+/* masthead */
+.fc-masthead{padding:80px 0 24px}
+.fc-masthead-meta{display:flex;align-items:center;justify-content:space-between;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fc-ink-faint);padding-bottom:18px;border-bottom:1px solid var(--fc-line);margin-bottom:48px}
+.fc-masthead-meta-mid{display:flex;align-items:center;gap:8px}
+.fc-meta-dot{width:6px;height:6px;border-radius:50%;background:var(--fc-flame)}
+.fc-eyebrow{font-family:var(--fc-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--fc-flame);margin-bottom:24px;display:inline-flex;align-items:center;gap:10px}
+.fc-eyebrow::before{content:"";width:18px;height:1px;background:var(--fc-flame)}
+.fc-h1{font-family:var(--fc-serif);font-weight:400;font-size:clamp(48px,7.5vw,92px);line-height:1.02;letter-spacing:-.018em;margin:0 0 28px;color:var(--fc-ink);max-width:14ch}
+.fc-h1 i{font-style:italic;color:var(--fc-flame);font-weight:400}
+.fc-lead{font-size:19px;line-height:1.5;color:var(--fc-ink-soft);max-width:48ch;margin:0 0 40px}
+.fc-byline{display:flex;align-items:center;gap:22px;font-family:var(--fc-mono);font-size:12px;color:var(--fc-ink-faint);text-transform:uppercase;letter-spacing:.14em;flex-wrap:wrap}
+.fc-byline-author{display:flex;align-items:center;gap:10px;color:var(--fc-ink)}
+.fc-byline-avatar{width:30px;height:30px;border-radius:50%;background:var(--fc-sage);color:var(--fc-ink);display:grid;place-items:center;font-family:var(--fc-serif);font-style:italic;font-size:14px}
+.fc-byline-sep{width:4px;height:4px;border-radius:50%;background:var(--fc-line)}
 
-/* section header pattern */
-.tm-section{padding:72px 0;border-top:1px solid var(--tm-line)}
-.tm-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:36px;flex-wrap:wrap}
-.tm-section-num{font-family:var(--tm-mono);font-size:12px;color:var(--tm-ink-faint);letter-spacing:.18em;text-transform:uppercase}
-.tm-section-title{font-family:var(--tm-display);font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.015em;font-weight:600;margin:8px 0 0;max-width:18ch}
-.tm-section-desc{max-width:46ch;color:var(--tm-ink-soft);font-size:15px}
+/* index / table of contents */
+.fc-section{padding:88px 0}
+.fc-section-head{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:end;margin-bottom:48px;padding-bottom:24px;border-bottom:1px solid var(--fc-line)}
+.fc-section-num{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--fc-ink-faint);margin-bottom:8px}
+.fc-section-h{font-family:var(--fc-serif);font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1.06;letter-spacing:-.012em;margin:0;color:var(--fc-ink);max-width:14ch}
+.fc-section-h i{font-style:italic;color:var(--fc-flame)}
+.fc-section-aside{font-size:15.5px;color:var(--fc-ink-soft);max-width:50ch;line-height:1.55}
 
-/* articles */
-.tm-articles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.tm-art{display:flex;flex-direction:column;padding:24px;background:var(--tm-paper-2);border:1px solid var(--tm-line);border-radius:var(--tm-radius);transition:transform .2s ease, box-shadow .2s ease}
-.tm-art:hover{transform:translateY(-2px);box-shadow:var(--tm-shadow)}
-.tm-art-meta{display:flex;align-items:center;justify-content:space-between;font-family:var(--tm-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tm-ink-faint);margin-bottom:18px}
-.tm-art-cat{padding:4px 10px;border:1px solid var(--tm-line);border-radius:999px;background:var(--tm-paper)}
-.tm-art-h{font-family:var(--tm-display);font-weight:600;font-size:22px;line-height:1.18;margin:0 0 12px;color:var(--tm-ink)}
-.tm-art-p{font-size:14.5px;color:var(--tm-ink-soft);margin:0 0 18px;flex:1}
-.tm-art-foot{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--tm-ink-faint);padding-top:14px;border-top:1px dashed var(--tm-line)}
-.tm-art-arrow{width:28px;height:28px;border-radius:8px;background:var(--tm-ink);color:var(--tm-paper);display:grid;place-items:center}
+/* article list — magazine TOC style */
+.fc-toc{list-style:none;padding:0;margin:0}
+.fc-toc-item{display:grid;grid-template-columns:64px 1fr 220px 80px;gap:24px;align-items:start;padding:28px 0;border-bottom:1px solid var(--fc-line-soft);transition:padding .2s}
+.fc-toc-item:first-child{border-top:1px solid var(--fc-line-soft)}
+.fc-toc-item:hover{padding-left:6px}
+.fc-toc-num{font-family:var(--fc-mono);font-size:13px;color:var(--fc-ink-faint);padding-top:6px}
+.fc-toc-title{font-family:var(--fc-serif);font-size:26px;line-height:1.2;font-weight:400;color:var(--fc-ink);margin:0 0 8px;letter-spacing:-.005em}
+.fc-toc-desc{font-size:14.5px;color:var(--fc-ink-soft);max-width:54ch;line-height:1.55;margin:0}
+.fc-toc-meta{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);padding-top:10px;text-align:left}
+.fc-toc-meta-row{display:flex;flex-direction:column;gap:6px}
+.fc-toc-len{font-family:var(--fc-mono);font-size:13px;color:var(--fc-ink);text-align:right;padding-top:6px}
 
-/* genres */
-.tm-genres{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--tm-line);border-radius:var(--tm-radius);overflow:hidden;border:1px solid var(--tm-line)}
-.tm-genre{padding:28px;background:var(--tm-paper);display:flex;flex-direction:column;gap:10px;min-height:180px}
-.tm-genre-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.tm-genre-name{font-family:var(--tm-display);font-weight:600;font-size:24px;letter-spacing:-.01em}
-.tm-genre-pace{font-family:var(--tm-mono);font-size:12px;color:var(--tm-accent);text-transform:uppercase;letter-spacing:.1em}
-.tm-genre-d{color:var(--tm-ink-soft);font-size:14.5px;flex:1}
-.tm-genre-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tm-genre-tag{font-family:var(--tm-mono);font-size:11px;color:var(--tm-ink-faint);padding:3px 9px;border:1px solid var(--tm-line);border-radius:999px}
+/* feature card */
+.fc-feature{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--fc-card);border:1px solid var(--fc-line);border-radius:var(--fc-radius);overflow:hidden;margin-top:24px}
+.fc-feature-l{padding:48px 44px;display:flex;flex-direction:column;gap:18px}
+.fc-feature-tag{font-family:var(--fc-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fc-flame)}
+.fc-feature-h{font-family:var(--fc-serif);font-size:34px;line-height:1.1;font-weight:400;letter-spacing:-.01em;color:var(--fc-ink);margin:0;max-width:18ch}
+.fc-feature-p{font-size:15.5px;color:var(--fc-ink-soft);line-height:1.55;margin:0;max-width:48ch}
+.fc-feature-author{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px}
+.fc-feature-author-name{color:var(--fc-ink);font-weight:500}
+.fc-feature-author-role{color:var(--fc-ink-faint);font-size:12px}
+.fc-feature-r{background:var(--fc-bg-warm);padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;border-left:1px solid var(--fc-line)}
+.fc-feature-quote{font-family:var(--fc-serif);font-style:italic;font-size:24px;line-height:1.32;color:var(--fc-ink);max-width:24ch;letter-spacing:-.005em}
+.fc-feature-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:24px;border-top:1px solid var(--fc-line)}
+.fc-feature-stat-num{font-family:var(--fc-serif);font-size:36px;line-height:1;color:var(--fc-ink);font-weight:400}
+.fc-feature-stat-cap{font-family:var(--fc-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);margin-top:6px}
 
-/* editorial / quote */
-.tm-quote{background:var(--tm-ink);color:var(--tm-paper);border-radius:24px;padding:64px 56px;margin-top:24px;position:relative;overflow:hidden}
-.tm-quote::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%, rgba(182,84,31,.18), transparent 60%);pointer-events:none}
-.tm-quote-mark{font-family:var(--tm-display);font-size:96px;line-height:.8;color:var(--tm-accent);margin-bottom:8px;font-style:italic}
-.tm-quote-t{font-family:var(--tm-display);font-size:clamp(24px,3vw,34px);line-height:1.3;font-weight:500;max-width:30ch;margin:0 0 28px;letter-spacing:-.01em}
-.tm-quote-author{display:flex;align-items:center;gap:14px;font-size:14px}
-.tm-quote-avatar{width:42px;height:42px;border-radius:50%;background:var(--tm-paper-2);color:var(--tm-ink);display:grid;place-items:center;font-family:var(--tm-mono);font-weight:600}
-.tm-quote-name{font-weight:600}
-.tm-quote-role{color:rgba(251,246,238,.55);font-size:12px}
+/* genres rail (vertical list with sage strip) */
+.fc-genre-list{display:flex;flex-direction:column}
+.fc-genre-row{display:grid;grid-template-columns:160px 1fr 200px;gap:32px;align-items:start;padding:28px 0;border-bottom:1px solid var(--fc-line-soft);position:relative}
+.fc-genre-row:first-child{border-top:1px solid var(--fc-line-soft)}
+.fc-genre-row::before{content:"";position:absolute;left:-28px;top:50%;width:3px;height:0;background:var(--fc-flame);transition:height .25s ease;transform:translateY(-50%)}
+.fc-genre-row:hover::before{height:60%}
+.fc-genre-name{font-family:var(--fc-serif);font-size:24px;font-weight:400;color:var(--fc-ink);letter-spacing:-.005em}
+.fc-genre-desc{font-size:15px;color:var(--fc-ink-soft);line-height:1.55}
+.fc-genre-meta{display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fc-ink-faint)}
+.fc-genre-pace{padding:5px 12px;background:var(--fc-sage);color:var(--fc-ink);border-radius:999px;font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.1em}
 
-/* faq */
-.tm-faq{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--tm-line)}
-.tm-q{border-bottom:1px solid var(--tm-line)}
-.tm-q-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:24px 0;text-align:left;font-family:var(--tm-display);font-size:18px;font-weight:600;color:var(--tm-ink)}
-.tm-q-icon{width:24px;height:24px;border-radius:50%;border:1px solid var(--tm-line);display:grid;place-items:center;flex-shrink:0;font-family:var(--tm-mono);font-size:14px;color:var(--tm-ink-soft);transition:transform .25s ease, background .2s}
-.tm-q[data-open="1"] .tm-q-icon{transform:rotate(45deg);background:var(--tm-ink);color:var(--tm-paper);border-color:var(--tm-ink)}
-.tm-q-body{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--tm-ink-soft);font-size:15px}
-.tm-q[data-open="1"] .tm-q-body{max-height:400px}
-.tm-q-body-inner{padding:0 0 24px;max-width:60ch}
+/* editor letter */
+.fc-letter{padding:88px 0;background:var(--fc-ink);color:var(--fc-bg);position:relative;overflow:hidden}
+.fc-letter::after{content:"";position:absolute;left:-160px;bottom:-160px;width:480px;height:480px;background:radial-gradient(circle, rgba(196,62,28,.32), transparent 65%);pointer-events:none}
+.fc-letter-eyebrow{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fc-sage);margin-bottom:20px}
+.fc-letter-h{font-family:var(--fc-serif);font-size:clamp(28px,3.4vw,42px);line-height:1.18;font-weight:400;letter-spacing:-.01em;margin:0 0 36px;max-width:24ch}
+.fc-letter-h em{font-style:italic;color:var(--fc-sage)}
+.fc-letter-p{font-size:17px;line-height:1.65;color:rgba(244,241,234,.8);max-width:60ch;margin:0 0 18px}
+.fc-letter-sig{display:flex;align-items:center;gap:14px;margin-top:36px;font-family:var(--fc-mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:rgba(244,241,234,.6)}
+.fc-letter-sig-name{font-family:var(--fc-serif);font-style:italic;font-size:22px;color:var(--fc-bg);text-transform:none;letter-spacing:0}
+
+/* faq — two column grid, not accordion */
+.fc-faq{display:grid;grid-template-columns:1fr 1fr;gap:56px 56px}
+.fc-qa{display:flex;flex-direction:column;gap:12px;padding-top:24px;border-top:1px solid var(--fc-line)}
+.fc-qa-num{font-family:var(--fc-mono);font-size:11.5px;color:var(--fc-flame);letter-spacing:.16em;text-transform:uppercase}
+.fc-qa-q{font-family:var(--fc-serif);font-size:22px;line-height:1.22;font-weight:400;color:var(--fc-ink);margin:0;letter-spacing:-.005em}
+.fc-qa-a{font-size:15px;line-height:1.55;color:var(--fc-ink-soft);margin:0}
 
 /* footer */
-.tm-foot{padding:48px 0 32px;border-top:1px solid var(--tm-line);margin-top:24px}
-.tm-foot-row{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--tm-ink-faint)}
-.tm-foot-links{display:flex;gap:24px}
+.fc-footer{padding:80px 0 48px}
+.fc-footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px;padding-bottom:40px;border-bottom:1px solid var(--fc-line)}
+.fc-footer-brand{font-family:var(--fc-serif);font-size:34px;line-height:1;letter-spacing:-.01em;margin:0 0 16px;color:var(--fc-ink)}
+.fc-footer-brand i{font-style:italic;color:var(--fc-flame)}
+.fc-footer-tag{font-size:14.5px;color:var(--fc-ink-soft);max-width:32ch;margin:0}
+.fc-footer-col-h{font-family:var(--fc-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fc-ink-faint);margin-bottom:18px}
+.fc-footer-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.fc-footer-list a{font-size:14.5px;color:var(--fc-ink-soft)}
+.fc-footer-list a:hover{color:var(--fc-ink)}
+.fc-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:32px;font-family:var(--fc-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fc-ink-faint);flex-wrap:wrap}
 
-/* responsive */
-@media (max-width:880px){
-  .tm-nav{display:none}
-  .tm-hero-grid{grid-template-columns:1fr;gap:32px}
-  .tm-articles{grid-template-columns:1fr}
-  .tm-genres{grid-template-columns:1fr}
-  .tm-quote{padding:40px 28px}
-  .tm-section{padding:56px 0}
-  .tm-hero{padding:48px 0}
+@media (max-width:920px){
+  .fc-pill-nav{display:none}
+  .fc-pill{padding:8px 8px 8px 16px}
+  .fc-section{padding:64px 0}
+  .fc-masthead{padding:48px 0 24px}
+  .fc-section-head{grid-template-columns:1fr;gap:24px}
+  .fc-toc-item{grid-template-columns:36px 1fr;gap:16px}
+  .fc-toc-meta,.fc-toc-len{display:none}
+  .fc-feature{grid-template-columns:1fr}
+  .fc-feature-r{border-left:0;border-top:1px solid var(--fc-line)}
+  .fc-feature-l,.fc-feature-r{padding:32px 28px}
+  .fc-genre-row{grid-template-columns:1fr;gap:8px}
+  .fc-genre-meta{flex-direction:row;align-items:center;justify-content:flex-start}
+  .fc-faq{grid-template-columns:1fr;gap:36px}
+  .fc-letter{padding:64px 0}
+  .fc-footer-grid{grid-template-columns:1fr 1fr;gap:32px}
+}
+@media (max-width:560px){
+  .fc-masthead-meta{flex-direction:column;align-items:flex-start;gap:12px}
+  .fc-masthead-meta-mid{order:3}
+  .fc-byline{gap:14px}
+  .fc-footer-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<header class="tm-topbar">
-  <div class="tm-shell tm-topbar-row">
-    <a href="#tm-top" class="tm-brand">
-      <span class="tm-brand-mark">T</span>
-      Tilemark
-    </a>
-    <nav class="tm-nav" aria-label="Основная навигация">
-      <a href="#tm-articles">Материалы</a>
-      <a href="#tm-genres">Жанры</a>
-      <a href="#tm-about">О журнале</a>
-      <a href="#tm-faq">FAQ</a>
-    </nav>
-    <span class="tm-tag">Выпуск 04 · 2026</span>
-  </div>
-</header>
-
-<main id="tm-top">
-
-  <!-- hero -->
-  <section class="tm-hero tm-shell" aria-labelledby="tm-hero-h">
-    <div class="tm-hero-head">
-      <span class="tm-tag">Редакционный журнал</span>
-      <span class="tm-hero-line" aria-hidden="true"></span>
-      <span class="tm-tag">Независимое издание</span>
+<div class="fc-floatnav">
+  <nav class="fc-pill" aria-label="Главная навигация">
+    <a href="#fc-top" class="fc-pill-brand">Furic</a>
+    <div class="fc-pill-nav">
+      <a class="fc-pill-link" href="#fc-issue">Выпуск</a>
+      <a class="fc-pill-link" href="#fc-genres">Жанры</a>
+      <a class="fc-pill-link" href="#fc-letter">Колонка</a>
+      <a class="fc-pill-link" href="#fc-faq">FAQ</a>
     </div>
-    <h1 id="tm-hero-h" class="tm-hero-title">
-      О мобильных играх <em>так, как пишут</em> о книгах и кино
-    </h1>
-    <div class="tm-hero-grid">
-      <p class="tm-hero-lead">
-        Tilemark — журнал, в котором редакция разбирает, как устроены жанры, какие механики работают, а какие устаревают, и как игроку понять, во что ему играть прямо сейчас.
-      </p>
-      <aside class="tm-hero-side" aria-label="Сводка по выпуску">
-        <div class="tm-hero-side-h">Что внутри выпуска</div>
-        <div class="tm-hero-stats">
-          <div class="tm-stat">
-            <div class="tm-stat-num">12</div>
-            <div class="tm-stat-cap">материалов</div>
-          </div>
-          <div class="tm-stat">
-            <div class="tm-stat-num">6</div>
-            <div class="tm-stat-cap">жанровых разборов</div>
-          </div>
-          <div class="tm-stat">
-            <div class="tm-stat-num">4</div>
-            <div class="tm-stat-cap">авторских колонки</div>
-          </div>
-          <div class="tm-stat">
-            <div class="tm-stat-num">~38</div>
-            <div class="tm-stat-cap">минут чтения</div>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </section>
+    <a class="fc-pill-cta" href="#fc-issue">Читать выпуск</a>
+  </nav>
+</div>
 
-  <!-- articles -->
-  <section id="tm-articles" class="tm-section tm-shell">
-    <header class="tm-section-head">
+<main id="fc-top">
+
+  <header class="fc-masthead fc-wrap">
+    <div class="fc-masthead-meta">
+      <span>furicf.life</span>
+      <div class="fc-masthead-meta-mid"><span class="fc-meta-dot"></span><span>Выпуск 04 / 2026</span></div>
+      <span>Цифровой дайджест</span>
+    </div>
+    <span class="fc-eyebrow">Заметки редакции</span>
+    <h1 class="fc-h1">Издание о том, во что стоит играть <i>на телефоне</i></h1>
+    <p class="fc-lead">Furic — цифровой дайджест, в котором редакция разбирает мобильные игры так, как пишут о книгах: о темпе, форме и замысле. Никаких рейтингов установок и партнёрских обзоров.</p>
+    <div class="fc-byline">
+      <span class="fc-byline-author">
+        <span class="fc-byline-avatar">F</span>
+        Редакция Furic
+      </span>
+      <span class="fc-byline-sep" aria-hidden="true"></span>
+      <span>12 материалов</span>
+      <span class="fc-byline-sep" aria-hidden="true"></span>
+      <span>~38 минут чтения</span>
+      <span class="fc-byline-sep" aria-hidden="true"></span>
+      <span>Обновлено сегодня</span>
+    </div>
+  </header>
+
+  <section id="fc-issue" class="fc-section fc-wrap" aria-labelledby="fc-issue-h">
+    <div class="fc-section-head">
       <div>
-        <span class="tm-section-num">01 — Материалы</span>
-        <h2 class="tm-section-title">Что разбирает редакция в этом выпуске</h2>
+        <div class="fc-section-num">§01 — Содержание выпуска</div>
+        <h2 id="fc-issue-h" class="fc-section-h">Шесть текстов, которые редакция считает <i>важными</i> в этом месяце</h2>
       </div>
-      <p class="tm-section-desc">Шесть материалов о мобильном гейминге: от темпа партий в шутерах до того, как чтение раскладки кнопок влияет на удержание игрока.</p>
-    </header>
-    <div class="tm-articles">
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Жанры</span><span>10 мин</span></div>
-        <h3 class="tm-art-h">Почему тактические шутеры на телефоне снова в топе</h3>
-        <p class="tm-art-p">Разбираем что изменилось в дизайне раунда, как короткие сессии вытеснили длинные матчи, и почему мобильный экран оказался удобнее десктопного для определённых жанров.</p>
-        <div class="tm-art-foot"><span>Жанровый обзор</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Механики</span><span>7 мин</span></div>
-        <h3 class="tm-art-h">Раскладка кнопок: как она меняет темп игры</h3>
-        <p class="tm-art-p">Сравниваем стандартные пресеты, объясняем когда стоит ломать привычки, и показываем как профессиональные игроки настраивают интерфейс под свою механику движения.</p>
-        <div class="tm-art-foot"><span>Гайд</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Анализ</span><span>12 мин</span></div>
-        <h3 class="tm-art-h">Прицеливание на сенсорном экране: что важно понимать</h3>
-        <p class="tm-art-p">Чувствительность, dpi, ускорение — три параметра которые определяют точность. Проверяем как они работают вместе и какой набор подходит начинающим игрокам.</p>
-        <div class="tm-art-foot"><span>Технический разбор</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Командная игра</span><span>8 мин</span></div>
-        <h3 class="tm-art-h">Голосовая связь в командных режимах: правила хорошего тона</h3>
-        <p class="tm-art-p">Как сообщать тиммейтам важное и не раздражать тех, кто слышит вас впервые. Краткий справочник для игроков, которые перешли из соло в команду.</p>
-        <div class="tm-art-foot"><span>Колонка</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Жанры</span><span>9 мин</span></div>
-        <h3 class="tm-art-h">Соревновательные режимы: как читать таблицу результатов</h3>
-        <p class="tm-art-p">Что важнее — KD или процент побед? Когда стоит смотреть на индивидуальную статистику, а когда на командную. Объясняем простыми словами.</p>
-        <div class="tm-art-foot"><span>Аналитика</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
-      <article class="tm-art">
-        <div class="tm-art-meta"><span class="tm-art-cat">Дневник</span><span>6 мин</span></div>
-        <h3 class="tm-art-h">Как редакция тестирует новые игры: открытый процесс</h3>
-        <p class="tm-art-p">Рассказываем, по каким критериям мы оцениваем проекты, сколько часов в среднем уделяем тесту и почему первое впечатление почти всегда обманчиво.</p>
-        <div class="tm-art-foot"><span>Как мы работаем</span><span class="tm-art-arrow">→</span></div>
-      </article>
-
+      <p class="fc-section-aside">Мы выбрали шесть тем, по которым в мобильных играх в этом сезоне произошло что-то заметное — от смены подхода к раундам до споров о настройках чувствительности.</p>
     </div>
-  </section>
 
-  <!-- genres -->
-  <section id="tm-genres" class="tm-section tm-shell">
-    <header class="tm-section-head">
-      <div>
-        <span class="tm-section-num">02 — Жанры</span>
-        <h2 class="tm-section-title">Шесть направлений, на которые мы смотрим внимательно</h2>
-      </div>
-      <p class="tm-section-desc">Не каждый жанр одинаково хорошо работает на телефоне. В этом разделе — короткое описание каждого с пометкой о темпе типичной партии.</p>
-    </header>
-    <div class="tm-genres">
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">Тактические шутеры</span>
-          <span class="tm-genre-pace">5–7 минут</span>
-        </div>
-        <p class="tm-genre-d">Командные раунды с акцентом на координацию. Основная единица — карта, основная задача — захват точки или удержание позиции.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">5×5</span><span class="tm-genre-tag">короткий раунд</span><span class="tm-genre-tag">микрофон важен</span></div>
-      </article>
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">Battle royale</span>
-          <span class="tm-genre-pace">15–25 минут</span>
-        </div>
-        <p class="tm-genre-d">Открытая карта, сужающаяся зона и одна жизнь на партию. Решения важнее реакции — где приземлиться, что подобрать, когда вступать в бой.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">соло/сквад</span><span class="tm-genre-tag">лут</span><span class="tm-genre-tag">тайминги</span></div>
-      </article>
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">MOBA</span>
-          <span class="tm-genre-pace">10–18 минут</span>
-        </div>
-        <p class="tm-genre-d">Линии, лес, тактика разрушения базы противника. На мобильных адаптировано: меньше героев на экране, упрощённая раскладка способностей.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">три линии</span><span class="tm-genre-tag">артефакты</span><span class="tm-genre-tag">фарм</span></div>
-      </article>
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">Гонки</span>
-          <span class="tm-genre-pace">2–4 минуты</span>
-        </div>
-        <p class="tm-genre-d">Один из самых выигрышных жанров для сенсорного экрана: управление можно полностью отдать наклону устройства, а круг — короткий.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">гироскоп</span><span class="tm-genre-tag">ивенты</span><span class="tm-genre-tag">тюнинг</span></div>
-      </article>
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">Карточные стратегии</span>
-          <span class="tm-genre-pace">7–12 минут</span>
-        </div>
-        <p class="tm-genre-d">Жанр, в котором мобильный экран читается даже удобнее, чем монитор. Подходит для дороги, кофейни и любой ситуации с одной свободной рукой.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">колоды</span><span class="tm-genre-tag">мета</span><span class="tm-genre-tag">арена</span></div>
-      </article>
-
-      <article class="tm-genre">
-        <div class="tm-genre-h">
-          <span class="tm-genre-name">Песочницы</span>
-          <span class="tm-genre-pace">сессия любая</span>
-        </div>
-        <p class="tm-genre-d">Игры без чёткого финала, в которых партия — это столько, сколько вы готовы провести сегодня. Подходят тем, кто устал от соревнований.</p>
-        <div class="tm-genre-tags"><span class="tm-genre-tag">крафт</span><span class="tm-genre-tag">кооп</span><span class="tm-genre-tag">мирный режим</span></div>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- about -->
-  <section id="tm-about" class="tm-section tm-shell">
-    <header class="tm-section-head">
-      <div>
-        <span class="tm-section-num">03 — О журнале</span>
-        <h2 class="tm-section-title">Кто и зачем делает Tilemark</h2>
-      </div>
-      <p class="tm-section-desc">Журнал ведёт небольшая редакция авторов, которые играют дольше, чем могут признаться родителям. Мы пишем для читателей, а не для рекламодателей.</p>
-    </header>
-
-    <div class="tm-quote">
-      <div class="tm-quote-mark" aria-hidden="true">"</div>
-      <p class="tm-quote-t">Мы решили сделать издание, в котором о мобильных играх пишут так же серьёзно, как пишут о книгах: разбирают замысел, форму, темп — и не оценивают по количеству установок.</p>
-      <div class="tm-quote-author">
-        <div class="tm-quote-avatar">M</div>
+    <ol class="fc-toc">
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">01</div>
         <div>
-          <div class="tm-quote-name">Михаил Орехов</div>
-          <div class="tm-quote-role">главный редактор Tilemark</div>
+          <h3 class="fc-toc-title">Почему короткие раунды стали выигрышной формой</h3>
+          <p class="fc-toc-desc">Разбираем, как пятиминутный раунд изменил то, как игроки относятся к серии партий, и почему длинные матчи на телефоне так и не прижились.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Жанровый разбор</span>
+            <span>Илья Ольхов</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">10 мин</div>
+      </li>
+
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">02</div>
+        <div>
+          <h3 class="fc-toc-title">Раскладка экранных кнопок: личная и общая</h3>
+          <p class="fc-toc-desc">Как игроки приходят к собственному набору жестов, в каких случаях стоит ломать привычку и почему стандартные пресеты редко подходят сразу.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Гайд</span>
+            <span>Анна Воронцова</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">7 мин</div>
+      </li>
+
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">03</div>
+        <div>
+          <h3 class="fc-toc-title">Чувствительность сенсорного экрана: три параметра</h3>
+          <p class="fc-toc-desc">DPI, ускорение и зона касания — три значения, которые отвечают за то, как ваше движение пальцем превращается в движение прицела.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Технический разбор</span>
+            <span>Максим Турчин</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">12 мин</div>
+      </li>
+
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">04</div>
+        <div>
+          <h3 class="fc-toc-title">Как читать таблицу командного режима</h3>
+          <p class="fc-toc-desc">KD против процента побед, индивидуальные показатели против командных. Когда какие цифры важны, и какие из них врут чаще остальных.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Аналитика</span>
+            <span>Илья Ольхов</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">9 мин</div>
+      </li>
+
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">05</div>
+        <div>
+          <h3 class="fc-toc-title">Голосовая связь: правила хорошего тона</h3>
+          <p class="fc-toc-desc">Колонка о том, как сообщать тиммейтам важное и не раздражать тех, кто слышит вас впервые. Маленький справочник для игроков, которые перешли из соло.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Колонка</span>
+            <span>Анна Воронцова</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">6 мин</div>
+      </li>
+
+      <li class="fc-toc-item">
+        <div class="fc-toc-num">06</div>
+        <div>
+          <h3 class="fc-toc-title">Как редакция тестирует новые проекты: открытый процесс</h3>
+          <p class="fc-toc-desc">По каким критериям мы оцениваем мобильные игры, сколько часов уходит на разбор, и почему первое впечатление почти всегда обманчиво.</p>
+        </div>
+        <div class="fc-toc-meta">
+          <div class="fc-toc-meta-row">
+            <span>Дневник</span>
+            <span>Редакция</span>
+          </div>
+        </div>
+        <div class="fc-toc-len">8 мин</div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="fc-section fc-wrap" aria-labelledby="fc-feat-h">
+    <div class="fc-section-head">
+      <div>
+        <div class="fc-section-num">§02 — Главное в выпуске</div>
+        <h2 id="fc-feat-h" class="fc-section-h">Текст, на который мы потратили <i>больше всего</i> времени</h2>
+      </div>
+      <p class="fc-section-aside">В каждом выпуске мы выделяем один материал, на который редакция потратила заметно больше времени, чем обычно. В этот раз — про эволюцию короткого раунда.</p>
+    </div>
+
+    <article class="fc-feature">
+      <div class="fc-feature-l">
+        <span class="fc-feature-tag">Жанровый разбор · 10 мин</span>
+        <h3 class="fc-feature-h">Почему короткие раунды стали выигрышной формой мобильного гейминга</h3>
+        <p class="fc-feature-p">Между раундом на 30 секунд и матчем на 45 минут лежит огромная пропасть. Разбираем, как именно за последние два года поменялась "правильная" длина мобильной партии — и какие это имеет последствия для дизайна карт, монетизации и даже фоновой музыки.</p>
+        <div class="fc-feature-author">
+          <div>
+            <div class="fc-feature-author-name">Илья Ольхов</div>
+            <div class="fc-feature-author-role">обозреватель Furic</div>
+          </div>
         </div>
       </div>
-    </div>
+      <div class="fc-feature-r">
+        <p class="fc-feature-quote">"Короткий раунд — это не про скорость. Это про то, чтобы партия закончилась раньше, чем игрок успел устать."</p>
+        <div class="fc-feature-stats">
+          <div>
+            <div class="fc-feature-stat-num">04</div>
+            <div class="fc-feature-stat-cap">недели работы</div>
+          </div>
+          <div>
+            <div class="fc-feature-stat-num">12</div>
+            <div class="fc-feature-stat-cap">источников</div>
+          </div>
+          <div>
+            <div class="fc-feature-stat-num">6</div>
+            <div class="fc-feature-stat-cap">тестовых сессий</div>
+          </div>
+          <div>
+            <div class="fc-feature-stat-num">2k+</div>
+            <div class="fc-feature-stat-cap">слов в финале</div>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
 
-  <!-- faq -->
-  <section id="tm-faq" class="tm-section tm-shell">
-    <header class="tm-section-head">
+  <section id="fc-genres" class="fc-section fc-wrap" aria-labelledby="fc-genres-h">
+    <div class="fc-section-head">
       <div>
-        <span class="tm-section-num">04 — Вопросы и ответы</span>
-        <h2 class="tm-section-title">Что чаще всего спрашивают о журнале</h2>
+        <div class="fc-section-num">§03 — Жанровая карта</div>
+        <h2 id="fc-genres-h" class="fc-section-h">Шесть жанров, которые редакция держит <i>в фокусе</i></h2>
       </div>
-      <p class="tm-section-desc">Если вы пришли впервые — короткие ответы на самые частые вопросы о редакции, формате и периодичности выпусков.</p>
-    </header>
+      <p class="fc-section-aside">Не все жанры одинаково хорошо чувствуют себя на телефоне. Здесь — короткое описание тех, к которым мы возвращаемся чаще всего, с пометкой о темпе типичной партии.</p>
+    </div>
 
-    <div class="tm-faq" id="tm-faq-list">
+    <div class="fc-genre-list">
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">Тактические шутеры</div>
+        <p class="fc-genre-desc">Командные раунды с акцентом на координацию. Основная единица — карта, основная задача — захват точки или удержание позиции. Хорошо ложатся на короткие сессии в дороге.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">5–7 минут</span></div>
+      </article>
 
-      <div class="tm-q" data-open="1">
-        <button class="tm-q-btn" aria-expanded="true">
-          <span>Как часто выходят новые выпуски?</span>
-          <span class="tm-q-icon" aria-hidden="true">+</span>
-        </button>
-        <div class="tm-q-body"><div class="tm-q-body-inner">Один выпуск в месяц. В нём от десяти до пятнадцати материалов: жанровые разборы, гайды, авторские колонки и интервью. Между выпусками публикуются короткие заметки в блоге.</div></div>
-      </div>
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">Battle royale</div>
+        <p class="fc-genre-desc">Открытая карта, сужающаяся зона и одна жизнь на партию. Решения важнее реакции — где приземлиться, что подобрать, когда вступать в бой и стоит ли вообще.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">15–25 минут</span></div>
+      </article>
 
-      <div class="tm-q">
-        <button class="tm-q-btn" aria-expanded="false">
-          <span>Можно ли предложить тему для статьи?</span>
-          <span class="tm-q-icon" aria-hidden="true">+</span>
-        </button>
-        <div class="tm-q-body"><div class="tm-q-body-inner">Да, у нас открытая редакционная политика. Если у вас есть наблюдение, которое вы не встречали в других изданиях, напишите редакции — короткое сообщение с описанием идеи и почему она важна.</div></div>
-      </div>
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">MOBA</div>
+        <p class="fc-genre-desc">Линии, лес, тактика разрушения базы противника. На мобильных адаптировано: меньше героев на экране, упрощённая раскладка способностей, но темп остался плотным.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">10–18 минут</span></div>
+      </article>
 
-      <div class="tm-q">
-        <button class="tm-q-btn" aria-expanded="false">
-          <span>Это коммерческое издание?</span>
-          <span class="tm-q-icon" aria-hidden="true">+</span>
-        </button>
-        <div class="tm-q-body"><div class="tm-q-body-inner">Tilemark — независимое редакционное издание. У журнала нет партнёрских договоров с разработчиками игр. Мы пишем то, что считаем важным для читателя, и не получаем вознаграждение за обзоры.</div></div>
-      </div>
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">Гонки</div>
+        <p class="fc-genre-desc">Один из самых выигрышных жанров для сенсорного экрана: управление можно полностью отдать наклону устройства, а круг — короткий и хорошо помещается в перерыв.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">2–4 минуты</span></div>
+      </article>
 
-      <div class="tm-q">
-        <button class="tm-q-btn" aria-expanded="false">
-          <span>Как редакция выбирает игры для разбора?</span>
-          <span class="tm-q-icon" aria-hidden="true">+</span>
-        </button>
-        <div class="tm-q-body"><div class="tm-q-body-inner">Мы ориентируемся на жанровое разнообразие, а не на популярность. В выпуск попадают и нишевые проекты, если они предлагают интересную механику, и крупные релизы, если по ним есть что сказать нового.</div></div>
-      </div>
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">Карточные стратегии</div>
+        <p class="fc-genre-desc">Жанр, в котором мобильный экран читается даже удобнее монитора. Подходит для дороги, кофейни и любой ситуации с одной свободной рукой и пятью свободными минутами.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">7–12 минут</span></div>
+      </article>
 
-      <div class="tm-q">
-        <button class="tm-q-btn" aria-expanded="false">
-          <span>Можно ли цитировать статьи?</span>
-          <span class="tm-q-icon" aria-hidden="true">+</span>
-        </button>
-        <div class="tm-q-body"><div class="tm-q-body-inner">Цитирование с указанием авторства и ссылкой на источник разрешено. Полное копирование без согласия редакции — нет. По вопросам перепечатки пишите по контактам в подвале страницы.</div></div>
-      </div>
-
+      <article class="fc-genre-row">
+        <div class="fc-genre-name">Песочницы</div>
+        <p class="fc-genre-desc">Игры без чёткого финала, в которых партия — это столько, сколько вы готовы сегодня провести. Подходят тем, кто устал от соревнований и хочет неспешного режима.</p>
+        <div class="fc-genre-meta"><span class="fc-genre-pace">любая</span></div>
+      </article>
     </div>
   </section>
-
-  <!-- footer -->
-  <footer class="tm-foot tm-shell">
-    <div class="tm-foot-row">
-      <div class="tm-brand">
-        <span class="tm-brand-mark">T</span>
-        Tilemark
-      </div>
-      <div class="tm-foot-links">
-        <a href="#tm-articles">Материалы</a>
-        <a href="#tm-genres">Жанры</a>
-        <a href="#tm-about">О журнале</a>
-      </div>
-      <div>© <span id="tm-year">2026</span> Tilemark · редакция</div>
-    </div>
-  </footer>
-
 </main>
 
-<script>
-  // FAQ accordion (vanilla, без зависимостей)
-  (function(){
-    var list = document.getElementById('tm-faq-list');
-    if(!list) return;
-    list.addEventListener('click', function(e){
-      var btn = e.target.closest('.tm-q-btn');
-      if(!btn) return;
-      var item = btn.parentElement;
-      var isOpen = item.getAttribute('data-open') === '1';
-      // закрываем все
-      list.querySelectorAll('.tm-q').forEach(function(q){
-        q.removeAttribute('data-open');
-        var b = q.querySelector('.tm-q-btn');
-        if(b) b.setAttribute('aria-expanded','false');
-      });
-      // открываем текущий, если он был закрыт
-      if(!isOpen){
-        item.setAttribute('data-open','1');
-        btn.setAttribute('aria-expanded','true');
-      }
-    });
-  })();
+<section id="fc-letter" class="fc-letter">
+  <div class="fc-narrow">
+    <div class="fc-letter-eyebrow">§04 — Колонка редактора</div>
+    <h2 class="fc-letter-h">Зачем мы делаем издание о мобильных играх <em>в эпоху, когда все читают короткие посты</em></h2>
+    <p class="fc-letter-p">Когда мы запускали Furic, нас часто спрашивали — зачем нужен ещё один журнал в формате длинных текстов, если читатель давно перешёл на короткие форматы. Ответ оказался простым: о мобильных играх до сих пор почти не пишут серьёзно. Их обозревают как продукты, не как формы досуга.</p>
+    <p class="fc-letter-p">Мы решили попробовать иначе. Furic — это попытка писать о телефонных играх так, как принято писать о книгах и кино: разбирать замысел, форму, темп. Не оценивать по количеству установок, не хвалить за миллионные обороты и не делать вид, что мобильный гейминг существует только для коротких поездок в метро.</p>
+    <div class="fc-letter-sig">
+      <span>Михаил Орехов —</span>
+      <span class="fc-letter-sig-name">главный редактор Furic</span>
+    </div>
+  </div>
+</section>
 
-  // Год в подвале
-  (function(){
-    var el = document.getElementById('tm-year');
-    if(el) el.textContent = String(new Date().getFullYear());
-  })();
-</script>
+<main>
+  <section id="fc-faq" class="fc-section fc-wrap" aria-labelledby="fc-faq-h">
+    <div class="fc-section-head">
+      <div>
+        <div class="fc-section-num">§05 — Частые вопросы</div>
+        <h2 id="fc-faq-h" class="fc-section-h">Что нужно знать <i>до того,</i> как начать читать</h2>
+      </div>
+      <p class="fc-section-aside">Мы собрали короткие ответы на пять вопросов, которые чаще всего приходят редакции в почту. Если ваш — не в этом списке, напишите нам, и мы добавим его в следующий выпуск.</p>
+    </div>
+
+    <div class="fc-faq">
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 01</span>
+        <h3 class="fc-qa-q">Кто стоит за журналом?</h3>
+        <p class="fc-qa-a">Furic ведёт небольшая редакция авторов, играющих в мобильные игры дольше, чем готовы признаться родителям. Издание независимое: у нас нет рекламодателей и партнёрских договоров с разработчиками.</p>
+      </div>
+
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 02</span>
+        <h3 class="fc-qa-q">Как часто вы выпускаете новые выпуски?</h3>
+        <p class="fc-qa-a">Мы выпускаем дайджест раз в месяц. Между выпусками публикуем короткие заметки и колонки авторов — всё это попадает в архив, который доступен по прямым ссылкам.</p>
+      </div>
+
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 03</span>
+        <h3 class="fc-qa-q">Можно ли подписаться на рассылку?</h3>
+        <p class="fc-qa-a">Сейчас мы намеренно не делаем форму подписки и не собираем e-mail-адреса. Чтобы не пропускать выпуски — просто заходите на главную раз в несколько недель, мы обновляем дату в шапке.</p>
+      </div>
+
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 04</span>
+        <h3 class="fc-qa-q">Принимаете материалы от внешних авторов?</h3>
+        <p class="fc-qa-a">Да, у нас есть открытый канал для редких внешних колонок. Если вы хотите написать материал — отправьте короткое описание идеи на редакционную почту, мы ответим в течение недели.</p>
+      </div>
+
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 05</span>
+        <h3 class="fc-qa-q">Можно ли цитировать ваши тексты?</h3>
+        <p class="fc-qa-a">Можно — со ссылкой на источник и указанием автора материала. Мы публикуем под обычными правилами цитирования, без специальных ограничений.</p>
+      </div>
+
+      <div class="fc-qa">
+        <span class="fc-qa-num">Вопрос 06</span>
+        <h3 class="fc-qa-q">Где найти прошлые выпуски?</h3>
+        <p class="fc-qa-a">Архив всех выпусков планируется в следующем обновлении сайта. Пока что прошлые материалы доступны по прямым ссылкам — мы публикуем их в социальных каналах редакции.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fc-footer fc-wrap">
+    <div class="fc-footer-grid">
+      <div>
+        <h2 class="fc-footer-brand">Furic <i>—</i> цифровой дайджест</h2>
+        <p class="fc-footer-tag">Издание о мобильных играх. О том, во что стоит играть на телефоне, и о том, как устроены жанры, которые мы выбираем.</p>
+      </div>
+      <div>
+        <div class="fc-footer-col-h">Разделы</div>
+        <ul class="fc-footer-list">
+          <li><a href="#fc-issue">Содержание выпуска</a></li>
+          <li><a href="#fc-genres">Жанровая карта</a></li>
+          <li><a href="#fc-letter">Колонка редактора</a></li>
+          <li><a href="#fc-faq">Частые вопросы</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fc-footer-col-h">Журнал</div>
+        <ul class="fc-footer-list">
+          <li><a href="#fc-top">О редакции</a></li>
+          <li><a href="#fc-faq">Авторам</a></li>
+          <li><a href="#fc-faq">Цитирование</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="fc-footer-col-h">Контакт</div>
+        <ul class="fc-footer-list">
+          <li><a href="#">furicf.life</a></li>
+          <li><a href="#">Редакция</a></li>
+          <li><a href="#">Архив</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fc-footer-bottom">
+      <span>© 2026 Furic — цифровой дайджест</span>
+      <span>Выпуск 04 / Апрель</span>
+      <span>Независимое издание</span>
+    </div>
+  </footer>
+</main>
 
 </body>
 </html>
