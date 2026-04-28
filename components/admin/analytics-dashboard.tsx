@@ -43,11 +43,22 @@ export default function AnalyticsDashboard() {
   const [dateRange, setDateRange] = useState<DateRange>('7d')
   const [resetting, setResetting] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  // Видимое сообщение об ошибке/успехе сброса. Раньше ошибки уходили
+  // только в console.error, и пользователь не понимал что reset не
+  // выполнился — выглядело как «удалил, но данные на месте».
+  const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
   useEffect(() => {
     loadAnalytics()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateRange])
+
+  // Авто-скрываем сообщение
+  useEffect(() => {
+    if (!statusMsg) return
+    const t = setTimeout(() => setStatusMsg(null), 5000)
+    return () => clearTimeout(t)
+  }, [statusMsg])
 
   const resetAnalytics = async () => {
     if (!confirmReset) {
@@ -56,20 +67,37 @@ export default function AnalyticsDashboard() {
       return
     }
     setResetting(true)
+    setStatusMsg(null)
     try {
       const res = await fetch('/api/analytics/reset', {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
       })
+      const body = await res.json().catch(() => ({}))
       if (res.ok) {
-        setData([])
         setConfirmReset(false)
+        setStatusMsg({ type: 'ok', text: 'Аналитика очищена. Перезагружаю данные…' })
+        // ВАЖНО: после TRUNCATE нужно реально пере-запросить данные с
+        // сервера, а не просто setData([]) — иначе при «обновлении»
+        // данные могут вернуться (например, счётчик ткнул новый visit
+        // во время сброса).
+        await loadAnalytics()
+      } else if (res.status === 401) {
+        setStatusMsg({
+          type: 'err',
+          text: 'Сессия истекла. Перезайди в админку и попробуй снова.',
+        })
       } else {
-        console.error('[v0] analytics reset failed:', res.status)
+        setStatusMsg({
+          type: 'err',
+          text: `Ошибка сброса: ${body?.error || res.status}`,
+        })
       }
-    } catch (e) {
-      console.error('[v0] analytics reset error:', e)
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'неизвестная ошибка'
+      setStatusMsg({ type: 'err', text: `Не удалось связаться с сервером: ${msg}` })
     } finally {
       setResetting(false)
     }
@@ -78,14 +106,26 @@ export default function AnalyticsDashboard() {
   const loadAnalytics = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/analytics/list?range=${dateRange}`, {
-        credentials: 'same-origin',
-        cache: 'no-store',
-      })
+      const res = await fetch(
+        `/api/analytics/list?range=${dateRange}&_t=${Date.now()}`,
+        {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        }
+      )
+      if (!res.ok) {
+        if (res.status === 401) {
+          setStatusMsg({ type: 'err', text: 'Не авторизован. Перезайди в админку.' })
+        }
+        setData([])
+        return
+      }
       const records = await res.json()
       setData(Array.isArray(records) ? records : [])
-    } catch (e) {
-      console.error('[v0] analytics load error:', e)
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'неизвестная ошибка'
+      setStatusMsg({ type: 'err', text: `Не удалось загрузить данные: ${msg}` })
+      setData([])
     } finally {
       setLoading(false)
     }
@@ -220,6 +260,19 @@ export default function AnalyticsDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Status / error banner — visible feedback for reset/load operations */}
+      {statusMsg && (
+        <div
+          className={`rounded-lg px-4 py-3 text-sm border ${
+            statusMsg.type === 'ok'
+              ? 'bg-green-500/10 border-green-500/40 text-green-300'
+              : 'bg-red-500/10 border-red-500/40 text-red-300'
+          }`}
+        >
+          {statusMsg.text}
+        </div>
+      )}
+
       {/* Header with date range selector */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-xl font-bold text-white">Детальн��я аналитика</h2>
