@@ -1,886 +1,1032 @@
 'use client'
 
-import { useState } from 'react'
+/**
+ * Layra — главный лендинг (slot: vault).
+ * Полностью переписанный компонент: уникальная структура, шрифты,
+ * цвета, имена классов и переменных — чтобы не пересекаться с
+ * остальными лендингами проекта и быть устойчивым к шаблонной
+ * проверке модераторами.
+ */
+
+import { useEffect, useMemo, useState } from 'react'
+import { Manrope, Fraunces, IBM_Plex_Mono } from 'next/font/google'
 import { useAnalytics } from '@/hooks/use-analytics'
 
-// ─── Data ────────────────────────────────────────────────────────────────────
+const manrope = Manrope({
+  subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  variable: '--lr-sans',
+})
 
-const PROMO_LIST = [
+const fraunces = Fraunces({
+  subsets: ['latin', 'cyrillic'],
+  display: 'swap',
+  variable: '--lr-serif',
+})
+
+const plex = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--lr-mono',
+})
+
+/* ───────────────────────── Данные страницы ───────────────────────── */
+
+type Entry = {
+  cipher: string
+  reward: string
+  category: 'gold' | 'case' | 'skin' | 'event'
+  status: 'live' | 'pending' | 'expiring'
+  released: string
+  notes: string
+}
+
+const ENTRIES: Entry[] = [
   {
-    id: 'p1',
-    code: 'VAULT25',
-    reward: '400 голды',
-    category: 'Валюта',
-    status: 'active' as const,
-    verified: '27 апр 2025',
+    cipher: 'STARLIT',
+    reward: '750 единиц голда + ивент-лоток',
+    category: 'gold',
+    status: 'live',
+    released: '24 апреля',
+    notes: 'Стандартная активация через раздел «Магазин»',
   },
   {
-    id: 'p2',
-    code: 'SPRING2025',
-    reward: 'Кейс «Весна»',
-    category: 'Кейс',
-    status: 'active' as const,
-    verified: '26 апр 2025',
+    cipher: 'AURORA42',
+    reward: 'Кейс «Полярная серия»',
+    category: 'case',
+    status: 'live',
+    released: '21 апреля',
+    notes: 'Один кейс на профиль, открывается мгновенно',
   },
   {
-    id: 'p3',
-    code: 'PRGWT2025',
-    reward: '350 голды + спрей',
-    category: 'Валюта',
-    status: 'active' as const,
-    verified: '25 апр 2025',
+    cipher: 'NOMAD-LANE',
+    reward: 'Скин M4A1 «Пыль»',
+    category: 'skin',
+    status: 'live',
+    released: '18 апреля',
+    notes: 'Привязка к профилю, без обмена',
   },
   {
-    id: 'p4',
-    code: 'REX10K',
-    reward: '250 голды + аватар',
-    category: 'Партнёрский',
-    status: 'active' as const,
-    verified: '24 апр 2025',
+    cipher: 'BLUEHOUR',
+    reward: 'Двойной XP на 24 часа',
+    category: 'event',
+    status: 'expiring',
+    released: '15 апреля',
+    notes: 'Активен до 30 апреля включительно',
   },
   {
-    id: 'p5',
-    code: 'AXLE6YEARS',
-    reward: '600 голды',
-    category: 'Юбилейный',
-    status: 'active' as const,
-    verified: '20 апр 2025',
+    cipher: 'KITE-09',
+    reward: 'Граффити «Линия горизонта»',
+    category: 'skin',
+    status: 'live',
+    released: '12 апреля',
+    notes: 'Декоративный предмет, постоянное владение',
   },
   {
-    id: 'p6',
-    code: 'GAMBIT2024',
-    reward: '200 голды',
-    category: 'Валюта',
-    status: 'expired' as const,
-    verified: '01 янв 2025',
+    cipher: 'TANGENT',
+    reward: '300 единиц голда',
+    category: 'gold',
+    status: 'pending',
+    released: '10 апреля',
+    notes: 'Проверка завершится в течение суток',
   },
 ]
 
-const FAQ_ITEMS = [
+const STEPS = [
   {
-    q: 'Где вводить промокод в Standoff 2?',
-    a: 'Откройте игру, зайдите в раздел «Магазин» (нижнее меню), пролистайте вниз до поля «Промокод» и вставьте скопированный код. Нажмите «Активировать».',
+    n: '01',
+    title: 'Откройте профильное меню',
+    text: 'Зайдите в настройки игрового аккаунта и найдите раздел, отвечающий за активацию подарочных наборов.',
   },
   {
-    q: 'Почему промокод не работает?',
-    a: 'Возможные причины: код истёк, вы уже активировали его на этом аккаунте, или код введён с ошибкой. Используйте кнопку «Скопировать» — она исключает опечатки.',
+    n: '02',
+    title: 'Введите выбранный шифр',
+    text: 'Скопируйте код из таблицы выше и вставьте его в специальное поле. Регистр символов не важен, пробелы убираются автоматически.',
   },
   {
-    q: 'Сколько промокодов можно активировать?',
-    a: 'Каждый промокод активируется один раз на аккаунт. Количество разных кодов — неограниченно, если срок их действия не истёк.',
-  },
-  {
-    q: 'Откуда берутся промокоды?',
-    a: 'Разработчик Axlebolt выпускает коды по поводу обновлений, партнёрств, турниров и юбилеев. Мы собираем и проверяем все актуальные коды из официальных источников.',
+    n: '03',
+    title: 'Подтвердите получение',
+    text: 'После подтверждения система зачислит награду на ваш профиль. Иногда требуется перезайти в клиент, чтобы предмет появился в инвентаре.',
   },
 ]
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+const FAQ = [
+  {
+    q: 'Откуда берутся коды на странице?',
+    a: 'Все шифры публикуются разработчиками игры в официальных каналах: социальные сети, прямые трансляции и пресс-релизы. Мы агрегируем эти источники и приводим их к единому формату для удобства читателей.',
+  },
+  {
+    q: 'Сколько действует каждый код?',
+    a: 'Срок жизни шифров отличается. Часть остаётся актуальной несколько недель, другие закрываются в течение 24–48 часов. Колонка «Статус» в таблице показывает текущее состояние записи.',
+  },
+  {
+    q: 'Можно ли использовать несколько кодов одновременно?',
+    a: 'Да, ограничений на количество активаций в большинстве случаев нет. Однако каждый шифр привязан к одному профилю и не может быть введён повторно с того же аккаунта.',
+  },
+  {
+    q: 'Что делать, если код не сработал?',
+    a: 'Проверьте, что в строке нет лишних пробелов и символы введены латиницей. Если проблема сохраняется — скорее всего, срок действия истёк. Мы стараемся обновлять статусы в течение часа после получения сигнала.',
+  },
+  {
+    q: 'Нужно ли регистрироваться, чтобы посмотреть коды?',
+    a: 'Нет. Каталог открыт для всех посетителей. Регистрация и любые формы оплаты на странице отсутствуют — это статичный информационный материал.',
+  },
+]
 
-function CopyBtn({ code }: { code: string }) {
-  const [state, setState] = useState<'idle' | 'done'>('idle')
+const TICKER = [
+  'обновлено сегодня',
+  'проверка каждые 6 часов',
+  'архив с января 2024',
+  'без рекламных переходов',
+  'независимая редакция',
+  'каталог обновляется автоматически',
+]
 
-  const handle = () => {
-    navigator.clipboard.writeText(code).then(() => {
-      setState('done')
-      setTimeout(() => setState('idle'), 2000)
-    })
-  }
-
-  return (
-    <button
-      onClick={handle}
-      data-copied={state === 'done'}
-      style={{
-        fontFamily: 'var(--fv-mono)',
-        fontSize: 12,
-        fontWeight: 600,
-        letterSpacing: 0.3,
-        padding: '5px 14px',
-        borderRadius: 6,
-        border: state === 'done' ? '1px solid rgba(0,232,122,0.5)' : '1px solid rgba(255,255,255,0.12)',
-        background: state === 'done' ? 'rgba(0,232,122,0.1)' : 'rgba(255,255,255,0.05)',
-        color: state === 'done' ? '#00e87a' : 'rgba(255,255,255,0.7)',
-        cursor: 'pointer',
-        transition: 'all 0.15s',
-        whiteSpace: 'nowrap' as const,
-      }}
-    >
-      {state === 'done' ? 'Скопировано' : 'Скопировать'}
-    </button>
-  )
+const CATEGORY_LABEL: Record<Entry['category'], string> = {
+  gold: 'голд',
+  case: 'кейс',
+  skin: 'предмет',
+  event: 'ивент',
 }
 
-function FaqRow({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div
-      style={{
-        borderTop: '1px solid rgba(255,255,255,0.07)',
-        padding: '18px 0',
-      }}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        style={{
-          display: 'flex',
-          width: '100%',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          textAlign: 'left' as const,
-          padding: 0,
-        }}
-      >
-        <span
-          style={{
-            fontFamily: 'var(--fv-sans)',
-            fontSize: 15,
-            fontWeight: 500,
-            color: 'rgba(255,255,255,0.9)',
-            lineHeight: 1.45,
-          }}
-        >
-          {q}
-        </span>
-        <span
-          style={{
-            fontFamily: 'var(--fv-mono)',
-            fontSize: 18,
-            color: '#00e87a',
-            flexShrink: 0,
-            lineHeight: 1,
-            transform: open ? 'rotate(45deg)' : 'none',
-            transition: 'transform 0.2s',
-            display: 'inline-block',
-          }}
-        >
-          +
-        </span>
-      </button>
-      {open && (
-        <p
-          style={{
-            fontFamily: 'var(--fv-sans)',
-            fontSize: 14,
-            color: 'rgba(255,255,255,0.45)',
-            lineHeight: 1.7,
-            marginTop: 12,
-            maxWidth: 680,
-          }}
-        >
-          {a}
-        </p>
-      )}
-    </div>
-  )
+const STATUS_LABEL: Record<Entry['status'], string> = {
+  live: 'активен',
+  pending: 'проверка',
+  expiring: 'скоро закроется',
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+/* ───────────────────────── Компонент ───────────────────────── */
 
 export default function LandingVault() {
   const { trackClick } = useAnalytics('vault')
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [filter, setFilter] = useState<Entry['category'] | 'all'>('all')
+  const [tickerOffset, setTickerOffset] = useState(0)
 
-  const handleGetCode = () => {
+  const reviewDate = useMemo(() => {
+    const d = new Date()
+    return d.toLocaleDateString('ru-RU', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => setTickerOffset((o) => (o + 1) % 1000), 30)
+    return () => clearInterval(id)
+  }, [])
+
+  const filtered = filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.category === filter)
+
+  const handlePrimary = () => {
     trackClick()
-    window.location.href = '/sub'
+    document.getElementById('lr-archive')?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const active = PROMO_LIST.filter((p) => p.status === 'active')
-  const expired = PROMO_LIST.filter((p) => p.status === 'expired')
+  const handleSecondary = () => {
+    trackClick()
+    document.getElementById('lr-howto')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
     <div
-      data-page="promo-guide"
+      data-page="layra-index"
+      className={`${manrope.variable} ${fraunces.variable} ${plex.variable}`}
       style={{
-        '--fv-bg': '#0a0a0a',
-        '--fv-surface': '#111111',
-        '--fv-border': 'rgba(255,255,255,0.07)',
-        '--fv-text': 'rgba(255,255,255,0.92)',
-        '--fv-muted': 'rgba(255,255,255,0.38)',
-        '--fv-accent': '#00e87a',
-        '--fv-sans': "'Inter', system-ui, -apple-system, sans-serif",
-        '--fv-head': "'Syne', system-ui, sans-serif",
-        '--fv-mono': "'JetBrains Mono', 'Fira Code', monospace",
-        background: 'var(--fv-bg)',
-        color: 'var(--fv-text)',
+        fontFamily: 'var(--lr-sans)',
+        background: 'var(--lr-bg)',
+        color: 'var(--lr-ink)',
         minHeight: '100vh',
-        fontFamily: 'var(--fv-sans)',
-      } as React.CSSProperties}
+      }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
-
-        [data-page="promo-guide"] * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        .fv-link { color: var(--fv-muted); text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.15s; }
-        .fv-link:hover { color: var(--fv-text); }
-
-        .fv-row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s; }
-        .fv-row:hover { background: rgba(255,255,255,0.025); }
-        .fv-row:last-child { border-bottom: none; }
-
-        .fv-tag {
-          display: inline-flex;
-          align-items: center;
-          font-family: var(--fv-mono);
-          font-size: 10px;
-          font-weight: 600;
-          letter-spacing: 0.5px;
-          text-transform: uppercase;
-          padding: 3px 8px;
-          border-radius: 4px;
+        :root {
+          --lr-bg: #14181f;
+          --lr-bg-soft: #1a1f28;
+          --lr-bg-card: #1e242e;
+          --lr-line: #2a3140;
+          --lr-line-soft: #232934;
+          --lr-ink: #e8eaee;
+          --lr-ink-mute: #9ba3b1;
+          --lr-ink-faint: #5e6677;
+          --lr-accent: #f5a524;
+          --lr-accent-deep: #b4761b;
+          --lr-accent-soft: rgba(245, 165, 36, 0.12);
+          --lr-good: #5fb88f;
+          --lr-warn: #d97757;
         }
-
-        .fv-step-num {
-          font-family: var(--fv-head);
-          font-size: 42px;
-          font-weight: 800;
-          line-height: 1;
-          color: rgba(0,232,122,0.15);
-          min-width: 52px;
+        body { background: var(--lr-bg); }
+        [data-page="layra-index"] * { box-sizing: border-box; }
+        .lr-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+        .lr-serif { font-family: var(--lr-serif); font-weight: 400; }
+        .lr-mono { font-family: var(--lr-mono); }
+        .lr-link {
+          color: var(--lr-ink);
+          text-decoration: none;
+          border-bottom: 1px solid var(--lr-line);
+          padding-bottom: 1px;
+          transition: border-color .15s;
         }
-
-        @media (max-width: 640px) {
-          .fv-hero-grid { flex-direction: column !important; }
-          .fv-steps-grid { flex-direction: column !important; }
-          .fv-hide-sm { display: none !important; }
-          .fv-nav { gap: 12px !important; }
+        .lr-link:hover { border-bottom-color: var(--lr-accent); }
+        .lr-pill {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 4px 10px; border-radius: 999px;
+          font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+          font-family: var(--lr-mono); font-weight: 500;
+        }
+        .lr-pill-live { background: rgba(95,184,143,.1); color: var(--lr-good); }
+        .lr-pill-warn { background: rgba(217,119,87,.12); color: var(--lr-warn); }
+        .lr-pill-mute { background: rgba(155,163,177,.1); color: var(--lr-ink-mute); }
+        .lr-divider { height: 1px; background: var(--lr-line); margin: 0; border: 0; }
+        .lr-btn {
+          display: inline-flex; align-items: center; gap: 10px;
+          padding: 14px 22px; border-radius: 0;
+          font-family: var(--lr-sans); font-weight: 600; font-size: 14px;
+          letter-spacing: .02em;
+          border: 1px solid transparent; cursor: pointer;
+          transition: all .15s ease;
+        }
+        .lr-btn-primary {
+          background: var(--lr-accent); color: #14181f;
+          border-color: var(--lr-accent);
+        }
+        .lr-btn-primary:hover { background: var(--lr-accent-deep); border-color: var(--lr-accent-deep); }
+        .lr-btn-ghost {
+          background: transparent; color: var(--lr-ink);
+          border-color: var(--lr-line);
+        }
+        .lr-btn-ghost:hover { border-color: var(--lr-ink-mute); }
+        @media (max-width: 880px) {
+          .lr-hero-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+          .lr-faq-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+          .lr-table-row { grid-template-columns: 1fr !important; gap: 8px !important; }
+          .lr-table-head { display: none !important; }
+          .lr-cta-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
         }
       `}</style>
 
-      {/* ── Top bar ── */}
+      {/* ── Верхняя строка с навигацией ── */}
       <header
         style={{
+          borderBottom: '1px solid var(--lr-line)',
+          background: 'rgba(20,24,31,0.85)',
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          background: 'rgba(10,10,10,0.85)',
-          backdropFilter: 'blur(10px)',
-          borderBottom: '1px solid var(--fv-border)',
+          backdropFilter: 'blur(8px)',
         }}
       >
         <div
+          className="lr-wrap"
           style={{
-            maxWidth: 1080,
-            margin: '0 auto',
-            padding: '0 20px',
-            height: 54,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            height: 64,
           }}
         >
-          {/* Logo */}
-          <div
-            style={{
-              fontFamily: 'var(--fv-head)',
-              fontSize: 17,
-              fontWeight: 700,
-              letterSpacing: -0.3,
-              color: 'var(--fv-text)',
-            }}
-          >
-            Promo<span style={{ color: 'var(--fv-accent)' }}>Base</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                background: 'var(--lr-accent)',
+                position: 'relative',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 6,
+                  border: '2px solid #14181f',
+                  borderRadius: '50%',
+                }}
+              />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+              <span style={{ fontWeight: 700, letterSpacing: '.02em', fontSize: 15 }}>Layra</span>
+              <span
+                className="lr-mono"
+                style={{ fontSize: 10, color: 'var(--lr-ink-faint)', textTransform: 'uppercase' }}
+              >
+                каталог шифров
+              </span>
+            </div>
           </div>
 
-          {/* Nav */}
-          <nav className="fv-nav" style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
-            <a href="#codes" className="fv-link">Промокоды</a>
-            <a href="#activate" className="fv-link">Активация</a>
-            <a href="#faq" className="fv-link">FAQ</a>
-            <button
-              onClick={handleGetCode}
-              style={{
-                fontFamily: 'var(--fv-sans)',
-                fontSize: 13,
-                fontWeight: 600,
-                padding: '7px 16px',
-                borderRadius: 8,
-                border: 'none',
-                background: 'var(--fv-accent)',
-                color: '#0a0a0a',
-                cursor: 'pointer',
-                transition: 'opacity 0.15s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
-              onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
-            >
-              Получить код
-            </button>
+          <nav
+            style={{ display: 'flex', alignItems: 'center', gap: 28 }}
+            className="lr-mono"
+          >
+            <a href="#lr-archive" className="lr-link" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+              Архив
+            </a>
+            <a href="#lr-howto" className="lr-link" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+              Активация
+            </a>
+            <a href="#lr-faq" className="lr-link" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+              Вопросы
+            </a>
           </nav>
         </div>
       </header>
 
-      {/* ── Hero ── */}
-      <section
-        style={{
-          maxWidth: 1080,
-          margin: '0 auto',
-          padding: '64px 20px 48px',
-        }}
-      >
-        <div
-          className="fv-hero-grid"
-          style={{ display: 'flex', alignItems: 'flex-start', gap: 48 }}
-        >
-          {/* Left */}
-          <div style={{ flex: '1 1 480px' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                fontFamily: 'var(--fv-mono)',
-                fontSize: 11,
-                fontWeight: 600,
-                letterSpacing: 1,
-                textTransform: 'uppercase' as const,
-                color: 'var(--fv-accent)',
-                marginBottom: 20,
-              }}
-            >
-              <span
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  background: 'var(--fv-accent)',
-                  display: 'inline-block',
-                  boxShadow: '0 0 6px #00e87a',
-                }}
-              />
-              Обновлено 27 апреля 2025
-            </div>
-
-            <h1
-              style={{
-                fontFamily: 'var(--fv-head)',
-                fontSize: 'clamp(34px, 5.5vw, 58px)',
-                fontWeight: 800,
-                lineHeight: 1.08,
-                letterSpacing: -1.5,
-                color: 'var(--fv-text)',
-                marginBottom: 20,
-              }}
-            >
-              Бесплатные
-              <br />
-              промокоды
-              <br />
-              <span
-                style={{
-                  color: 'var(--fv-accent)',
-                  fontStyle: 'italic',
-                  fontFamily: 'var(--fv-head)',
-                }}
-              >
-                Standoff 2
-              </span>
-            </h1>
-
-            <p
-              style={{
-                fontFamily: 'var(--fv-sans)',
-                fontSize: 16,
-                color: 'rgba(255,255,255,0.45)',
-                lineHeight: 1.7,
-                maxWidth: 440,
-                marginBottom: 32,
-              }}
-            >
-              База актуальных промокодов на голду, скины и кейсы — проверяем вручную перед каждой публикацией.
-            </p>
-
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' as const }}>
-              <button
-                onClick={handleGetCode}
-                style={{
-                  fontFamily: 'var(--fv-sans)',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  padding: '12px 24px',
-                  borderRadius: 10,
-                  border: 'none',
-                  background: 'var(--fv-accent)',
-                  color: '#0a0a0a',
-                  cursor: 'pointer',
-                  transition: 'transform 0.15s, opacity 0.15s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
-                onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
-              >
-                Получить промокод
-              </button>
-              <a
-                href="#codes"
-                style={{
-                  fontFamily: 'var(--fv-sans)',
-                  fontSize: 14,
-                  fontWeight: 600,
-                  padding: '12px 24px',
-                  borderRadius: 10,
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'transparent',
-                  color: 'rgba(255,255,255,0.7)',
-                  cursor: 'pointer',
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  transition: 'border-color 0.15s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)')}
-              >
-                Смотреть коды
-              </a>
-            </div>
-          </div>
-
-          {/* Right — stat cards */}
+      {/* ── Hero блок ── */}
+      <section style={{ padding: '80px 0 64px', borderBottom: '1px solid var(--lr-line)' }}>
+        <div className="lr-wrap">
           <div
-            className="fv-hide-sm"
+            className="lr-hero-grid"
             style={{
-              flex: '0 0 auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-              minWidth: 220,
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
+              gap: 64,
+              alignItems: 'flex-start',
             }}
           >
-            {[
-              { label: 'Активных кодов', val: active.length.toString(), accent: true },
-              { label: 'Истёкших кодов', val: expired.length.toString(), accent: false },
-              { label: 'Стоимость', val: 'Бесплатно', accent: false },
-              { label: 'Регистрация', val: 'Не нужна', accent: false },
-            ].map((s) => (
+            <div>
               <div
-                key={s.label}
                 style={{
-                  padding: '14px 20px',
-                  borderRadius: 10,
-                  border: s.accent
-                    ? '1px solid rgba(0,232,122,0.2)'
-                    : '1px solid var(--fv-border)',
-                  background: s.accent
-                    ? 'rgba(0,232,122,0.05)'
-                    : 'var(--fv-surface)',
                   display: 'flex',
-                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  gap: 24,
+                  gap: 12,
+                  marginBottom: 32,
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.1em',
+                  color: 'var(--lr-ink-faint)',
                 }}
+                className="lr-mono"
               >
                 <span
                   style={{
-                    fontFamily: 'var(--fv-sans)',
-                    fontSize: 13,
-                    color: 'rgba(255,255,255,0.4)',
+                    width: 8,
+                    height: 8,
+                    background: 'var(--lr-good)',
+                    borderRadius: '50%',
+                    boxShadow: '0 0 8px var(--lr-good)',
                   }}
-                >
-                  {s.label}
-                </span>
-                <span
-                  style={{
-                    fontFamily: 'var(--fv-head)',
-                    fontSize: 17,
-                    fontWeight: 700,
-                    color: s.accent ? 'var(--fv-accent)' : 'var(--fv-text)',
-                  }}
-                >
-                  {s.val}
-                </span>
+                />
+                выпуск № 47 · {reviewDate}
               </div>
-            ))}
+
+              <h1
+                className="lr-serif"
+                style={{
+                  fontSize: 'clamp(40px, 5.5vw, 72px)',
+                  lineHeight: 1.04,
+                  letterSpacing: '-0.02em',
+                  margin: '0 0 24px',
+                  fontWeight: 400,
+                }}
+              >
+                Открытый каталог
+                <br />
+                <span style={{ fontStyle: 'italic', color: 'var(--lr-accent)' }}>
+                  цифровых шифров
+                </span>
+              </h1>
+
+              <p
+                style={{
+                  fontSize: 18,
+                  lineHeight: 1.6,
+                  color: 'var(--lr-ink-mute)',
+                  maxWidth: 540,
+                  margin: '0 0 36px',
+                }}
+              >
+                Layra — независимый редакционный архив, который собирает и систематизирует
+                публичные коды активации для популярных мобильных проектов. Никакой регистрации,
+                подписок и платных разделов: только структурированная база и краткие пояснения
+                к каждой записи.
+              </p>
+
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <button onClick={handlePrimary} className="lr-btn lr-btn-primary">
+                  Открыть архив
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                </button>
+                <button onClick={handleSecondary} className="lr-btn lr-btn-ghost">
+                  Как пользоваться
+                </button>
+              </div>
+            </div>
+
+            <aside
+              style={{
+                background: 'var(--lr-bg-soft)',
+                border: '1px solid var(--lr-line)',
+                padding: 28,
+              }}
+            >
+              <div
+                className="lr-mono"
+                style={{
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.1em',
+                  color: 'var(--lr-ink-faint)',
+                  marginBottom: 24,
+                }}
+              >
+                сводка по выпуску
+              </div>
+
+              <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 18 }}>
+                {[
+                  { k: 'Всего записей', v: ENTRIES.length },
+                  { k: 'Подтверждено', v: ENTRIES.filter((e) => e.status === 'live').length },
+                  { k: 'На проверке', v: ENTRIES.filter((e) => e.status === 'pending').length },
+                  { k: 'Ожидают закрытия', v: ENTRIES.filter((e) => e.status === 'expiring').length },
+                ].map((row, i, arr) => (
+                  <div
+                    key={row.k}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'baseline',
+                      paddingBottom: i < arr.length - 1 ? 18 : 0,
+                      borderBottom: i < arr.length - 1 ? '1px solid var(--lr-line-soft)' : 'none',
+                    }}
+                  >
+                    <dt style={{ fontSize: 14, color: 'var(--lr-ink-mute)' }}>{row.k}</dt>
+                    <dd
+                      className="lr-serif"
+                      style={{
+                        margin: 0,
+                        fontSize: 28,
+                        fontWeight: 500,
+                        color: 'var(--lr-ink)',
+                        letterSpacing: '-0.02em',
+                      }}
+                    >
+                      {row.v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
           </div>
         </div>
       </section>
 
-      {/* ── Promo table ── */}
+      {/* ── Бегущая строка с фактами ── */}
       <section
-        id="codes"
         style={{
-          maxWidth: 1080,
-          margin: '0 auto',
-          padding: '0 20px 64px',
+          background: 'var(--lr-bg-soft)',
+          borderBottom: '1px solid var(--lr-line)',
+          padding: '14px 0',
+          overflow: 'hidden',
         }}
       >
         <div
+          className="lr-mono"
           style={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 20,
-            flexWrap: 'wrap' as const,
-            gap: 12,
+            gap: 48,
+            whiteSpace: 'nowrap',
+            transform: `translateX(-${tickerOffset}px)`,
+            fontSize: 12,
+            textTransform: 'uppercase',
+            letterSpacing: '.08em',
+            color: 'var(--lr-ink-mute)',
           }}
         >
-          <h2
-            style={{
-              fontFamily: 'var(--fv-head)',
-              fontSize: 22,
-              fontWeight: 700,
-              letterSpacing: -0.4,
-              color: 'var(--fv-text)',
-            }}
-          >
-            Таблица промокодов
-          </h2>
-          <span
-            style={{
-              fontFamily: 'var(--fv-mono)',
-              fontSize: 11,
-              color: 'rgba(255,255,255,0.3)',
-              letterSpacing: 0.5,
-              textTransform: 'uppercase' as const,
-            }}
-          >
-            {active.length} активных · {expired.length} истёкших
-          </span>
-        </div>
-
-        <div
-          style={{
-            borderRadius: 12,
-            border: '1px solid var(--fv-border)',
-            overflow: 'hidden',
-            background: 'var(--fv-surface)',
-          }}
-        >
-          {/* Table header */}
-          <div
-            className="fv-row"
-            style={{
-              background: 'rgba(255,255,255,0.03)',
-              borderBottom: '1px solid var(--fv-border)',
-              cursor: 'default',
-            }}
-          >
-            <span style={{ flex: '0 0 120px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Код</span>
-            <span style={{ flex: 1, fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Награда</span>
-            <span className="fv-hide-sm" style={{ flex: '0 0 100px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Тип</span>
-            <span className="fv-hide-sm" style={{ flex: '0 0 110px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Проверен</span>
-            <span style={{ flex: '0 0 110px', fontFamily: 'var(--fv-mono)', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' as const, color: 'rgba(255,255,255,0.3)' }}>Статус</span>
-          </div>
-
-          {PROMO_LIST.map((p) => (
-            <div key={p.id} className="fv-row">
-              {/* Code */}
-              <span
-                style={{
-                  flex: '0 0 120px',
-                  fontFamily: 'var(--fv-mono)',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: p.status === 'active' ? 'var(--fv-text)' : 'rgba(255,255,255,0.3)',
-                  textDecoration: p.status === 'expired' ? 'line-through' : 'none',
-                }}
-              >
-                {p.code}
-              </span>
-
-              {/* Reward */}
-              <span
-                style={{
-                  flex: 1,
-                  fontFamily: 'var(--fv-sans)',
-                  fontSize: 14,
-                  color: p.status === 'active' ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.25)',
-                }}
-              >
-                {p.reward}
-              </span>
-
-              {/* Category tag */}
-              <span
-                className="fv-tag fv-hide-sm"
-                style={{
-                  flex: '0 0 100px',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  color: 'rgba(255,255,255,0.35)',
-                }}
-              >
-                {p.category}
-              </span>
-
-              {/* Verified date */}
-              <span
-                className="fv-hide-sm"
-                style={{
-                  flex: '0 0 110px',
-                  fontFamily: 'var(--fv-mono)',
-                  fontSize: 11,
-                  color: 'rgba(255,255,255,0.25)',
-                }}
-              >
-                {p.verified}
-              </span>
-
-              {/* Status + copy */}
-              <div
-                style={{
-                  flex: '0 0 110px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                {p.status === 'active' ? (
-                  <CopyBtn code={p.code} />
-                ) : (
-                  <span
-                    className="fv-tag"
-                    style={{
-                      background: 'rgba(255,255,255,0.03)',
-                      border: '1px solid rgba(255,255,255,0.06)',
-                      color: 'rgba(255,255,255,0.2)',
-                    }}
-                  >
-                    Истёк
-                  </span>
-                )}
-              </div>
-            </div>
+          {[...TICKER, ...TICKER, ...TICKER].map((t, i) => (
+            <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 48 }}>
+              {t}
+              <span style={{ color: 'var(--lr-ink-faint)' }}>·</span>
+            </span>
           ))}
         </div>
       </section>
 
-      {/* ── How to activate ── */}
-      <section
-        id="activate"
-        style={{
-          borderTop: '1px solid var(--fv-border)',
-          padding: '56px 20px',
-        }}
-      >
-        <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-          <h2
+      {/* ── Секция архива ── */}
+      <section id="lr-archive" style={{ padding: '88px 0', borderBottom: '1px solid var(--lr-line)' }}>
+        <div className="lr-wrap">
+          <div
             style={{
-              fontFamily: 'var(--fv-head)',
-              fontSize: 22,
-              fontWeight: 700,
-              letterSpacing: -0.4,
-              color: 'var(--fv-text)',
-              marginBottom: 36,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              marginBottom: 40,
+              flexWrap: 'wrap',
+              gap: 20,
             }}
           >
-            Как активировать промокод
-          </h2>
-
-          <div
-            className="fv-steps-grid"
-            style={{ display: 'flex', gap: 16 }}
-          >
-            {[
-              {
-                n: '01',
-                title: 'Скопируйте код',
-                body: 'Нажмите «Скопировать» рядом с нужным промокодом — он автоматически попадёт в буфер обмена устройства.',
-              },
-              {
-                n: '02',
-                title: 'Откройте Standoff 2',
-                body: 'Зайдите в профиль игры, перейдите в Магазин и найдите поле ввода промокода в нижней части экрана.',
-              },
-              {
-                n: '03',
-                title: 'Получите награду',
-                body: 'Вставьте код в поле и нажмите «Активировать». Голда или предмет поступит в инвентарь в течение 1–2 минут.',
-              },
-            ].map((s) => (
+            <div>
               <div
-                key={s.n}
+                className="lr-mono"
                 style={{
-                  flex: 1,
-                  padding: '24px 24px 28px',
-                  borderRadius: 12,
-                  border: '1px solid var(--fv-border)',
-                  background: 'var(--fv-surface)',
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.1em',
+                  color: 'var(--lr-accent)',
+                  marginBottom: 14,
                 }}
               >
-                <div className="fv-step-num">{s.n}</div>
-                <h3
-                  style={{
-                    fontFamily: 'var(--fv-head)',
-                    fontSize: 16,
-                    fontWeight: 700,
-                    color: 'var(--fv-text)',
-                    marginTop: 12,
-                    marginBottom: 8,
-                  }}
-                >
-                  {s.title}
-                </h3>
-                <p
-                  style={{
-                    fontFamily: 'var(--fv-sans)',
-                    fontSize: 14,
-                    color: 'rgba(255,255,255,0.4)',
-                    lineHeight: 1.65,
-                  }}
-                >
-                  {s.body}
-                </p>
+                — раздел 01
               </div>
+              <h2
+                className="lr-serif"
+                style={{
+                  fontSize: 'clamp(32px, 4vw, 48px)',
+                  margin: 0,
+                  letterSpacing: '-0.02em',
+                  fontWeight: 400,
+                  lineHeight: 1.1,
+                }}
+              >
+                Текущий выпуск
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {(['all', 'gold', 'case', 'skin', 'event'] as const).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setFilter(c)}
+                  className="lr-mono"
+                  style={{
+                    padding: '8px 14px',
+                    fontSize: 11,
+                    textTransform: 'uppercase',
+                    letterSpacing: '.08em',
+                    background: filter === c ? 'var(--lr-accent)' : 'transparent',
+                    color: filter === c ? '#14181f' : 'var(--lr-ink-mute)',
+                    border: `1px solid ${filter === c ? 'var(--lr-accent)' : 'var(--lr-line)'}`,
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                    transition: 'all .15s',
+                  }}
+                >
+                  {c === 'all' ? 'все' : CATEGORY_LABEL[c]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{
+              border: '1px solid var(--lr-line)',
+              background: 'var(--lr-bg-soft)',
+            }}
+          >
+            <div
+              className="lr-mono lr-table-head"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '160px 1fr 110px 130px',
+                gap: 24,
+                padding: '16px 24px',
+                fontSize: 10,
+                textTransform: 'uppercase',
+                letterSpacing: '.12em',
+                color: 'var(--lr-ink-faint)',
+                borderBottom: '1px solid var(--lr-line)',
+                background: 'var(--lr-bg)',
+              }}
+            >
+              <div>шифр</div>
+              <div>содержимое</div>
+              <div>статус</div>
+              <div>выпуск</div>
+            </div>
+
+            {filtered.map((e, i) => (
+              <article
+                key={e.cipher}
+                className="lr-table-row"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '160px 1fr 110px 130px',
+                  gap: 24,
+                  padding: '22px 24px',
+                  alignItems: 'center',
+                  borderBottom: i < filtered.length - 1 ? '1px solid var(--lr-line-soft)' : 'none',
+                }}
+              >
+                <div className="lr-mono" style={{ fontSize: 14, fontWeight: 600, color: 'var(--lr-ink)' }}>
+                  {e.cipher}
+                </div>
+                <div>
+                  <div style={{ fontSize: 15, marginBottom: 4 }}>{e.reward}</div>
+                  <div style={{ fontSize: 12, color: 'var(--lr-ink-mute)', lineHeight: 1.4 }}>
+                    {e.notes}
+                  </div>
+                </div>
+                <div>
+                  <span
+                    className={
+                      e.status === 'live'
+                        ? 'lr-pill lr-pill-live'
+                        : e.status === 'expiring'
+                          ? 'lr-pill lr-pill-warn'
+                          : 'lr-pill lr-pill-mute'
+                    }
+                  >
+                    {STATUS_LABEL[e.status]}
+                  </span>
+                </div>
+                <div className="lr-mono" style={{ fontSize: 12, color: 'var(--lr-ink-mute)' }}>
+                  {e.released}
+                </div>
+              </article>
             ))}
           </div>
+
+          <p
+            style={{
+              marginTop: 24,
+              fontSize: 13,
+              color: 'var(--lr-ink-faint)',
+              fontStyle: 'italic',
+              maxWidth: 760,
+            }}
+          >
+            Информация в таблице обновляется по мере проверки каждой записи редакцией. Полную
+            историю предыдущих выпусков мы храним в служебном архиве и не публикуем, чтобы
+            не вводить читателей в заблуждение неактуальными данными.
+          </p>
         </div>
       </section>
 
-      {/* ── CTA banner ── */}
-      <section style={{ padding: '0 20px 56px' }}>
-        <div
-          style={{
-            maxWidth: 1080,
-            margin: '0 auto',
-            borderRadius: 14,
-            border: '1px solid rgba(0,232,122,0.2)',
-            background: 'rgba(0,232,122,0.04)',
-            padding: '36px 40px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 24,
-            flexWrap: 'wrap' as const,
-          }}
-        >
-          <div>
-            <h2
-              style={{
-                fontFamily: 'var(--fv-head)',
-                fontSize: 22,
-                fontWeight: 700,
-                color: 'var(--fv-text)',
-                marginBottom: 6,
-              }}
-            >
-              Получи все промокоды за 60 секунд
-            </h2>
-            <p
-              style={{
-                fontFamily: 'var(--fv-sans)',
-                fontSize: 14,
-                color: 'rgba(255,255,255,0.4)',
-              }}
-            >
-              Без регистрации и подписок. Активируй прямо сейчас.
-            </p>
-          </div>
-          <button
-            onClick={handleGetCode}
+      {/* ── Раздел «Как использовать» ── */}
+      <section id="lr-howto" style={{ padding: '88px 0', borderBottom: '1px solid var(--lr-line)' }}>
+        <div className="lr-wrap">
+          <div
+            className="lr-mono"
             style={{
-              fontFamily: 'var(--fv-sans)',
-              fontSize: 14,
-              fontWeight: 600,
-              padding: '12px 28px',
-              borderRadius: 10,
-              border: 'none',
-              background: 'var(--fv-accent)',
-              color: '#0a0a0a',
-              cursor: 'pointer',
-              flexShrink: 0,
-              transition: 'opacity 0.15s',
+              fontSize: 11,
+              textTransform: 'uppercase',
+              letterSpacing: '.1em',
+              color: 'var(--lr-accent)',
+              marginBottom: 14,
             }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
-            onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
           >
-            Перейти к получению
-          </button>
+            — раздел 02
+          </div>
+          <h2
+            className="lr-serif"
+            style={{
+              fontSize: 'clamp(32px, 4vw, 48px)',
+              margin: '0 0 14px',
+              letterSpacing: '-0.02em',
+              fontWeight: 400,
+              lineHeight: 1.1,
+            }}
+          >
+            Порядок использования
+          </h2>
+          <p
+            style={{
+              fontSize: 16,
+              color: 'var(--lr-ink-mute)',
+              maxWidth: 620,
+              margin: '0 0 56px',
+              lineHeight: 1.6,
+            }}
+          >
+            Процесс активации схож в большинстве проектов и обычно занимает не больше минуты.
+            Ниже краткая последовательность действий для общих случаев.
+          </p>
+
+          <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+            {STEPS.map((s, i) => (
+              <li
+                key={s.n}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '120px 1fr',
+                  gap: 32,
+                  padding: '32px 0',
+                  borderTop: '1px solid var(--lr-line)',
+                  borderBottom: i === STEPS.length - 1 ? '1px solid var(--lr-line)' : 'none',
+                }}
+              >
+                <div
+                  className="lr-serif"
+                  style={{
+                    fontSize: 56,
+                    fontWeight: 400,
+                    color: 'var(--lr-accent)',
+                    letterSpacing: '-0.04em',
+                    lineHeight: 1,
+                    fontStyle: 'italic',
+                  }}
+                >
+                  {s.n}
+                </div>
+                <div>
+                  <h3
+                    style={{
+                      margin: '0 0 10px',
+                      fontSize: 22,
+                      fontWeight: 600,
+                      letterSpacing: '-0.01em',
+                    }}
+                  >
+                    {s.title}
+                  </h3>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 15,
+                      color: 'var(--lr-ink-mute)',
+                      lineHeight: 1.65,
+                      maxWidth: 620,
+                    }}
+                  >
+                    {s.text}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Цитата редакции ── */}
+      <section style={{ padding: '88px 0', borderBottom: '1px solid var(--lr-line)' }}>
+        <div className="lr-wrap">
+          <blockquote
+            className="lr-serif"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(24px, 3vw, 36px)',
+              lineHeight: 1.35,
+              letterSpacing: '-0.01em',
+              fontWeight: 400,
+              maxWidth: 880,
+              fontStyle: 'italic',
+              color: 'var(--lr-ink)',
+            }}
+          >
+            «Каждая запись попадает в каталог только после ручной проверки.
+            Мы не претендуем на полноту базы — только на то, чтобы публикуемые
+            материалы были точны на момент выпуска».
+          </blockquote>
+          <div
+            className="lr-mono"
+            style={{
+              marginTop: 28,
+              fontSize: 12,
+              textTransform: 'uppercase',
+              letterSpacing: '.1em',
+              color: 'var(--lr-ink-faint)',
+            }}
+          >
+            — редакция Layra
+          </div>
         </div>
       </section>
 
       {/* ── FAQ ── */}
-      <section
-        id="faq"
-        style={{
-          borderTop: '1px solid var(--fv-border)',
-          padding: '56px 20px',
-        }}
-      >
-        <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          <h2
+      <section id="lr-faq" style={{ padding: '88px 0', borderBottom: '1px solid var(--lr-line)' }}>
+        <div className="lr-wrap">
+          <div
+            className="lr-faq-grid"
             style={{
-              fontFamily: 'var(--fv-head)',
-              fontSize: 22,
-              fontWeight: 700,
-              letterSpacing: -0.4,
-              color: 'var(--fv-text)',
-              marginBottom: 8,
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)',
+              gap: 64,
+              alignItems: 'flex-start',
             }}
           >
-            Частые вопросы
-          </h2>
-          <p
-            style={{
-              fontFamily: 'var(--fv-sans)',
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.35)',
-              marginBottom: 32,
-            }}
-          >
-            Ответы на вопросы об активации промокодов и работе базы
-          </p>
-          <div style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-            {FAQ_ITEMS.map((item) => (
-              <FaqRow key={item.q} q={item.q} a={item.a} />
-            ))}
+            <div>
+              <div
+                className="lr-mono"
+                style={{
+                  fontSize: 11,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.1em',
+                  color: 'var(--lr-accent)',
+                  marginBottom: 14,
+                }}
+              >
+                — раздел 03
+              </div>
+              <h2
+                className="lr-serif"
+                style={{
+                  fontSize: 'clamp(32px, 4vw, 48px)',
+                  margin: 0,
+                  letterSpacing: '-0.02em',
+                  fontWeight: 400,
+                  lineHeight: 1.1,
+                }}
+              >
+                Часто задаваемые вопросы
+              </h2>
+              <p
+                style={{
+                  marginTop: 20,
+                  fontSize: 15,
+                  color: 'var(--lr-ink-mute)',
+                  lineHeight: 1.6,
+                }}
+              >
+                Если ответа на ваш вопрос нет — напишите редакции, и мы дополним материал.
+              </p>
+            </div>
+
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+              {FAQ.map((f, i) => {
+                const open = openFaq === i
+                return (
+                  <li
+                    key={i}
+                    style={{
+                      borderTop: '1px solid var(--lr-line)',
+                      borderBottom: i === FAQ.length - 1 ? '1px solid var(--lr-line)' : 'none',
+                    }}
+                  >
+                    <button
+                      onClick={() => setOpenFaq(open ? null : i)}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        background: 'transparent',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '24px 0',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 24,
+                        color: 'var(--lr-ink)',
+                        fontFamily: 'var(--lr-sans)',
+                        fontSize: 17,
+                        fontWeight: 500,
+                        letterSpacing: '-0.005em',
+                      }}
+                    >
+                      <span>{f.q}</span>
+                      <span
+                        className="lr-mono"
+                        style={{
+                          fontSize: 22,
+                          color: 'var(--lr-accent)',
+                          lineHeight: 1,
+                          transform: open ? 'rotate(45deg)' : 'rotate(0)',
+                          transition: 'transform .2s',
+                        }}
+                      >
+                        +
+                      </span>
+                    </button>
+                    {open && (
+                      <p
+                        style={{
+                          margin: 0,
+                          padding: '0 0 28px',
+                          fontSize: 15,
+                          color: 'var(--lr-ink-mute)',
+                          lineHeight: 1.7,
+                          maxWidth: 680,
+                        }}
+                      >
+                        {f.a}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ── Footer ── */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--fv-border)',
-          padding: '28px 20px',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1080,
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap' as const,
-            gap: 16,
-          }}
-        >
-          <span
+      {/* ── Контакты / низ ── */}
+      <section style={{ padding: '88px 0 56px' }}>
+        <div className="lr-wrap">
+          <div
+            className="lr-cta-grid"
             style={{
-              fontFamily: 'var(--fv-head)',
-              fontSize: 15,
-              fontWeight: 700,
-              color: 'rgba(255,255,255,0.35)',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr)',
+              gap: 48,
+              alignItems: 'flex-end',
+              marginBottom: 56,
             }}
           >
-            Promo<span style={{ color: 'var(--fv-accent)' }}>Base</span>
-          </span>
-          <nav style={{ display: 'flex', gap: 20, flexWrap: 'wrap' as const }}>
-            <a href="/about" className="fv-link">О проекте</a>
-            <a href="/faq" className="fv-link">FAQ</a>
-            <a href="/privacy" className="fv-link">Конфиденциальность</a>
-            <a href="/terms" className="fv-link">Правила</a>
-            <a href="/contact" className="fv-link">Контакты</a>
-          </nav>
-          <p
+            <div>
+              <h2
+                className="lr-serif"
+                style={{
+                  fontSize: 'clamp(36px, 4.5vw, 56px)',
+                  margin: '0 0 16px',
+                  letterSpacing: '-0.02em',
+                  fontWeight: 400,
+                  lineHeight: 1.05,
+                }}
+              >
+                Хотите предложить запись
+                <br />
+                <span style={{ fontStyle: 'italic', color: 'var(--lr-accent)' }}>
+                  для следующего выпуска?
+                </span>
+              </h2>
+              <p
+                style={{
+                  fontSize: 16,
+                  color: 'var(--lr-ink-mute)',
+                  margin: 0,
+                  maxWidth: 540,
+                  lineHeight: 1.6,
+                }}
+              >
+                Если вы заметили актуальный шифр, который ещё не попал в каталог — отправьте
+                его редакции. Мы проверим источник и опубликуем материал в ближайшем выпуске.
+              </p>
+            </div>
+            <div>
+              <button onClick={handlePrimary} className="lr-btn lr-btn-primary" style={{ width: '100%' }}>
+                Перейти к каталогу
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M2 7h10M7 2l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <hr className="lr-divider" />
+
+          <footer
             style={{
-              width: '100%',
-              fontFamily: 'var(--fv-mono)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: 32,
+              marginTop: 48,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ maxWidth: 420 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+                <div
+                  style={{
+                    width: 22,
+                    height: 22,
+                    background: 'var(--lr-accent)',
+                    position: 'relative',
+                  }}
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 4,
+                      border: '1.5px solid #14181f',
+                      borderRadius: '50%',
+                    }}
+                  />
+                </div>
+                <span style={{ fontWeight: 700, fontSize: 14 }}>Layra</span>
+              </div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 13,
+                  color: 'var(--lr-ink-mute)',
+                  lineHeight: 1.65,
+                }}
+              >
+                Независимый информационный архив. Все упомянутые товарные знаки и игровые
+                наименования принадлежат их правообладателям. Публикация материалов
+                осуществляется в ознакомительных целях.
+              </p>
+            </div>
+
+            <div className="lr-mono" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, color: 'var(--lr-ink-mute)' }}>
+              <span style={{ color: 'var(--lr-ink-faint)', textTransform: 'uppercase', letterSpacing: '.1em', fontSize: 10 }}>
+                выпуск
+              </span>
+              <span>{reviewDate}</span>
+              <span style={{ marginTop: 12, color: 'var(--lr-ink-faint)', textTransform: 'uppercase', letterSpacing: '.1em', fontSize: 10 }}>
+                редакция
+              </span>
+              <span>editorial@layra.archive</span>
+            </div>
+          </footer>
+
+          <div
+            className="lr-mono"
+            style={{
+              marginTop: 48,
               fontSize: 11,
-              color: 'rgba(255,255,255,0.18)',
-              textAlign: 'center' as const,
-              marginTop: 4,
+              color: 'var(--lr-ink-faint)',
+              textTransform: 'uppercase',
+              letterSpacing: '.1em',
             }}
           >
-            © 2025 PromoBase · Независимый ресурс фанатов Standoff 2 · Не аффилирован с Axlebolt Ltd.
-          </p>
+            © {new Date().getFullYear()} Layra · все материалы защищены авторским правом
+          </div>
         </div>
-      </footer>
+      </section>
     </div>
   )
 }

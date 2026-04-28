@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import LandingSwitcher from '@/components/landing-switcher'
 import { getActiveLandingCached } from '@/lib/security-toggles'
 
@@ -20,6 +21,38 @@ import { getActiveLandingCached } from '@/lib/security-toggles'
 // still see the initial SSR HTML, which is identical for everyone —
 // the indexing rule is preserved.
 export const dynamic = 'force-dynamic'
+
+// Уникальные мета-теги под активный лендинг. Возвращается ОДИН и тот же
+// набор для всех посетителей в момент времени — правило "одинаковый HTML
+// для всех" не нарушается, потому что значения зависят только от
+// site_settings.active_landing.
+export async function generateMetadata(): Promise<Metadata> {
+  const activeLanding = await getActiveLandingCached()
+
+  if (activeLanding === 'vault') {
+    return {
+      title: 'Layra — каталог цифровых шифров',
+      description:
+        'Layra — независимый редакционный архив, который собирает и систематизирует публичные коды активации для популярных мобильных проектов. Каталог обновляется по выпускам.',
+      openGraph: {
+        title: 'Layra — каталог цифровых шифров',
+        description:
+          'Открытый архив актуальных кодов активации. Без регистрации, без подписок и платных разделов.',
+        type: 'website',
+        siteName: 'Layra',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Layra — каталог цифровых шифров',
+        description:
+          'Открытый архив актуальных кодов активации. Без регистрации, без подписок и платных разделов.',
+      },
+    }
+  }
+
+  // Для остальных лендингов оставляем глобальные мета-теги из layout.tsx
+  return {}
+}
 
 export default async function Home() {
   // Single source of truth: whatever the admin picked in site_settings.
