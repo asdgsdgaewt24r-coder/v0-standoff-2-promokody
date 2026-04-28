@@ -119,7 +119,7 @@ function clientIp(req: NextRequest): string {
   )
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // Only run the bot check on the paths we actually want to hide.

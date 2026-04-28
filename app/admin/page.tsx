@@ -75,7 +75,10 @@ export default function AdminPage() {
 
   const checkSession = async () => {
     try {
-      const response = await fetch('/api/admin/session')
+      const response = await fetch('/api/admin/session', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
       const data = await response.json()
 
       if (data.authenticated && data.user) {
@@ -125,6 +128,8 @@ export default function AdminPage() {
     try {
       const response = await fetch('/api/admin/login', {
         method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       })

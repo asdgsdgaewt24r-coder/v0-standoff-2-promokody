@@ -4,6 +4,9 @@ import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
 import { getIpFromRequest } from '@/lib/get-client-ip'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 export async function POST(request: NextRequest) {
   try {
     const { username, password } = await request.json()
