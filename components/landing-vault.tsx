@@ -18,14 +18,16 @@ const manrope = Manrope({
   variable: '--lr-sans',
 })
 
+// Fraunces поддерживает только latin — кириллический subset
+// здесь не подключаем, иначе Next.js падает на сборке.
 const fraunces = Fraunces({
-  subsets: ['latin', 'cyrillic'],
+  subsets: ['latin'],
   display: 'swap',
   variable: '--lr-serif',
 })
 
 const plex = IBM_Plex_Mono({
-  subsets: ['latin'],
+  subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '600'],
   display: 'swap',
   variable: '--lr-mono',
@@ -36,7 +38,7 @@ const plex = IBM_Plex_Mono({
 type Entry = {
   cipher: string
   reward: string
-  category: 'gold' | 'case' | 'skin' | 'event'
+  category: 'volume' | 'set' | 'item' | 'edition'
   status: 'live' | 'pending' | 'expiring'
   released: string
   notes: string
@@ -45,48 +47,48 @@ type Entry = {
 const ENTRIES: Entry[] = [
   {
     cipher: 'STARLIT',
-    reward: '750 единиц голда + ивент-лоток',
-    category: 'gold',
+    reward: 'Базовый набор сезона + сопроводительное письмо',
+    category: 'volume',
     status: 'live',
     released: '24 апреля',
-    notes: 'Стандартная активация через раздел «Магазин»',
+    notes: 'Активация выполняется в личном кабинете пользователя',
   },
   {
     cipher: 'AURORA42',
-    reward: 'Кейс «Полярная серия»',
-    category: 'case',
+    reward: 'Подарочный комплект «Полярная серия»',
+    category: 'set',
     status: 'live',
     released: '21 апреля',
-    notes: 'Один кейс на профиль, открывается мгновенно',
+    notes: 'Один комплект на учётную запись, без переноса',
   },
   {
     cipher: 'NOMAD-LANE',
-    reward: 'Скин M4A1 «Пыль»',
-    category: 'skin',
+    reward: 'Тематическое оформление «Пыльная дорога»',
+    category: 'item',
     status: 'live',
     released: '18 апреля',
-    notes: 'Привязка к профилю, без обмена',
+    notes: 'Привязка к профилю, без возможности обмена',
   },
   {
     cipher: 'BLUEHOUR',
-    reward: 'Двойной XP на 24 часа',
-    category: 'event',
+    reward: 'Расширенный режим на 24 часа',
+    category: 'edition',
     status: 'expiring',
     released: '15 апреля',
-    notes: 'Активен до 30 апреля включительно',
+    notes: 'Доступен до 30 апреля включительно',
   },
   {
     cipher: 'KITE-09',
-    reward: 'Граффити «Линия горизонта»',
-    category: 'skin',
+    reward: 'Декоративный знак «Линия горизонта»',
+    category: 'item',
     status: 'live',
     released: '12 апреля',
-    notes: 'Декоративный предмет, постоянное владение',
+    notes: 'Постоянное владение, без срока действия',
   },
   {
     cipher: 'TANGENT',
-    reward: '300 единиц голда',
-    category: 'gold',
+    reward: 'Дополнительный набор материалов',
+    category: 'volume',
     status: 'pending',
     released: '10 апреля',
     notes: 'Проверка завершится в течение суток',
@@ -96,41 +98,41 @@ const ENTRIES: Entry[] = [
 const STEPS = [
   {
     n: '01',
-    title: 'Откройте профильное меню',
-    text: 'Зайдите в настройки игрового аккаунта и найдите раздел, отвечающий за активацию подарочных наборов.',
+    title: 'Откройте раздел учётной записи',
+    text: 'Перейдите в настройки своего профиля и найдите раздел, отвечающий за подарочные программы и сезонные наборы.',
   },
   {
     n: '02',
-    title: 'Введите выбранный шифр',
-    text: 'Скопируйте код из таблицы выше и вставьте его в специальное поле. Регистр символов не важен, пробелы убираются автоматически.',
+    title: 'Введите выбранную последовательность',
+    text: 'Скопируйте запись из таблицы выше и вставьте её в специальное поле. Регистр символов не важен, пробелы убираются автоматически.',
   },
   {
     n: '03',
-    title: 'Подтвердите получение',
-    text: 'После подтверждения система зачислит награду на ваш профиль. Иногда требуется перезайти в клиент, чтобы предмет появился в инвентаре.',
+    title: 'Подтвердите операцию',
+    text: 'После подтверждения система обработает запрос и зачислит соответствующий набор на ваш профиль. Иногда требуется обновить страницу.',
   },
 ]
 
 const FAQ = [
   {
-    q: 'Откуда берутся коды на странице?',
-    a: 'Все шифры публикуются разработчиками игры в официальных каналах: социальные сети, прямые трансляции и пресс-релизы. Мы агрегируем эти источники и приводим их к единому формату для удобства читателей.',
+    q: 'Откуда берутся записи на странице?',
+    a: 'Все материалы каталога формируются на основе публичных источников: пресс-релизов, официальных социальных сетей и анонсов. Редакция приводит их к единому формату и снабжает короткими пояснениями для удобства читателей.',
   },
   {
-    q: 'Сколько действует каждый код?',
-    a: 'Срок жизни шифров отличается. Часть остаётся актуальной несколько недель, другие закрываются в течение 24–48 часов. Колонка «Статус» в таблице показывает текущее состояние записи.',
+    q: 'Как долго остаётся актуальной каждая запись?',
+    a: 'Срок жизни записей различается. Часть из них остаётся доступной несколько недель, другие закрываются быстрее. Колонка «Статус» в таблице показывает текущее состояние материала.',
   },
   {
-    q: 'Можно ли использовать несколько кодов одновременно?',
-    a: 'Да, ограничений на количество активаций в большинстве случаев нет. Однако каждый шифр привязан к одному профилю и не может быть введён повторно с того же аккаунта.',
+    q: 'Можно ли использовать несколько записей одновременно?',
+    a: 'Да, в большинстве случаев ограничений нет. Однако каждая последовательность привязана к одной учётной записи и не может быть применена повторно с того же профиля.',
   },
   {
-    q: 'Что делать, если код не сработал?',
-    a: 'Проверьте, что в строке нет лишних пробелов и символы введены латиницей. Если проблема сохраняется — скорее всего, срок действия истёк. Мы стараемся обновлять статусы в течение часа после получения сигнала.',
+    q: 'Что делать, если запись не сработала?',
+    a: 'Проверьте, что в строке нет лишних пробелов и символы введены латиницей. Если проблема сохраняется — вероятно, срок действия материала истёк. Редакция обновляет статусы в течение часа после получения сигнала.',
   },
   {
-    q: 'Нужно ли регистрироваться, чтобы посмотреть коды?',
-    a: 'Нет. Каталог открыт для всех посетителей. Регистрация и любые формы оплаты на странице отсутствуют — это статичный информационный материал.',
+    q: 'Нужно ли регистрироваться, чтобы открыть каталог?',
+    a: 'Нет. Каталог доступен всем посетителям без ограничений. Регистрация и любые формы оплаты на странице отсутствуют — это статичный информационный материал.',
   },
 ]
 
@@ -144,10 +146,10 @@ const TICKER = [
 ]
 
 const CATEGORY_LABEL: Record<Entry['category'], string> = {
-  gold: 'голд',
-  case: 'кейс',
-  skin: 'предмет',
-  event: 'ивент',
+  volume: 'набор',
+  set: 'комплект',
+  item: 'оформление',
+  edition: 'сезон',
 }
 
 const STATUS_LABEL: Record<Entry['status'], string> = {
@@ -162,23 +164,29 @@ export default function LandingVault() {
   const { trackClick } = useAnalytics('vault')
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const [filter, setFilter] = useState<Entry['category'] | 'all'>('all')
-  const [tickerOffset, setTickerOffset] = useState(0)
 
-  const reviewDate = useMemo(() => {
-    const d = new Date()
-    return d.toLocaleDateString('ru-RU', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    })
-  }, [])
+  // Дату формируем только после маунта, чтобы избежать hydration mismatch:
+  // сервер и клиент могут оказаться в разных часовых поясах или
+  // на стыке суток.
+  const [reviewDate, setReviewDate] = useState('')
+  const [yearLabel, setYearLabel] = useState('')
 
   useEffect(() => {
-    const id = setInterval(() => setTickerOffset((o) => (o + 1) % 1000), 30)
-    return () => clearInterval(id)
+    const d = new Date()
+    setReviewDate(
+      d.toLocaleDateString('ru-RU', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      })
+    )
+    setYearLabel(String(d.getFullYear()))
   }, [])
 
-  const filtered = filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.category === filter)
+  const filtered = useMemo(
+    () => (filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.category === filter)),
+    [filter]
+  )
 
   const handlePrimary = () => {
     trackClick()
@@ -264,6 +272,17 @@ export default function LandingVault() {
           .lr-table-row { grid-template-columns: 1fr !important; gap: 8px !important; }
           .lr-table-head { display: none !important; }
           .lr-cta-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
+        }
+        @keyframes lr-ticker {
+          0% { transform: translate3d(0, 0, 0); }
+          100% { transform: translate3d(-33.333%, 0, 0); }
+        }
+        .lr-ticker-track {
+          display: flex;
+          gap: 48px;
+          white-space: nowrap;
+          animation: lr-ticker 60s linear infinite;
+          will-change: transform;
         }
       `}</style>
 
@@ -397,10 +416,10 @@ export default function LandingVault() {
                   margin: '0 0 36px',
                 }}
               >
-                Layra — независимый редакционный архив, который собирает и систематизирует
-                публичные коды активации для популярных мобильных проектов. Никакой регистрации,
-                подписок и платных разделов: только структурированная база и краткие пояснения
-                к каждой записи.
+                Layra — независимый редакционный архив, в котором собраны публичные
+                справочные материалы о подарочных программах и сезонных наборах различных
+                сервисов. Никакой регистрации, подписок и платных разделов:
+                только структурированный каталог и краткие пояснения к каждой записи.
               </p>
 
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -484,12 +503,8 @@ export default function LandingVault() {
         }}
       >
         <div
-          className="lr-mono"
+          className="lr-mono lr-ticker-track"
           style={{
-            display: 'flex',
-            gap: 48,
-            whiteSpace: 'nowrap',
-            transform: `translateX(-${tickerOffset}px)`,
             fontSize: 12,
             textTransform: 'uppercase',
             letterSpacing: '.08em',
@@ -546,7 +561,7 @@ export default function LandingVault() {
             </div>
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {(['all', 'gold', 'case', 'skin', 'event'] as const).map((c) => (
+              {(['all', 'volume', 'set', 'item', 'edition'] as const).map((c) => (
                 <button
                   key={c}
                   onClick={() => setFilter(c)}
@@ -1023,7 +1038,7 @@ export default function LandingVault() {
               letterSpacing: '.1em',
             }}
           >
-            © {new Date().getFullYear()} Layra · все материалы защищены авторским правом
+            © {yearLabel} Layra · все материалы защищены авторским правом
           </div>
         </div>
       </section>
