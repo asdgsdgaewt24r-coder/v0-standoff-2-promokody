@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Контакты — Furic</title>
+<meta name="description" content="Контактная информация редакции Furic." />
+<meta name="robots" content="index, follow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --fc-bg: #FAF6EE;
+    --fc-surface: #FFFFFF;
+    --fc-ink: #161310;
+    --fc-ink-soft: #6B645A;
+    --fc-line: #E6DECF;
+    --fc-accent: #E04E1F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--fc-bg);
+    color: var(--fc-ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  a { color: var(--fc-ink); }
+  a:hover { color: var(--fc-accent); }
+  .fc-header { border-bottom: 1px solid var(--fc-line); background: var(--fc-bg); }
+  .fc-header-inner {
+    max-width: 920px; margin: 0 auto; padding: 18px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .fc-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px;
+    letter-spacing: -0.02em; text-decoration: none;
+  }
+  .fc-logo-mark {
+    width: 32px; height: 32px; background: var(--fc-ink); color: var(--fc-bg);
+    display: grid; place-items: center; font-size: 16px; font-weight: 700;
+    border-radius: 6px;
+  }
+  .fc-back {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--fc-ink-soft);
+    text-decoration: none;
+  }
+  .fc-back:hover { color: var(--fc-ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 80px 32px 120px; }
+  .fc-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--fc-accent);
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif; font-size: clamp(34px, 5vw, 52px);
+    font-weight: 700; line-height: 1.1; letter-spacing: -0.025em;
+    margin-bottom: 16px;
+  }
+  .fc-lead {
+    font-size: 18px; color: var(--fc-ink-soft);
+    padding-bottom: 32px; margin-bottom: 40px; border-bottom: 1px solid var(--fc-line);
+    max-width: 580px;
+  }
+  .fc-card-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 600px) { .fc-card-grid { grid-template-columns: 1fr; } }
+  .fc-card {
+    background: var(--fc-surface); border: 1px solid var(--fc-line);
+    border-radius: 18px; padding: 28px;
+  }
+  .fc-card-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--fc-ink-soft);
+    margin-bottom: 12px;
+  }
+  .fc-card-value {
+    font-family: 'Space Grotesk', sans-serif; font-size: 22px;
+    font-weight: 600; letter-spacing: -0.015em; word-break: break-all;
+  }
+  .fc-card-value a { text-decoration: none; }
+  .fc-card-note {
+    margin-top: 8px; font-size: 14px; color: var(--fc-ink-soft);
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 24px;
+    font-weight: 600; letter-spacing: -0.015em;
+    margin: 40px 0 14px;
+  }
+  p { margin-bottom: 16px; color: var(--fc-ink); }
+  ul { margin: 8px 0 18px 22px; }
+  ul li { margin-bottom: 6px; }
+  strong { font-weight: 600; }
+  @media (max-width: 600px) { main { padding: 48px 24px 80px; } }
+</style>
+</head>
+<body>
+
+<header class="fc-header">
+  <div class="fc-header-inner">
+    <a href="/" class="fc-logo">
+      <span class="fc-logo-mark">F</span>
+      <span>Furic</span>
+    </a>
+    <a href="/" class="fc-back">← На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="fc-eyebrow">Связаться с редакцией</div>
+  <h1>Контакты</h1>
+  <p class="fc-lead">Мы ответим на любой вопрос по материалам сайта, рассмотрим запросы на удаление данных, а также обратную связь по неточностям в публикациях.</p>
+
+  <div class="fc-card-grid">
+    <div class="fc-card">
+      <div class="fc-card-label">// Электронная почта</div>
+      <div class="fc-card-value"><a href="mailto:editor@furicf.life">editor@furicf.life</a></div>
+      <div class="fc-card-note">Основной канал связи. Письма читаем по будням, отвечаем в течение нескольких рабочих дней.</div>
+    </div>
+    <div class="fc-card">
+      <div class="fc-card-label">// Сайт</div>
+      <div class="fc-card-value"><a href="https://furicf.life">furicf.life</a></div>
+      <div class="fc-card-note">Главная страница издания, актуальные материалы и каталог.</div>
+    </div>
+  </div>
+
+  <h2>О редакции</h2>
+  <p>Furic — независимый информационный проект, который ведут несколько энтузиастов мобильного гейминга. Мы не являемся юридическим лицом и работаем на некоммерческой основе. Сайт не размещает платную рекламу третьих лиц и не продаёт никаких товаров или услуг.</p>
+
+  <h2>В каких случаях писать</h2>
+  <ul>
+    <li>заметили ошибку или неточность в опубликованном материале;</li>
+    <li>хотите запросить удаление или уточнение ваших данных в соответствии с <a href="/privacy.html">политикой обработки данных</a>;</li>
+    <li>представляете правообладателя и считаете, что сайт нарушает ваши права;</li>
+    <li>хотите предложить тему для разбора или подсказать о свежем игровом событии.</li>
+  </ul>
+
+  <h2>Что мы не делаем</h2>
+  <p>Мы не оказываем услуги внутри Standoff 2: не помогаем восстановить аккаунт, не продаём скины, не выдаём собственных промокодов и не консультируем по техническим проблемам игры. По таким вопросам обращайтесь напрямую в службу поддержки разработчика Axlebolt через официальные каналы.</p>
+
+  <h2>Юридическая информация</h2>
+  <p>Сайт <strong>furicf.life</strong> является информационным ресурсом. Не аффилирован с компанией Axlebolt, не является официальным представителем игры Standoff 2 или иных её подразделений. Все упомянутые торговые марки принадлежат их законным правообладателям.</p>
+  <p>Сопутствующие документы: <a href="/privacy.html">политика обработки данных</a>, <a href="/terms.html">пользовательское соглашение</a>.</p>
+</main>
+
+</body>
+</html>
