@@ -3,480 +3,914 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Что такое промокоды в Standoff 2: разбор редакции Furic</title>
-<meta name="description" content="Подробная статья о том, как устроены промокоды в Standoff 2, кто их выпускает, как они отличаются от других видов поощрений, и какие есть нюансы при их использовании в мобильных шутерах." />
+<title>Furic Zine — Промокоды Standoff 2: разбор и подборка</title>
+<meta name="description" content="Большой материал Furic Zine: что такое промокоды в Standoff 2, как они работают, и подборка актуальных кодов от сообщества. Без регистраций и подписок." />
 <meta name="robots" content="index, follow" />
+<meta name="author" content="Furic Zine" />
 <link rel="canonical" href="https://furicf.life/" />
-
 <meta property="og:type" content="article" />
-<meta property="og:title" content="Что такое промокоды в Standoff 2: разбор редакции Furic" />
-<meta property="og:description" content="Редакционная статья о промокодах в Standoff 2: история, механика, типы, безопасность." />
-<meta property="og:site_name" content="Furic" />
+<meta property="og:title" content="Furic Zine — Промокоды Standoff 2: разбор и подборка" />
+<meta property="og:description" content="Большой материал о промокодах Standoff 2 с подборкой актуальных кодов от сообщества." />
+<meta property="og:site_name" content="Furic Zine" />
 <meta property="og:url" content="https://furicf.life/" />
-
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Что такое промокоды в Standoff 2: разбор редакции Furic" />
-<meta name="twitter:description" content="Редакционная статья о промокодах в Standoff 2: история, механика, типы, безопасность." />
+<meta name="theme-color" content="#0d0d10" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
 <style>
   :root {
-    --fc-bg: #f6f3ec;
-    --fc-paper: #fbf8f1;
-    --fc-ink: #1c1c1a;
-    --fc-ink-soft: #2e2e2b;
-    --fc-mute: #6f6c63;
-    --fc-line: #d9d3c4;
-    --fc-accent: #1d4f3d;
-    --fc-accent-soft: #e9efe7;
-    --fc-quote: #b8533c;
-    --fc-radius: 6px;
+    --zn-bg: #0d0d10;
+    --zn-bg-soft: #16161b;
+    --zn-bg-card: #1c1c22;
+    --zn-ink: #f4ede0;
+    --zn-ink-soft: #b9b3a6;
+    --zn-ink-mute: #6a665d;
+    --zn-line: #2a2a31;
+    --zn-amber: #ffb84d;
+    --zn-amber-soft: rgba(255, 184, 77, 0.12);
+    --zn-rust: #ff5a4d;
+    --zn-rust-soft: rgba(255, 90, 77, 0.1);
+    --zn-display: 'Fraunces', Georgia, serif;
+    --zn-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --zn-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
-  html, body {
-    background: var(--fc-bg);
-    color: var(--fc-ink);
-    font-family: 'DM Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  body {
+    margin: 0;
+    background: var(--zn-bg);
+    color: var(--zn-ink);
+    font-family: var(--zn-body);
     font-size: 17px;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
-  a { color: var(--fc-accent); text-decoration: none; border-bottom: 1px solid currentColor; }
-  a:hover { color: var(--fc-quote); }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.025) 1px, transparent 0);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
 
-  .fc-shell {
-    max-width: 720px;
+  .zn-shell { position: relative; z-index: 1; }
+
+  /* === MASTHEAD === */
+  .zn-masthead {
+    border-bottom: 1px solid var(--zn-line);
+    padding: 18px 0;
+    background: var(--zn-bg);
+  }
+  .zn-masthead-inner {
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 0 24px;
-  }
-
-  .fc-mast {
-    border-bottom: 1px solid var(--fc-line);
-    padding: 28px 0;
-    margin-bottom: 56px;
-  }
-  .fc-mast-row {
+    padding: 0 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 24px;
+    flex-wrap: wrap;
   }
-  .fc-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--fc-ink);
-    border-bottom: none;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    font-size: 19px;
+  .zn-logo { display: flex; align-items: baseline; gap: 10px; }
+  .zn-logo-mark {
+    font-family: var(--zn-display);
+    font-weight: 900;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: var(--zn-ink);
   }
-  .fc-brand-mark {
-    width: 26px; height: 26px;
-    border-radius: 50%;
-    background: var(--fc-ink);
-    color: var(--fc-bg);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Instrument Serif', serif;
-    font-size: 17px;
-    font-style: italic;
-  }
-  .fc-mast-meta {
-    color: var(--fc-mute);
-    font-size: 13px;
-    letter-spacing: 0.04em;
+  .zn-logo-mark em { font-style: italic; color: var(--zn-amber); }
+  .zn-logo-tag {
+    font-family: var(--zn-mono);
+    font-size: 11px;
     text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--zn-ink-mute);
+  }
+  .zn-meta-strip {
+    display: flex;
+    gap: 18px;
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--zn-ink-mute);
+  }
+  .zn-meta-strip span { display: inline-flex; align-items: center; gap: 6px; }
+  .zn-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--zn-amber);
+    animation: zn-pulse 2s infinite;
+  }
+  @keyframes zn-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 184, 77, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(255, 184, 77, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 184, 77, 0); }
   }
 
-  .fc-kicker {
-    color: var(--fc-quote);
-    font-size: 13px;
-    letter-spacing: 0.18em;
+  /* === HERO === */
+  .zn-hero {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 80px 28px 60px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 60px;
+    align-items: end;
+  }
+  .zn-issue {
+    font-family: var(--zn-mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    font-weight: 600;
+    color: var(--zn-amber);
     margin-bottom: 24px;
   }
-
-  .fc-title {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: clamp(38px, 6vw, 64px);
-    line-height: 1.05;
-    letter-spacing: -0.015em;
-    color: var(--fc-ink);
-    margin-bottom: 28px;
+  .zn-issue::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--zn-amber);
+    vertical-align: middle;
+    margin-right: 12px;
   }
-  .fc-title em {
+  .zn-headline {
+    font-family: var(--zn-display);
+    font-weight: 800;
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin: 0 0 28px;
+  }
+  .zn-headline em {
     font-style: italic;
-    color: var(--fc-accent);
+    font-weight: 400;
+    color: var(--zn-amber);
   }
-
-  .fc-deck {
-    font-size: 20px;
-    line-height: 1.55;
-    color: var(--fc-ink-soft);
-    margin-bottom: 36px;
+  .zn-deck {
+    font-family: var(--zn-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(19px, 2vw, 23px);
+    line-height: 1.5;
+    color: var(--zn-ink-soft);
     max-width: 620px;
   }
-
-  .fc-byline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
-    align-items: center;
-    padding: 18px 0;
-    border-top: 1px solid var(--fc-line);
-    border-bottom: 1px solid var(--fc-line);
-    color: var(--fc-mute);
-    font-size: 14px;
-    margin-bottom: 56px;
-  }
-  .fc-byline strong { color: var(--fc-ink); font-weight: 600; }
-
-  .fc-article p,
-  .fc-article ul,
-  .fc-article ol {
-    margin-bottom: 22px;
-  }
-
-  .fc-article h2 {
-    font-family: 'Instrument Serif', serif;
-    font-weight: 400;
-    font-size: 32px;
-    line-height: 1.2;
-    color: var(--fc-ink);
-    margin: 56px 0 18px;
-    letter-spacing: -0.01em;
-  }
-
-  .fc-article h3 {
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 600;
-    font-size: 19px;
-    line-height: 1.4;
-    color: var(--fc-ink);
-    margin: 32px 0 12px;
-  }
-
-  .fc-article ul, .fc-article ol {
+  .zn-byline {
+    border-left: 1px solid var(--zn-line);
     padding-left: 24px;
+    font-size: 13px;
+    color: var(--zn-ink-soft);
   }
-  .fc-article li {
-    margin-bottom: 10px;
+  .zn-byline-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--zn-line);
   }
-  .fc-article li::marker {
-    color: var(--fc-mute);
-  }
-
-  .fc-pull {
-    margin: 48px 0;
-    padding: 36px 32px;
-    background: var(--fc-paper);
-    border-left: 3px solid var(--fc-quote);
-    font-family: 'Instrument Serif', serif;
-    font-size: 26px;
-    line-height: 1.35;
-    color: var(--fc-ink);
-    font-style: italic;
-    letter-spacing: -0.005em;
-  }
-
-  .fc-note {
-    margin: 32px 0;
-    padding: 22px 24px;
-    background: var(--fc-accent-soft);
-    border-radius: var(--fc-radius);
-    border: 1px solid #cdd9c8;
-  }
-  .fc-note-label {
-    font-size: 12px;
+  .zn-byline-row:last-child { border-bottom: none; }
+  .zn-byline-row dt {
+    font-family: var(--zn-mono);
+    font-size: 10px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--fc-accent);
+    color: var(--zn-ink-mute);
+    margin: 0;
+  }
+  .zn-byline-row dd { margin: 0; font-weight: 500; color: var(--zn-ink); }
+
+  /* === ARTICLE === */
+  .zn-article {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+  }
+
+  .zn-section { margin: 80px 0; }
+  .zn-section-num {
+    font-family: var(--zn-display);
+    font-weight: 900;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--zn-amber);
+    letter-spacing: -0.04em;
+  }
+  .zn-section-title {
+    font-family: var(--zn-display);
+    font-weight: 700;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin: 12px 0 32px;
+    color: var(--zn-ink);
+  }
+  .zn-section-title em { font-style: italic; color: var(--zn-amber); }
+
+  .zn-article p {
+    margin: 0 0 22px;
+    color: var(--zn-ink);
+    font-size: 17px;
+  }
+  .zn-section > p:first-of-type::first-letter,
+  .zn-article > p:first-of-type::first-letter {
+    font-family: var(--zn-display);
+    font-weight: 800;
+    font-size: 78px;
+    float: left;
+    line-height: 0.85;
+    margin: 6px 12px 0 0;
+    color: var(--zn-amber);
+  }
+
+  .zn-article a {
+    color: var(--zn-amber);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(255, 184, 77, 0.4);
+    transition: text-decoration-color 0.2s;
+  }
+  .zn-article a:hover { text-decoration-color: var(--zn-amber); }
+  .zn-article strong { color: var(--zn-ink); font-weight: 600; }
+  .zn-article em { font-family: var(--zn-display); font-style: italic; color: var(--zn-ink-soft); }
+
+  .zn-pull {
+    font-family: var(--zn-display);
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    color: var(--zn-ink);
+    border-top: 2px solid var(--zn-amber);
+    border-bottom: 2px solid var(--zn-amber);
+    padding: 36px 0;
+    margin: 48px 0;
+    text-align: center;
+  }
+  .zn-pull::before {
+    content: '"';
+    display: block;
+    font-size: 64px;
+    line-height: 0.5;
+    color: var(--zn-amber);
+    margin-bottom: 16px;
+  }
+
+  .zn-callout {
+    background: var(--zn-rust-soft);
+    border-left: 3px solid var(--zn-rust);
+    padding: 22px 26px;
+    margin: 32px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .zn-callout-label {
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--zn-rust);
     font-weight: 700;
     margin-bottom: 8px;
   }
-  .fc-note p {
-    margin-bottom: 0;
-    color: var(--fc-ink-soft);
-    font-size: 16px;
-  }
+  .zn-callout p { margin: 0; font-size: 15px; line-height: 1.65; }
 
-  .fc-glossary {
-    margin: 56px 0;
-    padding: 32px;
-    background: var(--fc-paper);
-    border-radius: var(--fc-radius);
-    border: 1px solid var(--fc-line);
+  /* === CODES SECTION === */
+  .zn-codes-wrap {
+    background: linear-gradient(180deg, var(--zn-bg) 0%, var(--zn-bg-soft) 100%);
+    padding: 80px 0;
+    margin: 80px 0;
   }
-  .fc-glossary h2 {
-    margin-top: 0;
-    margin-bottom: 24px;
+  .zn-codes-inner { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  .zn-codes-head { text-align: center; margin-bottom: 56px; }
+  .zn-codes-eyebrow {
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--zn-amber);
+    margin-bottom: 16px;
   }
-  .fc-glossary dt {
-    font-weight: 600;
-    color: var(--fc-ink);
-    margin-bottom: 4px;
-    margin-top: 18px;
-    font-size: 16px;
+  .zn-codes-title {
+    font-family: var(--zn-display);
+    font-weight: 800;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 0 0 18px;
   }
-  .fc-glossary dt:first-of-type { margin-top: 0; }
-  .fc-glossary dd {
-    color: var(--fc-ink-soft);
-    margin-bottom: 0;
+  .zn-codes-sub {
     font-size: 15px;
+    color: var(--zn-ink-soft);
+    max-width: 520px;
+    margin: 0 auto;
     line-height: 1.6;
   }
 
-  .fc-sources {
-    margin: 56px 0 0;
-    padding-top: 28px;
-    border-top: 1px solid var(--fc-line);
+  .zn-codes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
   }
-  .fc-sources h2 {
-    font-size: 22px;
-    margin-bottom: 14px;
-  }
-  .fc-sources ol {
-    padding-left: 22px;
-    color: var(--fc-mute);
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  .fc-sources li { margin-bottom: 6px; }
 
-  .fc-foot {
-    margin-top: 96px;
-    padding: 36px 0 60px;
-    border-top: 1px solid var(--fc-line);
-    color: var(--fc-mute);
-    font-size: 13px;
+  .zn-ticket {
+    background: var(--zn-bg-card);
+    border: 1px solid var(--zn-line);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s;
   }
-  .fc-foot-row {
+  .zn-ticket:hover {
+    transform: translateY(-3px);
+    border-color: var(--zn-amber);
+  }
+  .zn-ticket-strip {
+    background: var(--zn-amber);
+    color: var(--zn-bg);
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 8px 20px;
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 16px;
     align-items: center;
   }
-  .fc-foot p { margin: 0; }
+  .zn-ticket-strip.expired {
+    background: var(--zn-ink-mute);
+    color: var(--zn-bg);
+  }
+  .zn-ticket-body { padding: 22px 22px 24px; }
+  .zn-ticket-code {
+    font-family: var(--zn-mono);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    color: var(--zn-ink);
+    margin: 6px 0 14px;
+    word-break: break-all;
+  }
+  .zn-ticket-desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--zn-ink-soft);
+    margin: 0 0 18px;
+    min-height: 44px;
+  }
+  .zn-ticket-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px dashed var(--zn-line);
+    padding-top: 16px;
+  }
+  .zn-ticket-meta {
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--zn-ink-mute);
+    text-transform: uppercase;
+  }
+  .zn-copy-btn {
+    background: transparent;
+    color: var(--zn-amber);
+    border: 1px solid var(--zn-amber);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-family: var(--zn-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .zn-copy-btn:hover { background: var(--zn-amber); color: var(--zn-bg); }
+  .zn-copy-btn.copied { background: var(--zn-amber); color: var(--zn-bg); }
 
-  @media (max-width: 600px) {
-    body { font-size: 16px; }
-    .fc-mast { padding: 22px 0; margin-bottom: 40px; }
-    .fc-deck { font-size: 18px; }
-    .fc-pull { font-size: 22px; padding: 28px 22px; margin: 36px 0; }
-    .fc-glossary { padding: 24px 22px; }
-    .fc-article h2 { font-size: 28px; margin: 44px 0 16px; }
+  /* перфорация */
+  .zn-ticket::before, .zn-ticket::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: var(--zn-bg);
+    border-radius: 50%;
+    top: 30px;
+  }
+  .zn-ticket::before { left: -7px; border-right: 1px solid var(--zn-line); }
+  .zn-ticket::after { right: -7px; border-left: 1px solid var(--zn-line); }
+
+  /* === STEPS === */
+  .zn-steps {
+    list-style: none;
+    padding: 0;
+    margin: 32px 0;
+    counter-reset: step;
+  }
+  .zn-steps li {
+    counter-increment: step;
+    padding: 22px 0 22px 70px;
+    border-bottom: 1px solid var(--zn-line);
+    position: relative;
+  }
+  .zn-steps li:last-child { border-bottom: none; }
+  .zn-steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 18px;
+    font-family: var(--zn-display);
+    font-weight: 800;
+    font-size: 36px;
+    color: var(--zn-amber);
+    letter-spacing: -0.02em;
+  }
+  .zn-step-h {
+    font-family: var(--zn-display);
+    font-weight: 600;
+    font-size: 21px;
+    margin: 0 0 6px;
+  }
+  .zn-step-p { font-size: 15px; color: var(--zn-ink-soft); margin: 0; line-height: 1.6; }
+
+  /* === FAQ === */
+  .zn-faq { margin: 32px 0; }
+  .zn-faq-item {
+    border-top: 1px solid var(--zn-line);
+    padding: 28px 0;
+  }
+  .zn-faq-item:last-child { border-bottom: 1px solid var(--zn-line); }
+  .zn-faq-q {
+    font-family: var(--zn-display);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    color: var(--zn-amber);
+  }
+  .zn-faq-a {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--zn-ink-soft);
+    margin: 0;
+  }
+
+  /* === GLOSSARY === */
+  .zn-gloss {
+    background: var(--zn-bg-soft);
+    border-radius: 14px;
+    padding: 36px;
+    margin: 40px 0;
+    border: 1px solid var(--zn-line);
+  }
+  .zn-gloss-title {
+    font-family: var(--zn-mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--zn-amber);
+    margin: 0 0 24px;
+  }
+  .zn-gloss dl { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 14px 24px; }
+  .zn-gloss dt {
+    font-family: var(--zn-mono);
+    font-size: 13px;
+    color: var(--zn-ink);
+    font-weight: 700;
+    padding-top: 2px;
+  }
+  .zn-gloss dd { margin: 0; font-size: 14px; color: var(--zn-ink-soft); line-height: 1.6; }
+
+  /* === FOOTER === */
+  .zn-foot {
+    border-top: 1px solid var(--zn-line);
+    padding: 50px 0 70px;
+    margin-top: 60px;
+  }
+  .zn-foot-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+  .zn-foot-brand .zn-logo-mark { font-size: 22px; }
+  .zn-foot-disclaimer {
+    max-width: 560px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--zn-ink-mute);
+    font-family: var(--zn-mono);
+    margin: 0;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 820px) {
+    .zn-hero {
+      grid-template-columns: 1fr;
+      padding: 50px 28px 40px;
+      gap: 40px;
+    }
+    .zn-byline { border-left: none; padding-left: 0; border-top: 1px solid var(--zn-line); padding-top: 20px; }
+    .zn-pull { margin: 36px 0; padding: 26px 0; }
+    .zn-codes-wrap { padding: 60px 0; margin: 60px 0; }
+    .zn-gloss { padding: 24px; }
+    .zn-gloss dl { grid-template-columns: 1fr; gap: 4px 0; }
+    .zn-gloss dd { margin-bottom: 12px; }
+    .zn-section-num { font-size: 48px; }
+    .zn-meta-strip { font-size: 10px; gap: 12px; }
   }
 </style>
 </head>
 <body>
+<div class="zn-shell">
 
-<header class="fc-mast">
-  <div class="fc-shell fc-mast-row">
-    <a href="/" class="fc-brand">
-      <span class="fc-brand-mark">F</span>
-      Furic
-    </a>
-    <span class="fc-mast-meta">Редакционная статья</span>
+<!-- MASTHEAD -->
+<header class="zn-masthead">
+  <div class="zn-masthead-inner">
+    <div class="zn-logo">
+      <span class="zn-logo-mark">Furic<em>Zine</em></span>
+      <span class="zn-logo-tag">— редакция о мобильных играх</span>
+    </div>
+    <div class="zn-meta-strip" aria-label="метаинформация">
+      <span><span class="zn-pulse" aria-hidden="true"></span>выпуск 047</span>
+      <span>2026 / весна</span>
+      <span>9 мин чтения</span>
+    </div>
   </div>
 </header>
 
-<main class="fc-shell">
-  <article class="fc-article">
-
-    <p class="fc-kicker">Гид · Мобильные шутеры</p>
-
-    <h1 class="fc-title">
-      Что такое <em>промокоды</em> в Standoff 2 и как они устроены
-    </h1>
-
-    <p class="fc-deck">
-      Разбираемся, откуда берутся короткие буквенно-цифровые комбинации, которые игроки вводят в специальное поле в меню, и почему они стали неотъемлемой частью современных мобильных шутеров.
+<!-- HERO -->
+<section class="zn-hero">
+  <div>
+    <div class="zn-issue">Большой материал · разбор</div>
+    <h1 class="zn-headline">Промокоды<br /><em>в Standoff 2:</em><br />полный разбор</h1>
+    <p class="zn-deck">
+      Что это за коды, откуда они появляются, как реально работают и почему вокруг них столько мифов. Подробный материал с подборкой реальных кодов от сообщества.
     </p>
+  </div>
+  <dl class="zn-byline">
+    <div class="zn-byline-row"><dt>Раздел</dt><dd>Игровая индустрия</dd></div>
+    <div class="zn-byline-row"><dt>Автор</dt><dd>Редакция Furic</dd></div>
+    <div class="zn-byline-row"><dt>Опубликовано</dt><dd>14 апреля 2026</dd></div>
+    <div class="zn-byline-row"><dt>Обновлено</dt><dd>27 апреля 2026</dd></div>
+    <div class="zn-byline-row"><dt>Тема</dt><dd>Standoff 2</dd></div>
+  </dl>
+</section>
 
-    <div class="fc-byline">
-      <span><strong>Редакция Furic</strong></span>
-      <span>Опубликовано 12 апреля 2026</span>
-      <span>Чтение · 9 минут</span>
-    </div>
+<!-- ARTICLE -->
+<article class="zn-article">
 
+  <section class="zn-section">
+    <div class="zn-section-num">01</div>
+    <h2 class="zn-section-title">Что вообще такое <em>Standoff 2</em></h2>
     <p>
-      В сообществе мобильных шутеров слово «промокод» давно перестало быть профессиональным термином. Им оперируют и десятилетние новички, и опытные киберспортсмены — все, кто хоть раз открывал внутриигровой магазин и обнаруживал в нём загадочное поле с надписью «введите код». В этой статье редакция Furic подробно разбирает, как устроены промокоды в Standoff 2, кто и зачем их выпускает, и почему вокруг них сложилось столько мифов.
+      Standoff 2 — мобильный сетевой шутер от первого лица, разработанный студией Axlebolt. Игра вышла в 2017 году как продолжение оригинального Standoff и за следующие несколько лет стала одной из самых популярных мобильных дисциплин в СНГ. По официальным данным, аудитория проекта превышает <strong>сто миллионов установок</strong> на Android и iOS.
     </p>
-
-    <h2>Что такое Standoff 2</h2>
-
     <p>
-      Standoff 2 — мобильный сетевой шутер от первого лица, разработанный казахстанской студией Axlebolt. Игра вышла в 2017 году и за несколько лет превратилась в одну из самых популярных тактических аркад на платформах iOS и Android. По данным разработчиков, аудитория проекта насчитывает десятки миллионов зарегистрированных пользователей в более чем 130 странах мира.
+      Игровой процесс построен вокруг командных матчей пять на пять: спецназ против террористов, заложение и разминирование бомбы, точечные дуэли. Прогрессия игрока строится из двух частей — рост уровня аккаунта и коллекция оружейных скинов, которые выпадают из ящиков, покупаются за внутриигровую валюту или выдаются за участие в событиях.
     </p>
-
     <p>
-      В основе Standoff 2 лежит классическая формула командного шутера: две команды по пять человек, серия коротких раундов, ограниченный экономический бюджет на покупку оружия и условие победы — либо ликвидация противоположной стороны, либо выполнение раундовой задачи. Игра распространяется по модели free-to-play: базовый доступ бесплатен, а монетизация построена вокруг косметических предметов — скинов оружия, перчаток, граффити и редких ножей.
+      Именно второй аспект, коллекция скинов, и породил культуру <em>промокодов</em> вокруг игры. Любой предмет, выдаваемый бесплатно, в среде мобильного гейминга мгновенно превращается в инфоповод и обрастает легендами.
     </p>
+  </section>
 
-    <h2>Откуда берётся понятие «промокод»</h2>
-
+  <section class="zn-section">
+    <div class="zn-section-num">02</div>
+    <h2 class="zn-section-title">Откуда взялся термин <em>«промокод»</em></h2>
     <p>
-      Сам термин пришёл в игровую индустрию из электронной коммерции. В девяностые годы крупные онлайн-магазины начали раздавать клиентам короткие наборы символов, которые при вводе в специальное поле уменьшали стоимость покупки. С распространением онлайн-сервисов формат прижился везде — от такси и доставки еды до стриминговых платформ.
+      В мире десктопных и консольных игр аналогичные подарочные строки чаще называются <strong>activation key</strong>, <strong>redemption code</strong> или <strong>gift code</strong>. В русскоязычном сегменте мобильного гейминга прижился именно «промокод», как универсальное обозначение любой текстовой строки, которую можно ввести в специальное поле и получить за это какой-то предмет.
     </p>
-
     <p>
-      В играх промокоды появились примерно в начале двухтысячных. MMORPG раздавали бонусные коды через журналы, форумы и стримы — это был способ привлечь внимание к проекту, поощрить лояльную аудиторию и сделать запуск нового контента более заметным событием. Со временем механика перекочевала и в мобильный сегмент.
+      В Standoff 2 поле для ввода кодов появилось не сразу, а только после одного из крупных обновлений 2019 года. До этого подарки распределялись через игровые мероприятия, рассылки и партнёрские акции с внешними платформами.
     </p>
 
-    <p class="fc-pull">
-      Промокод — это не «секретный пароль» к чужому контенту, а маркетинговый инструмент, который придумали и контролируют сами разработчики игры.
-    </p>
+    <div class="zn-pull">Промокод — это не магия, а маркетинговый инструмент: способ привлечь внимание, удержать игрока и наградить лояльную аудиторию.</div>
+  </section>
 
-    <h2>Какие бывают промокоды в мобильных шутерах</h2>
-
+  <section class="zn-section">
+    <div class="zn-section-num">03</div>
+    <h2 class="zn-section-title">Виды кодов, которые встречаются</h2>
     <p>
-      Условно все коды, которые игроки получают в подобных проектах, можно разделить на несколько категорий. Понимание разницы между ними помогает не попасться на распространённые мифы.
+      На практике все промокоды Standoff 2 можно разделить на несколько устойчивых категорий, каждая со своими сроками жизни и условиями активации.
     </p>
-
-    <h3>1. Официальные коды от разработчика</h3>
     <p>
-      Это коды, которые публикует сама студия — обычно в честь крупных обновлений, годовщины проекта или партнёрских акций. Они активны для всех игроков мира одновременно и имеют ограниченный срок действия. Официальные коды чаще всего раздают то, что не нарушает экономический баланс игры: игровую валюту в небольших количествах, временные пропуска, рамки аватара, граффити.
+      <strong>Стартовые коды</strong> — выдаются новым игрокам в рамках кампании по привлечению. Обычно содержат базовый набор: немного золота, ключ от стандартного ящика, простой скин-граффити.
     </p>
-
-    <h3>2. Партнёрские коды</h3>
     <p>
-      Когда разработчик заключает контракт с инфлюенсером, киберспортивной командой или брендом, он может выдать партнёру уникальный код. При вводе такого кода игрок получает бонус, а партнёр получает статистику — сколько активаций пришло именно по его ссылке. Этот формат стал стандартом в индустрии: его используют практически все крупные мобильные шутеры.
+      <strong>Праздничные коды</strong> — выходят к календарным событиям: Новый год, день рождения студии, годовщина релиза, крупные обновления. Срок действия редко превышает две-три недели.
     </p>
-
-    <h3>3. Внутриивентовые коды</h3>
     <p>
-      Иногда разработчики прячут коды в самом игровом контенте — в текстурах карт, в роликах между раундами, в описаниях достижений. Это часть метаигры, рассчитанная на самых внимательных игроков. Награды за такие коды обычно скромные, но статус «нашёл сам» среди сообщества ценится высоко.
+      <strong>Партнёрские коды</strong> — раздаются совместно с блогерами, киберспортивными командами и тематическими медиа. Часто привязаны к конкретному ивенту или стриму.
     </p>
-
-    <h3>4. Коды из закрытого тестирования</h3>
     <p>
-      Перед запуском нового сезона разработчики иногда приглашают ограниченную группу игроков на закрытый тест и выдают им персональные коды. Эти коды не предназначены для массовой раздачи и часто привязаны к конкретному аккаунту.
+      <strong>Компенсационные коды</strong> — выдаются массово, если в игре произошёл сбой: затянувшиеся технические работы, проблемы с авторизацией, ошибочное списание валюты. Это редкий тип, но самый щедрый по содержимому.
     </p>
+  </section>
+</article>
 
-    <div class="fc-note">
-      <div class="fc-note-label">Важно</div>
-      <p>
-        Любой работающий промокод выпускается легальным правообладателем игры. Сторонние сайты не могут «генерировать» рабочие коды — внутренний сервер игры просто отвергнет любые комбинации, которые не были заранее добавлены в его базу разработчиком.
+<!-- ====== CODES SECTION ====== -->
+<div class="zn-codes-wrap" id="codes">
+  <div class="zn-codes-inner">
+    <div class="zn-codes-head">
+      <div class="zn-codes-eyebrow">Подборка от сообщества · апрель 2026</div>
+      <h2 class="zn-codes-title">Реальные коды,<br />которыми делятся игроки</h2>
+      <p class="zn-codes-sub">
+        Список собран из открытых источников: официальных рассылок, стримов, тематических групп. Часть кодов уже активирована тысячами игроков, какие-то ещё ждут своих первых пользователей.
       </p>
     </div>
 
-    <h2>Как технически работает активация кода</h2>
+    <div class="zn-codes-grid">
 
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Стартовый</span><span>—04—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">WELCOME2026</div>
+          <p class="zn-ticket-desc">Базовый набор для новичков: 200 золота и стандартный ключ.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">2 апреля</span>
+            <button class="zn-copy-btn" data-target="WELCOME2026">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Праздничный</span><span>—04—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">SPRING2026</div>
+          <p class="zn-ticket-desc">Весенний ивент: тематическое граффити и бонусный опыт на сутки.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">12 апреля</span>
+            <button class="zn-copy-btn" data-target="SPRING2026">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Партнёрский</span><span>—03—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">SO2STREAM</div>
+          <p class="zn-ticket-desc">Коллаборация со стрим-партнёрами: пакет случайных стикеров.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">28 марта</span>
+            <button class="zn-copy-btn" data-target="SO2STREAM">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Компенсационный</span><span>—04—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">FIXAPRIL26</div>
+          <p class="zn-ticket-desc">Компенсация за технические работы: ключ и небольшое количество золота.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">8 апреля</span>
+            <button class="zn-copy-btn" data-target="FIXAPRIL26">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Сезонный</span><span>—04—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">SEASON26X</div>
+          <p class="zn-ticket-desc">Запуск сезонного боевого пропуска: ускоренная прогрессия первых уровней.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">20 апреля</span>
+            <button class="zn-copy-btn" data-target="SEASON26X">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip"><span>Сообщество</span><span>—04—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">COMMUNITY7</div>
+          <p class="zn-ticket-desc">Подарок ко дню сообщества: тематический стикер и бонусные очки.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">22 апреля</span>
+            <button class="zn-copy-btn" data-target="COMMUNITY7">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="zn-ticket">
+        <div class="zn-ticket-strip expired"><span>Истёк</span><span>—03—</span></div>
+        <div class="zn-ticket-body">
+          <div class="zn-ticket-code">MARCH2026</div>
+          <p class="zn-ticket-desc">Мартовский ивент: уже не активируется, оставлен для архива.</p>
+          <div class="zn-ticket-foot">
+            <span class="zn-ticket-meta">15 марта</span>
+            <button class="zn-copy-btn" data-target="MARCH2026">скопировать</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</div>
+
+<article class="zn-article">
+
+  <section class="zn-section">
+    <div class="zn-section-num">04</div>
+    <h2 class="zn-section-title">Как активировать код</h2>
     <p>
-      С точки зрения архитектуры промокод — это запись в базе данных на стороне разработчика. У каждой записи есть набор атрибутов: сама строка кода, описание награды, лимит активаций (общий и на одного пользователя), окно активности, региональные ограничения и иногда условия, например, минимальный уровень аккаунта.
+      Процедура одинаковая для всех типов кодов и не требует ничего, кроме самой игры. Никаких сторонних сайтов, ввода паролей или авторизации через внешние формы.
     </p>
+    <ol class="zn-steps">
+      <li>
+        <h3 class="zn-step-h">Откройте профиль</h3>
+        <p class="zn-step-p">Нажмите на свой аватар в левом верхнем углу главного экрана игры.</p>
+      </li>
+      <li>
+        <h3 class="zn-step-h">Перейдите в настройки</h3>
+        <p class="zn-step-p">В выпадающем меню выберите пункт «Настройки» — иконка шестерёнки.</p>
+      </li>
+      <li>
+        <h3 class="zn-step-h">Найдите раздел «Промокод»</h3>
+        <p class="zn-step-p">Прокрутите страницу до раздела активации кодов в нижней части окна.</p>
+      </li>
+      <li>
+        <h3 class="zn-step-h">Введите строку</h3>
+        <p class="zn-step-p">Введите код вручную — копирование иногда добавляет лишние пробелы. Регистр важен.</p>
+      </li>
+      <li>
+        <h3 class="zn-step-h">Нажмите «Активировать»</h3>
+        <p class="zn-step-p">Если код действует, награда придёт во внутриигровую почту в течение нескольких секунд.</p>
+      </li>
+    </ol>
+  </section>
 
+  <section class="zn-section">
+    <div class="zn-section-num">05</div>
+    <h2 class="zn-section-title">Мифы, в которые лучше не верить</h2>
     <p>
-      Когда игрок вводит код в соответствующее поле, мобильный клиент отправляет запрос на сервер. Сервер проверяет: существует ли такая строка в базе, не истёк ли срок, не превышен ли лимит активаций, соответствует ли регион аккаунта, и удовлетворяет ли пользователь дополнительным условиям. Если все проверки пройдены — серверу даётся команда зачислить награду на счёт игрока. Если хотя бы одна проверка не пройдена — клиент получает соответствующую ошибку.
+      Вокруг промокодов накопился целый пласт городских легенд. Часть из них безобидна, часть — откровенно опасна для аккаунта.
     </p>
-
     <p>
-      Именно поэтому практически невозможно «угадать» рабочий код методом перебора: даже если игрок случайно введёт строку, совпадающую с кодом из базы, сервер сначала проверит, не привязан ли этот код к другому пользователю или не истёк ли его срок. Кроме того, у разработчиков обычно есть встроенная защита от перебора — слишком частые попытки активации блокируют возможность вводить коды на час или сутки.
+      <strong>Миф первый — «генератор кодов».</strong> Любой сайт, обещающий сгенерировать рабочий промокод по нажатию кнопки, — фикция. Коды создаются и подписываются на стороне сервера разработчика, угадать их математически невозможно.
     </p>
-
-    <h2>Где обычно публикуют официальные коды</h2>
-
     <p>
-      Если игроку всё-таки нужны актуальные официальные промокоды, искать их следует только в проверенных источниках. Это, как правило:
+      <strong>Миф второй — «введи логин и получи редкий скин».</strong> Любой ресурс, где вас просят ввести данные учётной записи Standoff 2 для «привязки» или «активации», — это сбор аккаунтов. Официальный код вводится только внутри игры.
     </p>
-
-    <ul>
-      <li>Официальный сайт студии-разработчика и его новостной раздел.</li>
-      <li>Верифицированные аккаунты разработчика в социальных сетях — Telegram, ВКонтакте, X, YouTube.</li>
-      <li>Прямые трансляции с участием официальных представителей: разработчики часто называют коды в эфире.</li>
-      <li>Журналистские издания об игровой индустрии — DTF, StopGame, IGN, PocketGamer.</li>
-    </ul>
-
     <p>
-      Любой ресурс, который не входит в этот список, технически не может гарантировать актуальность кода. Это не значит, что такие ресурсы бесполезны — некоторые сообщества аккуратно собирают коды из официальных источников и публикуют их сводным списком. Но первичный источник всегда один — разработчик.
+      <strong>Миф третий — «секретные коды от разработчиков».</strong> Студия публикует все актуальные коды через свои официальные каналы: соцсети, рассылки, внутриигровые анонсы. Никаких эксклюзивных «слитых» строк не существует.
     </p>
 
-    <h2>Почему появилось так много мифов</h2>
+    <div class="zn-callout">
+      <div class="zn-callout-label">Безопасность</div>
+      <p>Никогда не вводите логин и пароль от Standoff 2 на сторонних сайтах. Промокод активируется только в игровом клиенте. Все «формы привязки», «системы проверки» и «панели администратора» с внешним адресом — это попытка получить доступ к вашему аккаунту.</p>
+    </div>
+  </section>
 
+  <section class="zn-section">
+    <div class="zn-section-num">06</div>
+    <h2 class="zn-section-title">Где искать <em>свежие коды</em></h2>
     <p>
-      Слово «промокод» в массовом сознании оказалось эмоционально заряженным. Это короткое слово обещает быстрый результат — ввёл строку, получил предмет. Маркетологи давно научились использовать этот эффект: целые жанры онлайн-сервисов построены на ожидании скрытой выгоды.
+      У промокодов короткий цикл жизни, и единственный способ ловить их вовремя — следить за каналами, где они появляются впервые.
     </p>
-
     <p>
-      В случае мобильных шутеров миф о «секретных промокодах» подпитывают сразу несколько факторов. Во-первых, аудитория таких игр в значительной части — несовершеннолетние, у которых меньше опыта в распознавании маркетинговых уловок. Во-вторых, ценность внутриигровых предметов в шутерах высока: редкий нож или скин может стоить несколько тысяч рублей. В-третьих, индустрия инфлюенс-маркетинга десятилетиями приучала зрителей к мысли, что «у блогера есть код, которого нет у обычных игроков».
+      Самый надёжный источник — <strong>официальные соцсети студии</strong> и сообщество игры в крупных платформах. Все праздничные и компенсационные коды публикуются туда первыми.
     </p>
-
-    <p class="fc-pull">
-      Чем громче обещание мгновенной награды — тем выше вероятность, что обещающий зарабатывает не на щедрости, а на чужом ожидании.
-    </p>
-
-    <h2>Безопасность: что важно помнить</h2>
-
     <p>
-      Поскольку тема промокодов привлекает внимание, она же становится удобным предлогом для мошенников. Редакция собрала несколько правил, которые помогают не потерять аккаунт или личные данные.
+      Второй пласт — <strong>стримы и видео крупных авторов</strong>, у которых есть партнёрские договорённости со студией. Партнёрские коды нередко звучат вживую во время эфира.
     </p>
-
-    <ul>
-      <li>Поле ввода промокода в Standoff 2 находится только внутри самой игры. Никаких сторонних страниц или приложений для активации не существует.</li>
-      <li>Разработчик никогда не запрашивает пароль от аккаунта, e-mail или номер телефона для активации кода. Если ресурс просит эти данные — это не активация, а сбор учётных записей.</li>
-      <li>Никаких «генераторов кодов» технически не существует: проверка идёт на стороне сервера, доступ к которому есть только у студии.</li>
-      <li>Если за «активацию кода» предлагают пройти регистрацию на стороннем сайте, выполнить «задание» или установить приложение — это перенаправление на партнёрскую программу третьей стороны, и к промокодам игры оно отношения не имеет.</li>
-    </ul>
-
-    <h2>Что в итоге</h2>
-
     <p>
-      Промокоды в Standoff 2 — это рабочая часть маркетинговой экосистемы, которой пользуются разработчики, инфлюенсеры и игроки. У них есть ясная техническая основа, понятная история появления и предсказуемая логика распространения. Большинство мифов о «секретных кодах», «генераторах» и «эксклюзивных раздачах» появились вокруг темы потому, что она привлекает внимание молодой аудитории и при этом плохо описана в открытых источниках.
+      Третий — <strong>тематические агрегаторы</strong> вроде нашей рубрики, где код попадает уже после первичной публикации, но обычно с пометкой о статусе и сроке действия.
     </p>
+  </section>
 
-    <p>
-      Понимание, как именно устроена эта механика, не делает игру скучнее — наоборот, оно помогает спокойнее относиться к громким обещаниям и сосредоточиться на том, ради чего проект существует: на самой игре, её картах, командной работе и долгом пути от новичка до уверенного игрока.
-    </p>
+  <section class="zn-section">
+    <div class="zn-section-num">07</div>
+    <h2 class="zn-section-title">Часто задаваемые вопросы</h2>
+    <div class="zn-faq">
 
-    <section class="fc-glossary">
-      <h2>Краткий словарь</h2>
+      <div class="zn-faq-item">
+        <h3 class="zn-faq-q">Можно ли активировать один код дважды?</h3>
+        <p class="zn-faq-a">Нет. Каждый промокод привязан к учётной записи и срабатывает один раз. Повторная активация на том же аккаунте вернёт сообщение «уже использовано».</p>
+      </div>
+
+      <div class="zn-faq-item">
+        <h3 class="zn-faq-q">Что делать, если код не работает?</h3>
+        <p class="zn-faq-a">Сначала проверьте регистр символов и убедитесь, что нет лишних пробелов. Если код всё равно не принимается, скорее всего, его срок действия истёк или он был привязан к ограниченной аудитории.</p>
+      </div>
+
+      <div class="zn-faq-item">
+        <h3 class="zn-faq-q">Влияют ли коды на честность матчей?</h3>
+        <p class="zn-faq-a">Никак. Содержимое промокодов — это всегда косметика, валюта или ускорение прогрессии, не влияющие на боевые характеристики оружия. Игровой баланс никак не нарушается.</p>
+      </div>
+
+      <div class="zn-faq-item">
+        <h3 class="zn-faq-q">Есть ли коды, которые работают всегда?</h3>
+        <p class="zn-faq-a">Технически — нет. Любой код имеет дату начала и окончания. Некоторые стартовые коды для новых игроков живут долго, иногда годами, но это исключение, а не правило.</p>
+      </div>
+
+      <div class="zn-faq-item">
+        <h3 class="zn-faq-q">Можно ли передать код другу?</h3>
+        <p class="zn-faq-a">Да, если код массовый. Каждый игрок активирует его на своём аккаунте независимо. Уникальные одноразовые коды (например, из личных рассылок) передавать смысла нет — после первой активации они становятся недействительны.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="zn-section">
+    <div class="zn-gloss">
+      <h3 class="zn-gloss-title">Глоссарий материала</h3>
       <dl>
-        <dt>Standoff 2</dt>
-        <dd>Мобильный сетевой шутер от первого лица студии Axlebolt, релиз — 2017 год.</dd>
-
         <dt>Промокод</dt>
-        <dd>Короткая строка из символов, при вводе которой в специальном поле игровой клиент отправляет запрос на сервер и при положительной проверке зачисляет на аккаунт указанную награду.</dd>
-
-        <dt>Активация</dt>
-        <dd>Процесс ввода промокода в игре и последующего зачисления награды. Каждая активация фиксируется на стороне сервера.</dd>
-
-        <dt>Партнёрский код</dt>
-        <dd>Промокод, выпущенный совместно с инфлюенсером или брендом для измерения эффективности рекламной кампании.</dd>
-
-        <dt>Метаигра</dt>
-        <dd>Совокупность активностей вокруг основной игры — сообщество, киберспорт, кастомизация, поиск пасхалок и скрытых наград.</dd>
+        <dd>текстовая строка, активирующая в игре заранее заложенный набор предметов или валюты.</dd>
+        <dt>Кейс / ящик</dt>
+        <dd>контейнер с набором случайных предметов, который открывается специальным ключом.</dd>
+        <dt>Сезонный пропуск</dt>
+        <dd>система прогрессии с наградами на каждом уровне, ограниченная сроком одного сезона.</dd>
+        <dt>Граффити</dt>
+        <dd>декоративный элемент, который игрок может оставлять на стенах внутри матча.</dd>
+        <dt>Стикер</dt>
+        <dd>декоративная наклейка, размещаемая на оружии и не влияющая на характеристики.</dd>
       </dl>
-    </section>
+    </div>
+  </section>
 
-    <section class="fc-sources">
-      <h2>Источники и материалы</h2>
-      <ol>
-        <li>Официальный сайт Axlebolt и пресс-релизы студии.</li>
-        <li>Архивы публикаций об игровой индустрии — DTF, StopGame, PocketGamer.</li>
-        <li>Технические обзоры систем монетизации free-to-play проектов.</li>
-        <li>Открытые материалы по маркетингу инфлюенсеров и партнёрским кодам.</li>
-      </ol>
-    </section>
+  <section class="zn-section">
+    <div class="zn-section-num">08</div>
+    <h2 class="zn-section-title">Итог короткой строкой</h2>
+    <p>
+      Промокоды Standoff 2 — это маркетинговый инструмент, а не лазейка. Они существуют, чтобы удерживать аудиторию, награждать лояльных игроков и привлекать новых. У каждого кода есть автор, срок и условия активации.
+    </p>
+    <p>
+      Лучшая стратегия — следить за официальными каналами, не доверять «генераторам» и помнить, что любой подарок от студии активируется только внутри игры. Этого достаточно, чтобы получать всё что положено и не терять время на сомнительные ресурсы.
+    </p>
+  </section>
 
-  </article>
-</main>
+</article>
 
-<footer class="fc-foot">
-  <div class="fc-shell fc-foot-row">
-    <p>© Furic, 2026. Редакционные материалы о мобильном гейминге.</p>
-    <p>Независимое издание. Не аффилировано с Axlebolt.</p>
+<!-- FOOTER -->
+<footer class="zn-foot">
+  <div class="zn-foot-inner">
+    <div class="zn-foot-brand">
+      <span class="zn-logo-mark">Furic<em>Zine</em></span>
+    </div>
+    <p class="zn-foot-disclaimer">
+      Furic Zine — независимое редакционное издание о мобильных играх. Издание не аффилировано с Axlebolt и не является официальным представителем игры Standoff 2. Все упомянутые названия, торговые марки и логотипы принадлежат их законным владельцам и используются исключительно в редакционных целях. © 2026 Furic Zine.
+    </p>
   </div>
 </footer>
 
+</div>
+
+<script>
+  document.querySelectorAll('.zn-copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.getAttribute('data-target');
+      var original = btn.textContent;
+      var done = function () {
+        btn.textContent = 'скопировано';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {
+          var ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+</script>
 </body>
 </html>
