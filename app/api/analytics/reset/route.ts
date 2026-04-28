@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 // POST /api/analytics/reset — admin only.
 // Wipes the entire analytics event stream. Without auth any internet
 // rando could curl this endpoint and erase every visit/click record.

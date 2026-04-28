@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { getIpFromRequest } from '@/lib/get-client-ip'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 function getDeviceType(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
   const ua = userAgent.toLowerCase()
   if (/tablet|ipad|playbook|silk/i.test(ua)) return 'tablet'

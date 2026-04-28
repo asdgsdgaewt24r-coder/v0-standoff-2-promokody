@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 // Admin-only: returns raw analytics rows for the dashboard.
 // Contains device/browser/IP-derived data, never expose publicly.
 export async function GET(request: NextRequest) {

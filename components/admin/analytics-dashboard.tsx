@@ -57,13 +57,19 @@ export default function AnalyticsDashboard() {
     }
     setResetting(true)
     try {
-      const res = await fetch('/api/analytics/reset', { method: 'POST' })
+      const res = await fetch('/api/analytics/reset', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
       if (res.ok) {
         setData([])
         setConfirmReset(false)
+      } else {
+        console.error('[v0] analytics reset failed:', res.status)
       }
-    } catch {
-      // silent
+    } catch (e) {
+      console.error('[v0] analytics reset error:', e)
     } finally {
       setResetting(false)
     }
@@ -72,11 +78,14 @@ export default function AnalyticsDashboard() {
   const loadAnalytics = async () => {
     setLoading(true)
     try {
-      const res = await fetch(`/api/analytics/list?range=${dateRange}`)
+      const res = await fetch(`/api/analytics/list?range=${dateRange}`, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
       const records = await res.json()
       setData(Array.isArray(records) ? records : [])
-    } catch {
-      // silent
+    } catch (e) {
+      console.error('[v0] analytics load error:', e)
     } finally {
       setLoading(false)
     }
@@ -213,7 +222,7 @@ export default function AnalyticsDashboard() {
     <div className="space-y-6">
       {/* Header with date range selector */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-xl font-bold text-white">Детальная аналитика</h2>
+        <h2 className="text-xl font-bold text-white">Детальн��я аналитика</h2>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex bg-[#0f3460] rounded-lg p-1">
             {(['24h', '7d', '30d', 'all'] as DateRange[]).map((range) => (
@@ -401,7 +410,7 @@ export default function AnalyticsDashboard() {
           </h4>
           <div className="space-y-2">
             {browserStats.length === 0 ? (
-              <p className="text-[#8892a0] text-sm">Нет данных</p>
+              <p className="text-[#8892a0] text-sm">Нет д��нных</p>
             ) : (
               browserStats.map(([browser, count]) => (
                 <div key={browser} className="flex items-center justify-between text-sm">
