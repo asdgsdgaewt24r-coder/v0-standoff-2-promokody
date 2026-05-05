@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { CheckCircle, ChevronRight, Loader2, Star, Zap, Trophy, Bell } from 'lucide-react'
+import { CheckCircle, ChevronRight, Loader2, Star, Zap, Bell } from 'lucide-react'
 import PushPromptBanner from '@/components/sub/push-prompt-banner'
 import { useAnalytics } from '@/hooks/use-analytics'
 
@@ -63,8 +63,12 @@ function useConfetti(active: boolean) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    canvas.width = window.innerWidth
-    canvas.height = window.innerHeight
+    const resize = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resize()
+    window.addEventListener('resize', resize)
 
     for (let i = 0; i < 120; i++) {
       particlesRef.current.push({
@@ -104,7 +108,10 @@ function useConfetti(active: boolean) {
       }
     }
     rafRef.current = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(rafRef.current)
+    return () => {
+      cancelAnimationFrame(rafRef.current)
+      window.removeEventListener('resize', resize)
+    }
   }, [active])
 
   return canvasRef
@@ -132,15 +139,15 @@ function TaskImage({ task }: { task: SubTask }) {
       <div
         className="rounded-2xl overflow-hidden"
         style={{
-          // На десктопе даём больше высоты — sm:240px, иначе 180px
+          // Используем только aspectRatio без конфликтующих min/maxHeight.
+          // Контейнер прячется opacity+height=0 до загрузки, чтобы не
+          // было пустого серого прямоугольника на медленных соединениях.
+          aspectRatio: loaded ? '16/7' : undefined,
           height: loaded ? undefined : 0,
-          minHeight: loaded ? 180 : 0,
-          maxHeight: loaded ? 320 : 0,
           opacity: loaded ? 1 : 0,
           background: 'rgba(255,255,255,0.03)',
           border: loaded ? '1px solid rgba(255,255,255,0.05)' : 'none',
-          transition: 'opacity 250ms ease, min-height 250ms ease',
-          aspectRatio: '16/7',
+          transition: 'opacity 250ms ease',
         }}
       >
         <img
@@ -352,6 +359,14 @@ export default function SubPage() {
     fetchData()
   }, [])
 
+  // Cleanup timerRef on unmount so the interval doesn't keep firing
+  // after the user navigates away (e.g. back button mid-task).
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [])
+
   const startTimer = (seconds: number) => {
     setTimerReady(false)
     setTimerLeft(seconds)
@@ -483,13 +498,16 @@ export default function SubPage() {
     setVerifyState(null)
     if (timerRef.current) clearInterval(timerRef.current)
     setSlideDir('out')
+    // Capture index synchronously before any state updates so the
+    // setTimeout callback below never reads a stale closure value.
+    const nextIndex = currentIndex + 1
     setTimeout(() => {
-      if (currentIndex + 1 >= tasks.length) {
+      if (nextIndex >= tasks.length) {
         setAllDone(true)
         // Jump instantly to top so the confetti + CTA are in frame.
         if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       } else {
-        setCurrentIndex(currentIndex + 1)
+        setCurrentIndex(nextIndex)
         setSlideDir('in')
         setTimeout(() => setSlideDir(null), 400)
         // On mobile the previous task card could be tall enough that the
@@ -662,7 +680,7 @@ export default function SubPage() {
       </div>
 
       {/* Task card */}
-      <div className="flex-1 px-4 pb-6 pt-2">
+      <div className="px-4 pb-6 pt-2">
         <div style={cardStyle}>
           <div
             className="rounded-3xl overflow-hidden"
