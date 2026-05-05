@@ -180,12 +180,14 @@ function CompletionScreen({
   const btnColor = completionScreen?.button_color ?? '#FFD700'
 
   useEffect(() => {
-    fetch('/api/brawl-reviews')
+    const controller = new AbortController()
+    fetch('/api/brawl-reviews', { signal: controller.signal })
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) setReviews(data.filter((r: Review) => r.is_visible !== false).slice(0, 10))
       })
       .catch(() => {})
+    return () => controller.abort()
   }, [])
 
   return (
@@ -489,9 +491,12 @@ export default function BrawlPage() {
     }, 300)
   }
 
+  // Прогресс начинается с 0 и растёт только после выполнения задания.
+  // Частичный вклад (0.5) добавляется только когда taskDone = true,
+  // чтобы не показывать «начатый» прогресс до первого действия.
   const progress =
     tasks.length > 0
-      ? Math.min(((completed.size + (taskDone ? 0.8 : 0.4)) / tasks.length) * 100, 100)
+      ? Math.min(((completed.size + (taskDone ? 0.5 : 0)) / tasks.length) * 100, 100)
       : 0
 
   if (loading) {

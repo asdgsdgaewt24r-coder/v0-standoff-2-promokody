@@ -364,7 +364,7 @@ CREATE TABLE IF NOT EXISTS public.sub_tasks (
   image_position  TEXT NOT NULL DEFAULT 'center',
   image_scale     INTEGER NOT NULL DEFAULT 100,
   image_fit       TEXT NOT NULL DEFAULT 'cover',
-  button_text     TEXT NOT NULL DEFAULT '��ерейти',
+  button_text     TEXT NOT NULL DEFAULT '����ерейти',
   button_url      TEXT NOT NULL DEFAULT '#',
   button_color    TEXT NOT NULL DEFAULT '#ff6b35',
   badge_text      TEXT,
@@ -428,7 +428,7 @@ CREATE INDEX IF NOT EXISTS idx_brawl_tasks_active_position
   ON public.brawl_tasks(is_active, position) WHERE is_active = true;
 
 CREATE TABLE IF NOT EXISTS public.brawl_completion_screen (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id            SERIAL PRIMARY KEY,
   title         TEXT NOT NULL DEFAULT 'Brawl Pass Plus получен!',
   subtitle      TEXT NOT NULL DEFAULT 'Все задания выполнены. Твой Brawl Pass Plus уже активируется!',
   button_text   TEXT NOT NULL DEFAULT 'Получить Brawl Pass Plus',
@@ -438,8 +438,8 @@ CREATE TABLE IF NOT EXISTS public.brawl_completion_screen (
   image_url     TEXT
 );
 
-INSERT INTO public.brawl_completion_screen (title)
-SELECT 'Brawl Pass Plus получен!'
+INSERT INTO public.brawl_completion_screen (id, title)
+SELECT 1, 'Brawl Pass Plus получен!'
 WHERE NOT EXISTS (SELECT 1 FROM public.brawl_completion_screen);
 
 CREATE TABLE IF NOT EXISTS public.brawl_reviews (

@@ -106,7 +106,7 @@ const REVIEWS = [
 
 export default function BrawlPassPage() {
   const router = useRouter()
-  const { trackClick } = useAnalytics('brawl')
+  const { trackClick } = useAnalytics('brawl-pass')
   const [mounted, setMounted] = useState(false)
   const [ctaPressed, setCtaPressed] = useState(false)
   const [count, setCount] = useState(Math.floor(Math.random() * 28) + 12)

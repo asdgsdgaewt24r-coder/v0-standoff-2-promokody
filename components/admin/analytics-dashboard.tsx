@@ -215,6 +215,7 @@ export default function AnalyticsDashboard() {
       hrc: init(),
       sub: init(),
       brawl: init(),
+      'brawl-pass': init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -239,6 +240,7 @@ export default function AnalyticsDashboard() {
     hrc: 'HRC (Standoff 2)',
     sub: 'Страница заданий /sub (не в общем счётчике)',
     brawl: 'Brawl Pass Plus /brawl (не в общем счётчике)',
+    'brawl-pass': 'Лендинг Brawl Pass /brawl-pass (не в общем счётчике)',
   }
 
   // Daily stats for chart (без /sub)
