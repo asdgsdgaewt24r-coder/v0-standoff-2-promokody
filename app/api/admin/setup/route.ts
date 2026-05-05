@@ -24,7 +24,11 @@ export async function POST(request: NextRequest) {
     const passwordHash = await bcrypt.hash(password, salt)
 
     if (existingUser) {
-      if (existingUser.password_hash.startsWith('$2a$10$rQnM1')) {
+      // Разрешаем смену пароля только если текущий пароль — дефолтный bcrypt-хеш
+      // для "changeme" (стандартный начальный пароль из инициализации БД).
+      // Если пользователь уже сменил пароль на свой — блокируем изменение через setup.
+      const isDefaultPassword = await bcrypt.compare('changeme', existingUser.password_hash)
+      if (isDefaultPassword) {
         await pool.query(
           `UPDATE admin_users SET password_hash = $1 WHERE id = $2`,
           [passwordHash, existingUser.id]

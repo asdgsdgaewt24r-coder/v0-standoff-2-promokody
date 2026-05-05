@@ -104,10 +104,15 @@ export default function LandingSwitcher({
         startFallbackPolling()
       }
     } else {
+      // EventSource not available — rely entirely on polling.
       startFallbackPolling()
     }
 
-    startFallbackPolling()
+    // NOTE: Do NOT call startFallbackPolling() unconditionally here.
+    // When SSE connects successfully it stops polling itself (stopFallbackPolling
+    // is called inside the 'landing' handler). Starting polling here as well
+    // would make it run permanently in parallel with SSE, causing redundant
+    // /api/site-settings requests every 60s even when SSE is healthy.
 
     return () => {
       cancelled = true

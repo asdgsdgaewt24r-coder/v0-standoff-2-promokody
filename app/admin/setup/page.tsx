@@ -47,7 +47,7 @@ export default function AdminSetupPage() {
         router.push('/admin')
       }, 2000)
     } catch (err) {
-      console.error('[v0] Setup error:', err)
+      console.error('[setup] error:', err)
       setError('Ошибка подключения к серверу')
     } finally {
       setLoading(false)

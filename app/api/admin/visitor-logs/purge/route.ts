@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: 'unknown scope' }, { status: 400 })
   } catch (e) {
-    console.error('[v0] purge failed:', e)
+    console.error('[purge] failed:', e)
     return NextResponse.json({ error: 'purge failed' }, { status: 500 })
   }
 }

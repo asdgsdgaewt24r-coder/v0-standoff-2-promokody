@@ -28,16 +28,22 @@ function getSessionId(): string {
   return sessionId
 }
 
-// Get or create visitor ID (persists across sessions)
+// Get or create visitor ID (persists across sessions).
+// Key MUST match the one used in use-visitor-log.ts ('vlog_visitor_id')
+// so that analytics rows and visitor_log rows share the same visitor
+// identity and can be correlated in the admin dashboard.
 function getVisitorId(): string {
   if (typeof window === 'undefined') return ''
-  
-  let visitorId = localStorage.getItem('visitor_id')
-  if (!visitorId) {
-    visitorId = `visitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
-    localStorage.setItem('visitor_id', visitorId)
+  try {
+    let visitorId = localStorage.getItem('vlog_visitor_id')
+    if (!visitorId) {
+      visitorId = crypto.randomUUID()
+      localStorage.setItem('vlog_visitor_id', visitorId)
+    }
+    return visitorId
+  } catch {
+    return 'no-storage'
   }
-  return visitorId
 }
 
 // Parse UTM parameters from URL

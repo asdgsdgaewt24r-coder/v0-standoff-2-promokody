@@ -36,13 +36,26 @@ export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json()
     const { id, ...fields } = body
+
+    // Guard: id must be present — without it the WHERE clause matches
+    // nothing and the save silently succeeds without persisting anything.
+    if (!id) {
+      return NextResponse.json({ error: 'id required' }, { status: 400 })
+    }
+
     const keys = Object.keys(fields).filter((k) => ALLOWED_FIELDS.has(k))
     if (keys.length === 0) {
       return NextResponse.json({ error: 'No valid fields' }, { status: 400 })
     }
     const setClauses = keys.map((k, i) => `${k} = $${i + 1}`).join(', ')
     const values = [...keys.map((k) => fields[k]), id]
-    await pool.query(`UPDATE sub_completion_screen SET ${setClauses} WHERE id = $${values.length}`, values)
+    const result = await pool.query(
+      `UPDATE sub_completion_screen SET ${setClauses} WHERE id = $${values.length}`,
+      values
+    )
+    if ((result.rowCount ?? 0) === 0) {
+      return NextResponse.json({ error: 'Record not found' }, { status: 404 })
+    }
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
