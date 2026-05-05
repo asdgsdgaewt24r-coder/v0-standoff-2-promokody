@@ -10,6 +10,9 @@ import ReviewsEditor from '@/components/admin/reviews-editor'
 import LinkShortener from '@/components/admin/link-shortener'
 import VisitorLogger from '@/components/admin/visitor-logger'
 import PlacementReport from '@/components/admin/placement-report'
+import BrawlTasksEditor from '@/components/admin/brawl-tasks-editor'
+import BrawlCompletionScreenEditor from '@/components/admin/brawl-completion-screen-editor'
+import BrawlReviewsEditor from '@/components/admin/brawl-reviews-editor'
 
 type Tab =
   | 'analytics'
@@ -23,6 +26,9 @@ type Tab =
   | 'reviews'
   | 'completion'
   | 'links'
+  | 'brawl-tasks'
+  | 'brawl-completion'
+  | 'brawl-reviews'
 
 type Landing = 'knife' | 'knife2' | 'hrc' | 'vault'
 
@@ -325,7 +331,10 @@ export default function AdminPage() {
             { id: 'placements' as Tab, label: 'Площадки РСЯ', icon: Globe },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
-            { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
+            { id: 'reviews' as Tab, label: 'Отзывы /sub', icon: Star },
+            { id: 'brawl-tasks' as Tab, label: 'Brawl Pass · Задания', icon: ListChecks },
+            { id: 'brawl-completion' as Tab, label: 'Brawl Pass · Финал', icon: Trophy },
+            { id: 'brawl-reviews' as Tab, label: 'Brawl Pass · Отзывы', icon: Star },
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
@@ -362,6 +371,16 @@ export default function AdminPage() {
         {activeTab === 'reviews' && (
           <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
             <ReviewsEditor />
+          </div>
+        )}
+
+        {activeTab === 'brawl-tasks' && <BrawlTasksEditor />}
+
+        {activeTab === 'brawl-completion' && <BrawlCompletionScreenEditor />}
+
+        {activeTab === 'brawl-reviews' && (
+          <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+            <BrawlReviewsEditor />
           </div>
         )}
 

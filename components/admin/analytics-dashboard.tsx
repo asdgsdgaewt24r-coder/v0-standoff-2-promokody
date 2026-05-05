@@ -131,11 +131,11 @@ export default function AnalyticsDashboard() {
     }
   }
 
-  // Данные без /sub — используются для всех общих счётчиков,
-  // графиков и разбивок. Карточка /sub в landingStats считается
-  // отдельно из полного массива data и в эти цифры не попадает.
+  // Данные без /sub и /brawl — используются для всех общих счётчиков,
+  // графиков и разбивок. Карточки /sub и /brawl считаются отдельно
+  // из полного массива data и в эти цифры не попадают.
   const dataExSub = useMemo(
-    () => data.filter(d => d.landing_type !== 'sub'),
+    () => data.filter(d => d.landing_type !== 'sub' && d.landing_type !== 'brawl'),
     [data]
   )
 
@@ -214,6 +214,7 @@ export default function AnalyticsDashboard() {
       knife2: init(),
       hrc: init(),
       sub: init(),
+      brawl: init(),
     }
     data.forEach(d => {
       const key = d.landing_type
@@ -231,12 +232,13 @@ export default function AnalyticsDashboard() {
   }, [data])
 
   // Labels for landing cards.
-  // /sub помечена отдельно — её данные не входят в общие счётчики вверху.
+  // /sub и /brawl помечены отдельно — их данные не входят в общие счётчики вверху.
   const landingLabels: Record<string, string> = {
     knife: 'Премиум нож',
     knife2: 'Премиум нож 2 (клон)',
     hrc: 'HRC (Standoff 2)',
     sub: 'Страница заданий /sub (не в общем счётчике)',
+    brawl: 'Brawl Pass Plus /brawl (не в общем счётчике)',
   }
 
   // Daily stats for chart (без /sub)
