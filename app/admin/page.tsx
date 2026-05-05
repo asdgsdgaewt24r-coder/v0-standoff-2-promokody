@@ -331,7 +331,10 @@ export default function AdminPage() {
             { id: 'placements' as Tab, label: 'Площадки РСЯ', icon: Globe },
             { id: 'tasks' as Tab, label: 'Задания /sub', icon: ListChecks },
             { id: 'completion' as Tab, label: 'Финальный экран', icon: Trophy },
-            { id: 'reviews' as Tab, label: 'Отзывы', icon: Star },
+            { id: 'reviews' as Tab, label: 'Отзывы /sub', icon: Star },
+            { id: 'brawl-tasks' as Tab, label: 'Brawl · Задания', icon: ListChecks },
+            { id: 'brawl-completion' as Tab, label: 'Brawl · Финал', icon: Trophy },
+            { id: 'brawl-reviews' as Tab, label: 'Brawl · Отзывы', icon: Star },
             { id: 'links' as Tab, label: 'Ссылки', icon: Link2 },
             { id: 'notifications' as Tab, label: 'Уведомления', icon: Send },
             { id: 'subscriptions' as Tab, label: 'Подписчики', icon: Users },
@@ -432,7 +435,7 @@ export default function AdminPage() {
                 active={activeLanding}
                 onClick={setActiveLanding}
                 title="VAULT (промокоды и гайды)"
-                desc="Тёмный space-тематический лендинг · электрический синий + лаймовый"
+                desc="Тёмный space-тематический лендинг · электр��ческий синий + лаймовый"
               />
             </div>
 
@@ -473,6 +476,16 @@ export default function AdminPage() {
             >
               {loading ? 'Сохранение...' : 'Сохранить выбор'}
             </button>
+          </div>
+        )}
+
+        {activeTab === 'brawl-tasks' && <BrawlTasksEditor />}
+
+        {activeTab === 'brawl-completion' && <BrawlCompletionScreenEditor />}
+
+        {activeTab === 'brawl-reviews' && (
+          <div className="bg-[#16213e] border border-[#2a3f5f] rounded-lg p-6">
+            <BrawlReviewsEditor />
           </div>
         )}
 
