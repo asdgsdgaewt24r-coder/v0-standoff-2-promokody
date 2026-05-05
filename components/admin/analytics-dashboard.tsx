@@ -131,26 +131,34 @@ export default function AnalyticsDashboard() {
     }
   }
 
-  // Computed stats
+  // Данные без /sub — используются для всех общих счётчиков,
+  // графиков и разбивок. Карточка /sub в landingStats считается
+  // отдельно из полного массива data и в эти цифры не попадает.
+  const dataExSub = useMemo(
+    () => data.filter(d => d.landing_type !== 'sub'),
+    [data]
+  )
+
+  // Computed stats (без /sub)
   const stats = useMemo(() => {
-    const visits = data.filter(d => d.event_type === 'visit').length
-    const clicks = data.filter(d => d.event_type === 'click').length
+    const visits = dataExSub.filter(d => d.event_type === 'visit').length
+    const clicks = dataExSub.filter(d => d.event_type === 'click').length
     const conversion = visits > 0 ? ((clicks / visits) * 100).toFixed(1) : '0'
-    const uniqueVisitors = new Set(data.map(d => d.visitor_id)).size
+    const uniqueVisitors = new Set(dataExSub.map(d => d.visitor_id)).size
 
     // Active in last 5 minutes
     const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
     const activeNow = new Set(
-      data.filter(d => d.created_at >= fiveMinAgo).map(d => d.visitor_id)
+      dataExSub.filter(d => d.created_at >= fiveMinAgo).map(d => d.visitor_id)
     ).size
 
     return { visits, clicks, conversion, uniqueVisitors, activeNow }
-  }, [data])
+  }, [dataExSub])
 
-  // Device stats
+  // Device stats (без /sub)
   const deviceStats = useMemo(() => {
     const counts = { mobile: 0, tablet: 0, desktop: 0 }
-    const visits = data.filter(d => d.event_type === 'visit')
+    const visits = dataExSub.filter(d => d.event_type === 'visit')
     visits.forEach(d => {
       if (d.device_type && counts[d.device_type] !== undefined) {
         counts[d.device_type]++
@@ -162,41 +170,41 @@ export default function AnalyticsDashboard() {
       tablet: { count: counts.tablet, percent: ((counts.tablet / total) * 100).toFixed(0) },
       desktop: { count: counts.desktop, percent: ((counts.desktop / total) * 100).toFixed(0) },
     }
-  }, [data])
+  }, [dataExSub])
 
-  // Browser stats
+  // Browser stats (без /sub)
   const browserStats = useMemo(() => {
     const counts: Record<string, number> = {}
-    data.filter(d => d.event_type === 'visit').forEach(d => {
+    dataExSub.filter(d => d.event_type === 'visit').forEach(d => {
       const browser = d.browser || 'Unknown'
       counts[browser] = (counts[browser] || 0) + 1
     })
     return Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
-  }, [data])
+  }, [dataExSub])
 
-  // UTM source stats
+  // UTM source stats (без /sub)
   const utmStats = useMemo(() => {
     const counts: Record<string, number> = {}
-    data.filter(d => d.event_type === 'visit' && d.utm_source).forEach(d => {
+    dataExSub.filter(d => d.event_type === 'visit' && d.utm_source).forEach(d => {
       counts[d.utm_source!] = (counts[d.utm_source!] || 0) + 1
     })
     return Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
-  }, [data])
+  }, [dataExSub])
 
-  // Country stats
+  // Country stats (без /sub)
   const countryStats = useMemo(() => {
     const counts: Record<string, number> = {}
-    data.filter(d => d.event_type === 'visit' && d.country).forEach(d => {
+    dataExSub.filter(d => d.event_type === 'visit' && d.country).forEach(d => {
       counts[d.country!] = (counts[d.country!] || 0) + 1
     })
     return Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
-  }, [data])
+  }, [dataExSub])
 
   // Landing type stats — all known landings
   const landingStats = useMemo(() => {
@@ -222,19 +230,20 @@ export default function AnalyticsDashboard() {
     return withConversion
   }, [data])
 
-  // Labels for landing cards
+  // Labels for landing cards.
+  // /sub помечена отдельно — её данные не входят в общие счётчики вверху.
   const landingLabels: Record<string, string> = {
     knife: 'Премиум нож',
     knife2: 'Премиум нож 2 (клон)',
     hrc: 'HRC (Standoff 2)',
-    sub: 'Страница заданий /sub',
+    sub: 'Страница заданий /sub (не в общем счётчике)',
   }
 
-  // Daily stats for chart
+  // Daily stats for chart (без /sub)
   const dailyStats = useMemo(() => {
     const days: Record<string, { visits: number; clicks: number; ts: number }> = {}
 
-    data.forEach(d => {
+    dataExSub.forEach(d => {
       const dateObj = new Date(d.created_at)
       // Use YYYY-MM-DD as key so sorting works correctly
       const key = dateObj.toISOString().slice(0, 10)
@@ -252,7 +261,7 @@ export default function AnalyticsDashboard() {
         visits: d.visits,
         clicks: d.clicks,
       }))
-  }, [data])
+  }, [dataExSub])
 
   const maxDaily = useMemo(() => {
     return Math.max(...dailyStats.map(d => Math.max(d.visits, d.clicks)), 1)
