@@ -132,11 +132,15 @@ function TaskImage({ task }: { task: SubTask }) {
       <div
         className="rounded-2xl overflow-hidden"
         style={{
-          height: loaded ? 180 : 0,
+          // На десктопе даём больше высоты — sm:240px, иначе 180px
+          height: loaded ? undefined : 0,
+          minHeight: loaded ? 180 : 0,
+          maxHeight: loaded ? 320 : 0,
           opacity: loaded ? 1 : 0,
           background: 'rgba(255,255,255,0.03)',
           border: loaded ? '1px solid rgba(255,255,255,0.05)' : 'none',
-          transition: 'height 250ms ease, opacity 250ms ease',
+          transition: 'opacity 250ms ease, min-height 250ms ease',
+          aspectRatio: '16/7',
         }}
       >
         <img
@@ -190,93 +194,97 @@ function CompletionScreen({
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none" style={{ background: '#f59e0b' }} />
       <div className="absolute bottom-0 right-0 w-60 h-60 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ background: btnColor }} />
 
-      <div className="relative z-10 flex flex-col px-5 pt-10 pb-8 flex-1">
+      {/* Центрирующая обёртка — на десктопе ограничивает ширину */}
+      <div className="relative z-10 flex flex-col flex-1 items-center">
+        <div className="w-full max-w-lg px-5 pt-10 pb-8 flex flex-col flex-1">
 
-        {/* Header badge */}
-        <div className="flex items-center justify-center mb-6">
-          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold" style={{ background: 'rgba(34,197,94,0.15)', border: '1px solid rgba(34,197,94,0.3)', color: '#22c55e' }}>
-            <CheckCircle className="w-3.5 h-3.5" />
-            ВСЕ ЗАДАНИЯ ВЫПОЛНЕНЫ
-          </div>
-        </div>
-
-        {/* Game screenshot */}
-        <div className="w-full rounded-2xl overflow-hidden mb-5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-          <img
-            src={completionScreen?.image_url ?? '/gold-promo.png'}
-            alt="Промокод активирован +5000 Gold"
-            className="w-full object-cover"
-          />
-        </div>
-
-        {/* Stars */}
-        <div className="flex items-center justify-center gap-1 mb-3">
-          {[...Array(5)].map((_, i) => (
-            <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-          ))}
-        </div>
-
-        {/* Title */}
-        <h1 className="text-center text-2xl font-extrabold text-white mb-2 leading-tight">
-          {completionScreen?.title ?? '5000 ГОЛДЫ ДЛЯ ТЕБЯ!'}
-        </h1>
-        <p className="text-center text-white/50 text-sm mb-6 leading-relaxed">
-          {completionScreen?.subtitle ?? 'Заработай 5.000G за 10 рублей. Сервис проверен — работает без проблем!'}
-        </p>
-
-        {/* CTA Button */}
-        <button
-          onClick={() => {
-            trackClick()
-            const url = completionScreen?.button_url ?? '/go'
-            if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
-            else router.push(url)
-          }}
-          className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-[0.97] transition-transform mb-2"
-          style={{ background: `linear-gradient(135deg, ${btnColor}, ${btnColor}cc)`, boxShadow: `0 16px 40px ${btnColor}50` }}
-        >
-          {completionScreen?.button_text ?? 'Получить 5000 голды'}
-        </button>
-
-        {completionScreen?.footer_text ? (
-          <p className="text-center text-white/25 text-xs">{completionScreen.footer_text}</p>
-        ) : (
-          <p className="text-center text-white/25 text-xs">Предложение действительно 24 часа</p>
-        )}
-
-        {/* Reviews */}
-        {reviews.length > 0 && (
-          <div className="mt-8">
-            <p className="text-white/40 text-xs font-semibold uppercase tracking-wider text-center mb-4">Отзывы получивших</p>
-            <div className="space-y-3">
-              {reviews.map(review => (
-                <div
-                  key={review.id}
-                  className="rounded-2xl px-4 py-3 flex items-start gap-3"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}
-                >
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm"
-                    style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}
-                  >
-                    {review.username.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-white text-sm font-semibold truncate">{review.username}</span>
-                      <div className="flex gap-0.5 flex-shrink-0">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`w-3 h-3 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-white/10'}`} />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-white/50 text-xs leading-relaxed">{review.text}</p>
-                  </div>
-                </div>
-              ))}
+          {/* Header badge */}
+          <div className="flex items-center justify-center mb-6">
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold" style={{ background: 'rgba(34,197,94,0.15)', border: '1px solid rgba(34,197,94,0.3)', color: '#22c55e' }}>
+              <CheckCircle className="w-3.5 h-3.5" />
+              ВСЕ ЗАДАНИЯ ВЫПОЛНЕНЫ
             </div>
           </div>
-        )}
+
+          {/* Game screenshot */}
+          <div className="w-full rounded-2xl overflow-hidden mb-5" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+            <img
+              src={completionScreen?.image_url ?? '/gold-promo.png'}
+              alt="Промокод активирован +5000 Gold"
+              className="w-full object-cover"
+            />
+          </div>
+
+          {/* Stars */}
+          <div className="flex items-center justify-center gap-1 mb-3">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
+            ))}
+          </div>
+
+          {/* Title */}
+          <h1 className="text-center text-2xl md:text-3xl font-extrabold text-white mb-2 leading-tight">
+            {completionScreen?.title ?? '5000 ГОЛДЫ ДЛЯ ТЕБЯ!'}
+          </h1>
+          <p className="text-center text-white/50 text-sm md:text-base mb-6 leading-relaxed">
+            {completionScreen?.subtitle ?? 'Заработай 5.000G за 10 рублей. Сервис проверен — работает без проблем!'}
+          </p>
+
+          {/* CTA Button */}
+          <button
+            onClick={() => {
+              trackClick()
+              const url = completionScreen?.button_url ?? '/go'
+              if (url.startsWith('http')) window.open(url, '_blank', 'noopener,noreferrer')
+              else router.push(url)
+            }}
+            className="w-full py-5 rounded-2xl font-bold text-white text-lg active:scale-[0.97] transition-transform mb-2 cursor-pointer"
+            style={{ background: `linear-gradient(135deg, ${btnColor}, ${btnColor}cc)`, boxShadow: `0 16px 40px ${btnColor}50` }}
+          >
+            {completionScreen?.button_text ?? 'Получить 5000 голды'}
+          </button>
+
+          {completionScreen?.footer_text ? (
+            <p className="text-center text-white/25 text-xs">{completionScreen.footer_text}</p>
+          ) : (
+            <p className="text-center text-white/25 text-xs">Предложение действительно 24 часа</p>
+          )}
+
+          {/* Reviews */}
+          {reviews.length > 0 && (
+            <div className="mt-8">
+              <p className="text-white/40 text-xs font-semibold uppercase tracking-wider text-center mb-4">Отзывы получивших</p>
+              {/* На десктопе отзывы в 2 колонки */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {reviews.map(review => (
+                  <div
+                    key={review.id}
+                    className="rounded-2xl px-4 py-3 flex items-start gap-3"
+                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)' }}
+                  >
+                    <div
+                      className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm"
+                      style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}
+                    >
+                      {review.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-white text-sm font-semibold truncate">{review.username}</span>
+                        <div className="flex gap-0.5 flex-shrink-0">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className={`w-3 h-3 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-white/10'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-white/50 text-xs leading-relaxed">{review.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -506,24 +514,26 @@ export default function SubPage() {
   // Loading
   if (loading) {
     return (
-      <div className="min-h-screen px-4 pt-6 pb-10" style={{ background: '#0a0e1a' }}>
-        {/* Header skeleton */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="h-7 w-28 rounded-xl bg-white/5 animate-pulse" />
-          <div className="h-7 w-20 rounded-full bg-white/5 animate-pulse" />
-        </div>
-        {/* Steps skeleton */}
-        <div className="flex items-center justify-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-full bg-white/10 animate-pulse" />
-          <div className="h-1 w-16 bg-white/5 animate-pulse rounded" />
-          <div className="w-10 h-10 rounded-full bg-white/5 animate-pulse" />
-        </div>
-        {/* Card skeleton */}
-        <div className="rounded-2xl p-5 space-y-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
-          <div className="h-5 w-20 rounded-full bg-white/10 animate-pulse" />
-          <div className="h-7 w-3/4 rounded-lg bg-white/10 animate-pulse" />
-          <div className="h-4 w-full rounded bg-white/5 animate-pulse" />
-          <div className="h-14 w-full rounded-2xl bg-[#ff6b35]/20 animate-pulse mt-4" />
+      <div className="min-h-screen flex justify-center" style={{ background: '#0a0e1a' }}>
+        <div className="w-full max-w-lg px-4 pt-6 pb-10">
+          {/* Header skeleton */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="h-7 w-28 rounded-xl bg-white/5 animate-pulse" />
+            <div className="h-7 w-20 rounded-full bg-white/5 animate-pulse" />
+          </div>
+          {/* Steps skeleton */}
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-full bg-white/10 animate-pulse" />
+            <div className="h-1 w-16 bg-white/5 animate-pulse rounded" />
+            <div className="w-10 h-10 rounded-full bg-white/5 animate-pulse" />
+          </div>
+          {/* Card skeleton */}
+          <div className="rounded-2xl p-5 space-y-3" style={{ background: 'rgba(255,255,255,0.04)' }}>
+            <div className="h-5 w-20 rounded-full bg-white/10 animate-pulse" />
+            <div className="h-7 w-3/4 rounded-lg bg-white/10 animate-pulse" />
+            <div className="h-4 w-full rounded bg-white/5 animate-pulse" />
+            <div className="h-14 w-full rounded-2xl bg-[#ff6b35]/20 animate-pulse mt-4" />
+          </div>
         </div>
       </div>
     )
@@ -574,8 +584,12 @@ export default function SubPage() {
       {/* Ambient glow */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl opacity-10 pointer-events-none" style={{ background: task.button_color }} />
 
+      {/* Центрирующая обёртка */}
+      <div className="relative z-10 flex flex-col flex-1 items-center">
+        <div className="w-full max-w-lg">
+
       {/* Header */}
-      <div className="relative z-10 px-4 pt-6 pb-3">
+      <div className="px-4 pt-6 pb-3">
         {/* Logo */}
         <div className="flex items-center justify-center gap-2 mb-4">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #ff6b35, #e94560)' }}>
@@ -648,7 +662,7 @@ export default function SubPage() {
       </div>
 
       {/* Task card */}
-      <div className="relative z-10 flex-1 px-4 pb-6 pt-2">
+      <div className="flex-1 px-4 pb-6 pt-2">
         <div style={cardStyle}>
           <div
             className="rounded-3xl overflow-hidden"
@@ -842,6 +856,9 @@ export default function SubPage() {
           </p>
         </div>
       </div>
+
+        </div>{/* /max-w-lg */}
+        </div>{/* /центрирующая обёртка */}
 
       <style jsx global>{`
         @keyframes spin { to { transform: rotate(360deg); } }
