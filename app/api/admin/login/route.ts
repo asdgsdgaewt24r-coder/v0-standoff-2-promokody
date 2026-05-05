@@ -69,11 +69,12 @@ export async function POST(request: NextRequest) {
       user: { id: user.id, username: user.username },
     })
 
-    // secure:false чтобы cookie работал как по HTTPS так и по HTTP
-    // (пока на сервере используется self-signed сертификат или HTTP)
     response.cookies.set('admin_session', token, {
       httpOnly: true,
-      secure: false,
+      // В продакшне передавать куку только по HTTPS.
+      // В dev-окружении (NODE_ENV !== 'production') разрешаем HTTP
+      // для удобства локальной разработки.
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       expires: expiresAt,
       path: '/',

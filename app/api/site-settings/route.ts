@@ -76,7 +76,7 @@ export async function PATCH(request: NextRequest) {
       const e = err as { code?: string; message?: string; detail?: string }
       let hint = ''
       if (e.code === '23514') {
-        hint = ' · CHECK constraint violation. active_landing должно быть одним из: knife, knife2, hrc, vault.'
+        hint = ' · CHECK constraint violation. active_landing должно быть одним из: knife, knife2, hrc.'
       } else if (e.code === '42703') {
         hint = ' · Колонка не существует. Запусти последние миграции.'
       }

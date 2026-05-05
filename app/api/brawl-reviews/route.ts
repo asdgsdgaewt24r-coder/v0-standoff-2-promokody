@@ -20,10 +20,10 @@ export async function POST(request: NextRequest) {
   if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   try {
-    const { username, text, rating } = await request.json()
+    const { username, avatar, text, rating } = await request.json()
     const { rows } = await pool.query(
-      `INSERT INTO brawl_reviews (username, text, rating) VALUES ($1, $2, $3) RETURNING *`,
-      [username, text, rating]
+      `INSERT INTO brawl_reviews (username, avatar, text, rating) VALUES ($1, $2, $3, $4) RETURNING *`,
+      [username, avatar || username?.charAt(0)?.toUpperCase() || 'A', text, rating]
     )
     return NextResponse.json(rows[0])
   } catch {

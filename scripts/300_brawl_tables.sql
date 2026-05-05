@@ -36,7 +36,7 @@ CREATE INDEX IF NOT EXISTS idx_brawl_tasks_active_position
 
 -- Финальный экран /brawl (аналог sub_completion_screen)
 CREATE TABLE IF NOT EXISTS public.brawl_completion_screen (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id            SERIAL PRIMARY KEY,
   title         TEXT NOT NULL DEFAULT 'Brawl Pass Plus получен!',
   subtitle      TEXT NOT NULL DEFAULT 'Все задания выполнены. Твой Brawl Pass Plus уже активируется!',
   button_text   TEXT NOT NULL DEFAULT 'Получить Brawl Pass Plus',
@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS public.brawl_completion_screen (
   image_url     TEXT
 );
 
-INSERT INTO public.brawl_completion_screen (title)
-SELECT 'Brawl Pass Plus получен!'
+INSERT INTO public.brawl_completion_screen (id, title)
+SELECT 1, 'Brawl Pass Plus получен!'
 WHERE NOT EXISTS (SELECT 1 FROM public.brawl_completion_screen);
 
 -- Отзывы /brawl (аналог reviews)

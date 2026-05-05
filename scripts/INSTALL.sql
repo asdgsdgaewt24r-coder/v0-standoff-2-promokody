@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   id                        BIGINT PRIMARY KEY DEFAULT 1,
   redirect_url              TEXT NOT NULL DEFAULT 'https://t.me/standoff2codes',
   active_landing            TEXT NOT NULL DEFAULT 'hrc'
-                            CHECK (active_landing IN ('knife', 'knife2', 'hrc', 'vault')),
+                            CHECK (active_landing IN ('knife', 'knife2', 'hrc')),
   push_prompt_on_cta        BOOLEAN NOT NULL DEFAULT FALSE,
   protection_master_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   reg_redirect_url          TEXT NOT NULL DEFAULT '',
@@ -364,7 +364,7 @@ CREATE TABLE IF NOT EXISTS public.sub_tasks (
   image_position  TEXT NOT NULL DEFAULT 'center',
   image_scale     INTEGER NOT NULL DEFAULT 100,
   image_fit       TEXT NOT NULL DEFAULT 'cover',
-  button_text     TEXT NOT NULL DEFAULT '����ерейти',
+  button_text     TEXT NOT NULL DEFAULT '������ерейти',
   button_url      TEXT NOT NULL DEFAULT '#',
   button_color    TEXT NOT NULL DEFAULT '#ff6b35',
   badge_text      TEXT,
@@ -531,7 +531,7 @@ INSERT INTO public.promo_codes
 SELECT c.id, v.service_name, v.service_description, v.code, v.discount, v.partner_url, v.sort_order
 FROM (VALUES
   ('marketplaces',  'Ozon',           'Крупнейший маркетплейс России',         'WELCOME300',  '−300 ₽ от 1500 ₽',       'https://ozon.ru',           10),
-  ('marketplaces',  'Wildberries',    'Одежда, электроника, дом',               'НОВИЧОК500',  '−500 ₽ на первый заказ',  'https://wildberries.ru',    20),
+  ('marketplaces',  'Wildberries',    'Одежда, электрон��ка, дом',               'НОВИЧОК500',  '−500 ₽ на первый заказ',  'https://wildberries.ru',    20),
   ('marketplaces',  'Яндекс Маркет',  'Товары с быстрой доставкой',             'MARKET10',    '10% на первый заказ',     'https://market.yandex.ru',  30),
   ('marketplaces',  'Мегамаркет',     'Сбер Мегамаркет с бонусами СберСпасибо', 'MEGA700',     '−700 ₽ от 3000 ₽',       'https://megamarket.ru',     40),
   ('food-delivery', 'Яндекс Еда',     'Рестораны с доставкой',                  'EDA30',       '30% на первый заказ',     'https://eda.yandex',        10),
