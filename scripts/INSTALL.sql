@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   id                        BIGINT PRIMARY KEY DEFAULT 1,
   redirect_url              TEXT NOT NULL DEFAULT 'https://t.me/standoff2codes',
   active_landing            TEXT NOT NULL DEFAULT 'hrc'
-                            CHECK (active_landing IN ('knife', 'knife2', 'hrc')),
+                            CHECK (active_landing IN ('knife', 'knife2', 'hrc', 'vault')),
   push_prompt_on_cta        BOOLEAN NOT NULL DEFAULT FALSE,
   protection_master_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   reg_redirect_url          TEXT NOT NULL DEFAULT '',
@@ -364,7 +364,7 @@ CREATE TABLE IF NOT EXISTS public.sub_tasks (
   image_position  TEXT NOT NULL DEFAULT 'center',
   image_scale     INTEGER NOT NULL DEFAULT 100,
   image_fit       TEXT NOT NULL DEFAULT 'cover',
-  button_text     TEXT NOT NULL DEFAULT '������ерейти',
+  button_text     TEXT NOT NULL DEFAULT '��������ерейти',
   button_url      TEXT NOT NULL DEFAULT '#',
   button_color    TEXT NOT NULL DEFAULT '#ff6b35',
   badge_text      TEXT,

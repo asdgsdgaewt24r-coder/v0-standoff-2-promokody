@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import pool from '@/lib/db'
 import { requireAdmin } from '@/lib/admin-auth'
-import { type ActiveLanding } from '@/lib/security-toggles'
+import { type ActiveLanding, VALID_LANDINGS } from '@/lib/security-toggles'
 import { emitLandingChange } from '@/lib/landing-events'
 
 // Fields that are safe to return to anonymous callers (SSR, public pages).
@@ -63,6 +63,14 @@ export async function PATCH(request: NextRequest) {
             'Нужно запустить миграции: ' +
             missing.join(', '),
         },
+        { status: 400 }
+      )
+    }
+
+    // Validate active_landing value against the whitelist before hitting DB
+    if (keys.includes('active_landing') && !VALID_LANDINGS.includes(body.active_landing as ActiveLanding)) {
+      return NextResponse.json(
+        { error: `active_landing must be one of: ${VALID_LANDINGS.join(', ')}` },
         { status: 400 }
       )
     }
