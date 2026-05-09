@@ -24,20 +24,6 @@ const nextConfig = {
   // must-revalidate` for route handlers — not for the HTML of a page
   // with `dynamic = 'force-dynamic'`. nginx can still serve a 3-second
   // stale copy unless we say otherwise, which causes the visible flash.
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: 'https://maxxforr.ru/promo',
-        permanent: false,
-      },
-      {
-        source: '/code',
-        destination: 'https://maxxforr.ru/promo',
-        permanent: false,
-      },
-    ]
-  },
   async headers() {
     return [
       {
